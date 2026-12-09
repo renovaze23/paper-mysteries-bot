@@ -1,6 +1,6 @@
-# Get a made film: puts a film from a Make film run (kept 7 days) into a private draft Release, ready to save on your phone,
-# with its title, description and tags to copy. Use it for a film made in approve/auto mode that did not reach YouTube.
-name: Get a made film
+# 3. Find a missing film: puts a film from a Make film run (kept 7 days) into a private draft Release, ready to save on your phone,
+# with its title, description and tags to copy. Use it if a film was made but is not in Releases.
+name: 3. Find a missing film
 on:
   workflow_dispatch:
     inputs:

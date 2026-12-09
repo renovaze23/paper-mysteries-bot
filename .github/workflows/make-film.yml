@@ -1,7 +1,6 @@
-# Make a film: tap "Run workflow" in the GitHub app (Actions > Make film). Leave the topic empty and the bots pick one.
-# The finished film goes to Releases (a private draft) with its title, description and tags; you upload it yourself.
-# (The old upload modes still exist: set the repository variable MODE to approve or auto.)
-name: Make film
+# 1. Make a film: tap "Run workflow" in the GitHub app. Leave the topic empty and the bots pick one.
+# The finished film goes to Releases (a private draft) with its title, description and tags; you post it yourself.
+name: 1. Make a film
 on:
   workflow_dispatch:
     inputs:
@@ -12,13 +11,9 @@ on:
       topic: { type: string, default: '' }
       notes: { type: string, default: '' }
       slot: { type: string, default: '' }
-      mode: { type: string, default: '' }
-      publish_date: { type: string, default: '' }
-      publish_time: { type: string, default: '' }
-      timezone: { type: string, default: '' }
   repository_dispatch:
     types: [make-film-continue]   # sent by the bot itself to continue a long film
-permissions: { contents: write, issues: write, actions: write }
+permissions: { contents: write, actions: write }
 # a continue run gets its own group, so it never waits behind (or is dropped by) the next film
 concurrency: { group: "${{ github.event.client_payload.resume && format('make-film-{0}', github.event.client_payload.resume) || 'make-film' }}", cancel-in-progress: false }
 jobs:
@@ -27,9 +22,6 @@ jobs:
     timeout-minutes: 350
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       BRAIN: ${{ vars.BRAIN || 'gemini' }}
       BRAIN_URL: ${{ vars.BRAIN_URL }}
@@ -41,12 +33,8 @@ jobs:
       JOB: "${{ github.event.client_payload.resume || format('film-{0}{1}', github.run_number, inputs.slot) }}"
       RESUME: ${{ github.event.client_payload.resume }}
       RESUME_RUN: ${{ github.event.client_payload.resume_run }}
-      MODE: ${{ inputs.mode || github.event.client_payload.mode || vars.MODE || 'film' }}
       TOPIC: ${{ inputs.topic || github.event.client_payload.topic }}
       NOTES: ${{ inputs.notes || github.event.client_payload.notes }}
-      PUB_DATE: ${{ inputs.publish_date || github.event.client_payload.publish_date }}
-      PUB_TIME: ${{ inputs.publish_time || github.event.client_payload.publish_time || '18:00' }}
-      PUB_TZ: ${{ inputs.timezone || github.event.client_payload.timezone || vars.TZ || 'UTC' }}
     steps:
       - name: Start the clock (the render stops after 5 h 10 min and a continue run takes over)
         run: echo "DEADLINE=$(( $(date +%s) + 310*60 ))" >> "$GITHUB_ENV"
@@ -56,8 +44,7 @@ jobs:
       - name: Check the secrets
         run: |
           K=GEMINI_API_KEY; [ "$BRAIN" = gemini ] || K=BRAIN_KEY
-          Y="YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN"; [ "$MODE" = film ] && Y=""
-          for s in $K $Y; do [ -n "${!s}" ] || { echo "::error::Missing repository secret $s (see SETUP-IPHONE.md)"; exit 1; }; done
+          for s in $K; do [ -n "${!s}" ] || { echo "::error::Missing repository secret $s (see SETUP-IPHONE.md)"; exit 1; }; done
       - name: Get the film toolkit (lemo-opuscar)
         run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar "$LIB"
       - uses: actions/setup-node@v4
@@ -83,10 +70,9 @@ jobs:
       - name: Make the film (all bots)
         id: make
         run: |
-          set -- --mode "$MODE"; [ "$MODE" = film ] && set -- "$@" --no-upload
+          set --
           [ -n "$TOPIC" ] && set -- "$@" --topic "$TOPIC"
           [ -n "$NOTES" ] && set -- "$@" --notes "$NOTES"
-          [ -n "$PUB_DATE" ] && set -- "$@" --at "${PUB_DATE}T${PUB_TIME:-18:00}" --tz "${PUB_TZ:-UTC}"
           ec=0; python bots/run.py "$JOB" "$@" || ec=$?
           if [ $ec = 75 ]; then echo "more=yes" >> "$GITHUB_OUTPUT"; echo "::notice::Not finished in time: a continue run takes over"; exit 0; fi
           exit $ec
@@ -98,8 +84,8 @@ jobs:
         if: steps.make.outputs.more == 'yes'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          jq -n --arg r "$JOB" --arg rr "${{ github.run_id }}" --arg m "$MODE" --arg t "$TOPIC" --arg n "$NOTES" --arg d "$PUB_DATE" --arg h "$PUB_TIME" --arg z "$PUB_TZ" \
-            '{event_type: "make-film-continue", client_payload: {resume: $r, resume_run: $rr, mode: $m, topic: $t, notes: $n, publish_date: $d, publish_time: $h, timezone: $z}}' \
+          jq -n --arg r "$JOB" --arg rr "${{ github.run_id }}" --arg t "$TOPIC" --arg n "$NOTES" \
+            '{event_type: "make-film-continue", client_payload: {resume: $r, resume_run: $rr, topic: $t, notes: $n}}' \
             | gh api -X POST "repos/$GITHUB_REPOSITORY/dispatches" --input -
       - name: Keep the film and the check sheets (7 days)
         if: always() && steps.make.outputs.more != 'yes'
@@ -121,11 +107,7 @@ jobs:
           git config user.name "paper-mysteries-bot" && git config user.email "bot@users.noreply.github.com"
           git add films-made data knowledge/LESSONS-auto.md 2>/dev/null || true
           git commit -qm "Film $JOB: plan, history, lessons" && git pull -q --rebase && git push -q || echo "nothing to save"
-      - name: Put the film in Releases (film mode)
-        if: success() && steps.make.outputs.more != 'yes' && env.MODE == 'film'
+      - name: Put the film in Releases (save it on your phone from there)
+        if: success() && steps.make.outputs.more != 'yes'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python .github/scripts/release.py "$JOB"
-      - name: Ask for approval (approve mode, or a failed check)
-        if: success() && steps.make.outputs.more != 'yes' && env.MODE != 'film'
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: python .github/scripts/issue.py "$JOB"

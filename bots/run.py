@@ -1,16 +1,16 @@
 # The conductor: runs the bots in order for one film, in engine/jobs/<job>. Every step writes files, so a stopped run can be
 # started again and continues where it left off (finished steps are skipped).
-#   python bots/run.py <job> [--topic "..."] [--at 2026-12-20T18:00 --tz Asia/Bangkok] [--mode approve|auto] [--no-upload]
+#   python bots/run.py <job> [--topic "..."] [--notes "..."]
 # Order: 1 research, 2 write, 4 cast (set builder), 5 direct (animator), 3 voice, 7 sound, 6 inspect (stills + vision),
 #        9 judge (on stills, before the long render; below 80 the director gets the fixes and tries again), 8 render,
-#        picture gate, 10 package, 11 publish, 12 teach.
+#        picture gate, 10 package, 11 history, 12 teach.
 import json, os, sys, subprocess, shutil, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..'))
 ENG = os.path.join(ROOT, 'engine'); LIB = os.environ.get('LIB', os.path.expanduser('~/lemo-opuscar'))
 PY = sys.executable
 a = sys.argv[1:]; JOBN = a[0]; opt = lambda k, d=None: a[a.index(k) + 1] if k in a and a.index(k) + 1 < len(a) else d
 JOB = os.path.join(ENG, 'jobs', JOBN); os.makedirs(JOB, exist_ok=True)
-MODE = opt('--mode', 'approve'); PASS = int(os.environ.get('PASS_MARK', '80'))
+PASS = int(os.environ.get('PASS_MARK', '80'))
 has = lambda n: os.path.exists(os.path.join(JOB, n))
 rd = lambda n, d=None: json.load(open(os.path.join(JOB, n))) if has(n) else d
 def sh(*cmd, env=None, ok=(0,)):
@@ -68,18 +68,11 @@ step('10 packager'); has('upload.json') or sh(PY, f'{HERE}/ai.py', 'package', JO
 sc = rd('score.json', {}).get('total', 0); audio_ok = rd('qa_audio.json', {}).get('pass', False)
 ready = sc >= PASS and audio_ok and gate == 0
 status(score=sc, audio_pass=audio_ok, picture_pass=gate == 0, ready=ready, stage='rendered')
-step('11 publisher')
-if '--no-upload' in a: print('no upload (asked)')
-elif MODE == 'auto' and ready: sh(PY, f'{HERE}/publish.py', 'upload', JOB, *(['--at', opt('--at'), '--tz', opt('--tz', 'UTC')] if opt('--at') else []))
-else:
-    # approve mode (or auto mode with a failed check): upload private; the approval comment schedules it
-    sh(PY, f'{HERE}/publish.py', 'upload', JOB); status(stage='waiting for approval')
-if has('published.json') or '--no-upload' in a:   # film mode too, so the next film never repeats this topic
-    pub = rd('published.json', {})
-    hp = os.path.join(ROOT, 'data', 'history.json'); os.makedirs(os.path.dirname(hp), exist_ok=True)
-    hist = json.load(open(hp)) if os.path.exists(hp) else []
-    hist.append({'topic': rd('research.json')['topic'], 'job': JOBN, 'video': pub.get('id'), 'score': sc, 'date': str(datetime.date.today()),
-                 'mode': MODE, 'publishAt': pub.get('publishAt')})
+step('11 history')   # remember the topic, so a later film never repeats it (the film goes to a draft Release; you post it yourself)
+hp = os.path.join(ROOT, 'data', 'history.json'); os.makedirs(os.path.dirname(hp), exist_ok=True)
+hist = json.load(open(hp)) if os.path.exists(hp) else []
+if not any(h.get('job') == JOBN for h in hist):
+    hist.append({'topic': rd('research.json')['topic'], 'job': JOBN, 'score': sc, 'date': str(datetime.date.today())})
     json.dump(hist, open(hp, 'w'), indent=1)
 step('12 teacher'); sh(PY, f'{HERE}/ai.py', 'teach', JOB, ok=(0, 1))
 print('\nDONE', json.dumps(rd('status.json')))

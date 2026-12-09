@@ -1,9 +1,30 @@
 # Paper Mysteries Bot
 
-An automatic studio for the **Paper Mysteries** YouTube Shorts channel: paper cut-out, 9:16 creepy-history films,
-made by a team of bots and uploaded on the date and time you choose. It runs free on GitHub Actions and is controlled from a phone.
+Makes **Paper Mysteries** YouTube Shorts for you, for free: paper cut-out, 9:16 creepy-history films.
+A team of AI bots picks a topic, writes, animates, voices, mixes and checks the film. **You post it yourself.**
 
-**Start here:** [SETUP-IPHONE.md](SETUP-IPHONE.md)
+## How to use it (from your phone)
+
+**Make a film**
+1. GitHub app → this repository → **Actions** → **1. Make a film** → **Run workflow** → **Run workflow**.
+   (Leave the boxes empty and the bots choose the topic. Or type a topic.)
+2. Wait about 1.5–2 hours. You can close the app. A green tick means it's done.
+
+**Get the film**
+3. In Safari, open this repository → **Releases** (or add `/releases` to the address).
+4. Open the newest draft → tap **final.mp4** → **Share** → **Save Video**. Copy the title, description and tags from the same page.
+5. Post it in the YouTube app.
+
+| Button in Actions | What it does |
+|---|---|
+| **1. Make a film** | one film |
+| **2. Make several films** | 1 to 6 films in a row (or every few days by itself: see [SETUP-IPHONE.md](SETUP-IPHONE.md)) |
+| **3. Find a missing film** | only if a film finished but isn't in Releases |
+
+First time? You need one free key (Gemini): [SETUP-IPHONE.md](SETUP-IPHONE.md), step 1. That's the full guide.
+
+---
+*Everything below is how it works inside. You don't need it to use the bot.*
 
 ## The team
 | # | Bot | Does | Code |
@@ -18,10 +39,10 @@ made by a team of bots and uploaded on the date and time you choose. It runs fre
 | 8 | Renderer | renders 1080x1920 at 24 fps in resumable chunks | `tools/render.mjs` |
 | 9 | Judge | the 100-point scorecard; below 80 the animator gets the fixes and tries again | `bots/ai.py judge` |
 | 10 | Packager | title, description, tags, pinned comment, category Education | `bots/ai.py package` |
-| 11 | Publisher | film mode (default): a private draft Release with the film and its title, description, tags; optional YouTube upload (variable MODE) | `.github/scripts/release.py`, `bots/publish.py` |
+| 11 | Delivery | puts the film in a private draft Release with its title, description and tags; remembers the topic | `.github/scripts/release.py` |
 | 12 | Teacher | writes what went wrong into `knowledge/LESSONS-auto.md`, which every later film reads | `bots/ai.py teach` |
 
-`bots/run.py` runs them in order; `.github/workflows/` runs that on GitHub: Make film (one film), Films for a day (several, by hand or on a timetable), Get a made film.
+`bots/run.py` runs them in order; `.github/workflows/` runs that on GitHub: 1. Make a film, 2. Make several films (by hand or on a timetable), 3. Find a missing film.
 
 ## Pieces
 - `engine/`: the data-driven film engine (three.js paper cut-outs). The AI writes only `film.json`; the engine does the rest.
@@ -39,5 +60,5 @@ git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar ~/lemo-opuscar && 
 pip install -r requirements.txt
 export GEMINI_API_KEY=...  LIB=~/lemo-opuscar
 node tools/catalog.mjs $LIB engine
-python bots/run.py my-film --no-upload            # or --topic "..." --mode approve
+python bots/run.py my-film            # or --topic "..."
 ```

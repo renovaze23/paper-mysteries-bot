@@ -1,15 +1,15 @@
-# Films for a day: make several films in one go, one after the other (so no two share a topic). Each lands in Releases.
-#  - By hand: Actions > "Films for a day" > Run workflow, and type how many films (1 to 6).
+# 2. Make several films: make several films in one go, one after the other (so no two share a topic). Each lands in Releases.
+#  - By hand: Actions > "2. Make several films" > Run workflow, and type how many films (1 to 6).
 #  - Automatic: set the repository variable AUTO_SCHEDULE to "on". It runs at 02:00 UTC every day and makes films only on
 #    the days in AUTO_DAYS ("daily", or e.g. "Mon,Wed,Fri"; default Mon,Thu), AUTO_FILMS films each time (default 1).
-name: Films for a day
+name: 2. Make several films
 on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       films: { description: 'How many films (1 to 6)', type: choice, options: ['1', '2', '3', '4', '5', '6'], default: '1' }
-permissions: { contents: write, issues: write, actions: write }
+permissions: { contents: write, actions: write }
 jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_SCHEDULE == 'on'

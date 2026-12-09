@@ -13,7 +13,7 @@ Never paste a key into a chat: keys go only into GitHub **secrets**, which nobod
    tap **Add secret**.
 
 ## 2. Make a film
-1. GitHub app → your repository → **Actions → Make film → Run workflow**.
+1. GitHub app → your repository → **Actions → 1. Make a film → Run workflow**.
    - **Topic**: leave it empty and the bots choose one, or type one (e.g. "The Dyatlov Pass incident 1959").
    - **Notes for the director**: optional, e.g. "make the opening scarier".
 2. Tap **Run workflow**. A film takes about 1.5 to 2 hours. You can close the app.
@@ -29,7 +29,7 @@ Never paste a key into a chat: keys go only into GitHub **secrets**, which nobod
 4. YouTube settings when you post: Shorts, category **Education**, not made for kids, altered content **No**.
 
 ## 4. Several films at once, or on a timetable
-**By hand:** **Actions → Films for a day → Run workflow**, pick how many films (1 to 6). They're made one after the other
+**By hand:** **Actions → 2. Make several films → Run workflow**, pick how many films (1 to 6). They're made one after the other
 and never share a topic.
 
 **Automatic:** in Safari, **Settings → Secrets and variables → Actions → Variables** and add:
@@ -41,24 +41,17 @@ It starts at 02:00 UTC on those days; the films are in Releases a few hours late
 
 ## How to stop
 - **A film that is being made:** Actions → open the run → **⋯ → Cancel workflow**.
-- **The automatic timetable:** set the variable `AUTO_SCHEDULE` to `off`, or Actions → **Films for a day → ⋯ → Disable workflow**.
+- **The automatic timetable:** set the variable `AUTO_SCHEDULE` to `off`, or Actions → **2. Make several films → ⋯ → Disable workflow**.
 
 ## Good to know
 - **Free.** The repository is public, so GitHub minutes are unlimited. Your secrets stay secret. Gemini's free tier is
   limited per minute and per day: the bots wait, retry and switch models by themselves.
 - **Long films.** GitHub stops any run after 6 hours. If a film is still rendering after about 5 hours, the bot saves the
-  finished parts and starts a **continue run** by itself (a second "Make film" run appears). Nothing to do.
-- **A film that didn't reach Releases?** **Actions → Get a made film → Run workflow** puts the latest made film there
+  finished parts and starts a **continue run** by itself (a second "1. Make a film" run appears). Nothing to do.
+- **A film that didn't reach Releases?** **Actions → 3. Find a missing film → Run workflow** puts the latest made film there
   (films are kept 7 days).
 - **Without Claude.** None of this needs a Claude subscription. To use another free AI, add the variables `BRAIN` = `openai`,
   `BRAIN_URL`, `BRAIN_MODEL`, and the secret `BRAIN_KEY` (any OpenAI-compatible service, such as Groq or OpenRouter).
 - **Sets.** The bots can only film what the engine can draw: island lighthouse, period interiors, open sea with ships,
   snowy village, old Rome. Topics are picked to fit.
 - **Render settings.** The variable `RENDER_Q` sets the picture quality: `ss=1.5` (default) or `ss=2` (sharper, slower).
-
-## Optional: let the bot upload to YouTube itself
-Not needed. If you ever want it, the bot can upload too: set the variable `MODE` to `approve` (it uploads private and asks
-you in an issue) or `auto` (it schedules films that pass every check). That needs three more secrets, `YT_CLIENT_ID`,
-`YT_CLIENT_SECRET` and `YT_REFRESH_TOKEN`, from your own Google Cloud project (YouTube Data API v3, OAuth app set to
-**In production**, refresh token made in the OAuth Playground with "Use your own OAuth credentials"). Ask for the
-step-by-step when you want it.
