@@ -411,6 +411,275 @@
      "rain": false
     }
    }
+  },
+  "snow_village": {
+   "desc": "A snowbound village at night or dawn: cob cottages under thick snow with lit windows and chimney smoke, a lane, a church tower, a high garden wall, a drain bank with a pipe, hedges and fences, bare trees and a wood, an estuary. Strange footprints (hoofprints) can appear in the snow one step at a time. Two hunting hounds.",
+   "opts": {
+    "prints": "\"hoof\" (cloven hoofprints, default) or \"boot\""
+   },
+   "views": {
+    "roofs_night": {
+     "desc": "Night, moonlight on a row of snowy cottage roofs: footprints walk along the roofs by themselves, step by step, the camera tracking the invisible walker. A perfect hook.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "village_dawn": {
+     "desc": "Dawn over the whole snowbound village from above: roofs, the church tower, chimney smoke, the estuary beyond. Good for the date and place.",
+     "mood": "dawn",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "cottage_door": {
+     "desc": "At a cottage front door at dawn: one person steps out into the snow (put them on spot a); prints in the lane.",
+     "mood": "dawn",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "prints_lane": {
+     "desc": "A low glide along a single line of strange footprints in the snowy lane. Good for \"a single line of prints\".",
+     "mood": "dawn",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "fields_high": {
+     "desc": "High over gardens and snowy fields: the trail of prints running on and on toward a wood. Good for \"mile after mile\".",
+     "mood": "dawn",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "garden_rise": {
+     "desc": "From the garden gate the camera rises high over the cabbage rows and the fields, following the trail.",
+     "mood": "dawn",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "wall_foot": {
+     "desc": "At the foot of a high garden wall: prints walk right up to it and stop. One person (spot a) looks up at it.",
+     "mood": "dawn",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "wall_top": {
+     "desc": "The camera rises over the top of the high wall: the prints carry on along the snow on top of the wall. Impossible.",
+     "mood": "dawn",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "drain_mouth": {
+     "desc": "A tiny iron drainpipe in a bank: prints go right up to its mouth and stop. One person (spot a, small) points at it.",
+     "mood": "dawn",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "drain_far": {
+     "desc": "The other side of the bank: prints step out of the far end of the pipe and walk away.",
+     "mood": "dawn",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "river_cross": {
+     "desc": "Prints go down to the edge of a wide river; the camera flies across the water to the far shore where they come out again.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "lane_night": {
+     "desc": "Night in the lane: lit windows, a lantern post, the prints in the snow. Villagers can huddle at a door (spots a, b).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "door_huddle": {
+     "desc": "Night, close at a cottage door: two or three villagers huddle in lantern light (spots a, b, c), frightened.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "wood_edge": {
+     "desc": "The edge of a dark wood in the snow: two hounds sniff along the prints, hunters with a lantern behind them (spots a, b).",
+     "mood": "dusk",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "thaw_lane": {
+     "desc": "Grey thaw: the snow in the lane turns to slush and the prints melt away. Good for \"then the snow melted\".",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "prints_at_lens": {
+     "desc": "Night: the prints come down the lane straight at the camera, the last one landing right under the lens. A perfect last shot.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "church": {
+     "desc": "The squat church tower under snow at dawn, from the lane.",
+     "mood": "dawn",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    }
+   }
+  },
+  "old_rome": {
+   "desc": "Old Rome or any medieval city: a candlelit marble basilica (church interior) with a gilded throne on a dais; a graveyard at night with an open grave, a coffin and tombstones; a river with a stone bridge under the moon and a city skyline; a stone prison cell with iron bars and moonlight through a high window.",
+   "opts": {},
+   "views": {
+    "throne": {
+     "desc": "The camera drives in on a gilded throne on a dais in a candlelit basilica. Someone can sit/stand on the throne (spot throne) with a figure beside it (spot a).",
+     "mood": "candle",
+     "spots": [
+      "throne",
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "basilica_nave": {
+     "desc": "The whole marble nave from the doors: columns, candles, light shafts, the throne far away. A crowd or court can stand in the nave (spots a-d).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "throne"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "dais_side": {
+     "desc": "Close at the side of the throne: a person standing beside it, shouting or pointing (spot a), a second at the throne (spot throne).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "throne"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "graveyard_night": {
+     "desc": "A graveyard at night: a tombstone over a grave, cypress trees, the moon, the city far off.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "grave_open": {
+     "desc": "From above, an open grave at night with a heap of earth and a lantern; the coffin is hauled up and its lid comes off (props coffin_up: true). Diggers stand on spots a and b.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "bridge_night": {
+     "desc": "Night: a stone bridge over a dark river, the city skyline beyond, torchlight on the parapet (no people: use riverbank_dawn for people).",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "river_surface": {
+     "desc": "Low over the dark river at night: ripples, bubbles, something under the water.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "riverbank_dawn": {
+     "desc": "Dawn on the muddy riverbank with reeds; people gather at the water's edge (spots a-c).",
+     "mood": "dawn",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "prison_cell": {
+     "desc": "Through iron bars into a stone prison cell lit by moonlight from a high window and one candle; a prisoner inside (spot a); a guard's shadow can grow on the wall (props guard: true).",
+     "mood": "cell",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    }
+   }
   }
  },
  "moods": [
