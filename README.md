@@ -18,10 +18,10 @@ made by a team of bots and uploaded on the date and time you choose. It runs fre
 | 8 | Renderer | renders 1080x1920 at 24 fps in resumable chunks | `tools/render.mjs` |
 | 9 | Judge | the 100-point scorecard; below 80 the animator gets the fixes and tries again | `bots/ai.py judge` |
 | 10 | Packager | title, description, tags, pinned comment, category Education | `bots/ai.py package` |
-| 11 | Publisher | uploads to YouTube, schedules the date and time; approval by an issue comment | `bots/publish.py` |
+| 11 | Publisher | film mode (default): a private draft Release with the film and its title, description, tags; optional YouTube upload (variable MODE) | `.github/scripts/release.py`, `bots/publish.py` |
 | 12 | Teacher | writes what went wrong into `knowledge/LESSONS-auto.md`, which every later film reads | `bots/ai.py teach` |
 
-`bots/run.py` runs them in order; `.github/workflows/` runs that on GitHub: Make film (one film), Films for a day (one film per time you list, by hand or on a timetable), approve.
+`bots/run.py` runs them in order; `.github/workflows/` runs that on GitHub: Make film (one film), Films for a day (several, by hand or on a timetable), Get a made film.
 
 ## Pieces
 - `engine/`: the data-driven film engine (three.js paper cut-outs). The AI writes only `film.json`; the engine does the rest.
