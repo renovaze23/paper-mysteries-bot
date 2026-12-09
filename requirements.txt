@@ -1,0 +1,7 @@
+edge-tts>=7
+aiohttp
+numpy
+scipy
+soundfile
+soxr
+pillow

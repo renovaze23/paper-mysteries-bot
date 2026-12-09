@@ -1,0 +1,639 @@
+{
+ "sets": {
+  "island_lighthouse": {
+   "desc": "A small rocky island in a storm sea: a white lighthouse, the keepers' stone house inside a walled compound with an iron gate and a flagstaff, a stair cut down the cliff to a landing, and a wrecked landing with bent railings high on the west cliff.",
+   "opts": {},
+   "views": {
+    "door_night": {
+     "desc": "Night, storm: the lit doorway of the keepers' house, up to 3 people standing at the door in lantern light. Good for a hook.",
+     "mood": "storm",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": true
+    },
+    "island_aerial": {
+     "desc": "High over the whole island in a black storm, the lighthouse and house small on top, surf all round.",
+     "mood": "storm",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "island_far": {
+     "desc": "From the sea: the whole island black against the storm, telephoto. Good under theory cards or a map.",
+     "mood": "storm",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "island_dusk": {
+     "desc": "Dusk: the lighthouse burning over an empty sea, the island small. Good for \"never found\" endings.",
+     "mood": "dusk",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "station_far": {
+     "desc": "Telephoto from the sea: the lighthouse and the house on the clifftop, silent.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "ship_passing_night": {
+     "desc": "Night: a steamer with lit portholes steams past, the island dark beyond it.",
+     "mood": "storm",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "ship_storm": {
+     "desc": "A steamer slamming into huge grey waves, spray bursting over the bow. Good for \"storms kept them away\".",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "ship_arrives": {
+     "desc": "A steamer off the island by day, smoke from her funnel (she can blow her whistle).",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "flare": {
+     "desc": "A red distress flare climbs from the ship over the cliffs and bursts.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "flagstaff": {
+     "desc": "Close on the bare flagstaff against the clouds, its rope whipping in the wind.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "cliff_stair": {
+     "desc": "One person climbing the steep stair cut in the cliff, the sea far below.",
+     "mood": "grey",
+     "spots": [],
+     "path": true,
+     "lit": false,
+     "rain": true
+    },
+    "gate": {
+     "desc": "At the iron gate of the compound wall, the dark house beyond. One person stands at the gate.",
+     "mood": "grey",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "house_door": {
+     "desc": "At the house's front door by day, one or two people knocking or waiting.",
+     "mood": "grey",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "storm_run": {
+     "desc": "Night storm outside the lit house: one person running through the rain past the windows.",
+     "mood": "storm",
+     "spots": [],
+     "path": true,
+     "lit": true,
+     "rain": true
+    },
+    "west_landing": {
+     "desc": "From the sea: the wrecked concrete landing with its crane high on the west cliff, the surf below.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "railings": {
+     "desc": "Close along the landing's iron railings, bent and torn as if by a huge force, the sea far below.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "cliff_face": {
+     "desc": "The camera rises up the sheer west cliff from the sea to an empty crevice high above. Good with a height counter.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "cliff_wave": {
+     "desc": "From the sea, the west cliff and its landing: good under a giant paper wave or a \"freak wave\" line.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    }
+   }
+  },
+  "interiors": {
+   "desc": "Period interiors: a cottage kitchen (black iron range, wall clock, table and chairs, oil lamp, coats on pegs by the door, a window) and a bedroom with three iron beds, blankets thrown back.",
+   "opts": {},
+   "views": {
+    "kitchen_wide": {
+     "desc": "The whole kitchen from the far corner: the range, the table and chairs, the window. Room for 1-2 people standing.",
+     "mood": "room",
+     "spots": [
+      "a",
+      "b",
+      "range"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "kitchen_range": {
+     "desc": "At the black iron range: one person holding a hand out to the cold fire (or warm, if lit).",
+     "mood": "room",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "kitchen_clock": {
+     "desc": "Close on the wall clock, its hands stopped.",
+     "mood": "room",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "kitchen_table": {
+     "desc": "The table set for a meal that was never finished, chairs pushed back; 1-3 people can sit or stand at it.",
+     "mood": "room",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "coat_pegs": {
+     "desc": "The coat pegs by the door: one coat still hanging (the others gone, shown as dashed outlines when prop missing_coats is on).",
+     "mood": "room",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "coat_closeup": {
+     "desc": "A slow push in to the one coat swaying on its peg. A strong last shot.",
+     "mood": "room",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "kitchen_door": {
+     "desc": "Night, lamp and range lit: the outside door bangs open on the storm and one person runs out through it (flashback).",
+     "mood": "flashback",
+     "spots": [
+      "a"
+     ],
+     "path": true,
+     "lit": true,
+     "rain": false
+    },
+    "bedroom": {
+     "desc": "The bedroom: three iron beds, blankets thrown back, pillows still dented, as if the sleepers left in a hurry.",
+     "mood": "room",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    }
+   }
+  },
+  "open_sea": {
+   "desc": "The open ocean: a two-masted sailing ship (can be a ghost ship with torn sails and nobody aboard), a second ship, a smoking steamer, a small rowing boat. Views from the air, from the water, and on deck.",
+   "opts": {
+    "ship_name": "name painted on the main ship (e.g. MARY CELESTE)",
+    "ship_port": "home port on her stern",
+    "ghost": "true = torn sails, empty boat chocks",
+    "other_name": "name of the second ship",
+    "steamer_name": "name of the steamer"
+   },
+   "views": {
+    "ship_wide": {
+     "desc": "Three-quarter view of the sailing ship on the swell, sails full (or torn if ghost). The classic establishing shot.",
+     "mood": "day",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "ship_aerial": {
+     "desc": "High over a vast empty ocean, one tiny ship adrift. Good for \"in the middle of the Atlantic\".",
+     "mood": "day",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "ship_telephoto": {
+     "desc": "Long lens from far away: the ship yawing on the swell, as seen through a spyglass (pair with a spyglass overlay).",
+     "mood": "day",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "ghost_fog": {
+     "desc": "The ship ploughs out of thick fog toward camera, the camera skimming the waves. Eerie opening.",
+     "mood": "fog",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "ship_storm": {
+     "desc": "The sailing ship heeling in a storm, big grey seas and rain.",
+     "mood": "storm",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": true
+    },
+    "ship_night": {
+     "desc": "The ship at night under the moon, dark sails against the sky.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "deck": {
+     "desc": "On the main deck amidships, looking aft toward the cabin and the wheel. People stand on deck.",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "center"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "deck_aft": {
+     "desc": "High over the stern deck: the wheel spinning, the whole deck visible. Good for showing the crew all together, then empty.",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "wheel": {
+     "desc": "At the ship's wheel: one person steering, the empty sea behind.",
+     "mood": "day",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "boarding": {
+     "desc": "From the water: a rowing boat under the ship's black side, people in the boat looking up and calling out.",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "boat_rowing": {
+     "desc": "Behind a small rowing boat on the open sea, people rowing away; the big ship far behind.",
+     "mood": "grey",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "two_ships": {
+     "desc": "Two sailing ships on the same sea: the second ship spotting the first in the distance.",
+     "mood": "day",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "other_deck": {
+     "desc": "On the deck of the second ship: a sailor at the rail looking out (good with binoculars or a spyglass prop).",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "steamer": {
+     "desc": "A steamship crossing the frame, smoke pouring from her funnel.",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "empty_sea": {
+     "desc": "Nothing but the grey ocean to the horizon. Good for \"never seen again\".",
+     "mood": "grey",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "flare_sea": {
+     "desc": "A red flare rising from a ship at dusk.",
+     "mood": "dusk",
+     "spots": [],
+     "path": false,
+     "lit": false,
+     "rain": false
+    }
+   }
+  }
+ },
+ "moods": [
+  "night",
+  "storm",
+  "grey",
+  "fog",
+  "day",
+  "dusk",
+  "dawn",
+  "room",
+  "candle",
+  "warm",
+  "cell",
+  "flashback"
+ ],
+ "icons": [
+  "serpent",
+  "ship",
+  "dagger",
+  "ghost",
+  "skull",
+  "question",
+  "eye",
+  "footprint",
+  "hoof",
+  "ufo",
+  "wave",
+  "fire",
+  "poison",
+  "storm",
+  "devil",
+  "animal",
+  "cross",
+  "letter",
+  "clock",
+  "key",
+  "money",
+  "house",
+  "person"
+ ],
+ "cast": {
+  "kind": [
+   "suit",
+   "oilskin",
+   "shirt",
+   "reefer",
+   "dress",
+   "gown",
+   "habit",
+   "jerkin",
+   "jersey",
+   "jockey",
+   "flapper",
+   "robe",
+   "vestment",
+   "dalmatic"
+  ],
+  "hat": [
+   "none",
+   "boater",
+   "bowler",
+   "camelaucum",
+   "captain",
+   "cloche",
+   "coif",
+   "doctor",
+   "feather",
+   "firehelmet",
+   "flatcap",
+   "jockeycap",
+   "knit",
+   "sailor",
+   "souwester",
+   "tophat"
+  ],
+  "hairStyle": [
+   "tufts",
+   "bald",
+   "bob",
+   "bun",
+   "fringe",
+   "long",
+   "slick",
+   "tonsure"
+  ],
+  "face": {
+   "beard": "bool",
+   "moustache": "bool",
+   "bigNose": "bool",
+   "iris": "colour"
+  },
+  "colours": [
+   "main",
+   "trouser",
+   "hatCol",
+   "skin",
+   "hair",
+   "accent"
+  ],
+  "emo": [
+   "calm",
+   "proud",
+   "happy",
+   "giddy",
+   "curious",
+   "puzzled",
+   "worried",
+   "scared",
+   "shock",
+   "dazed",
+   "exhausted",
+   "idea",
+   "deadpan",
+   "smug",
+   "sad",
+   "angry",
+   "fume",
+   "dead"
+  ],
+  "action": [
+   "stand",
+   "walk",
+   "run",
+   "point",
+   "wave",
+   "hail",
+   "hands_up",
+   "shrug",
+   "think",
+   "cower",
+   "lie",
+   "hold:flag",
+   "hold:bowler",
+   "hold:pitchfork",
+   "hold:umbrella",
+   "hold:hatoff",
+   "hold:binoculars",
+   "hold:whip",
+   "hold:shovel"
+  ]
+ },
+ "overlays": {
+  "map": {
+   "lat": "number",
+   "lon": "number",
+   "span": "degrees across (default 9)",
+   "label": "pin tag",
+   "sea": "optional sea name"
+  },
+  "calendar": {
+   "from": "YYYY-MM-DD",
+   "to": "YYYY-MM-DD"
+  },
+  "newspaper": {
+   "masthead": "paper name",
+   "date": "text",
+   "headline": "short",
+   "subhead": "optional"
+  },
+  "cards": {
+   "items": "1-4 of {icon, label, word}: each card drops on its word"
+  },
+  "stamp": {
+   "text": "GONE / UNSOLVED / CASE CLOSED..."
+  },
+  "counter": {
+   "value": "number",
+   "unit": "text",
+   "prefix": "optional",
+   "label": "optional"
+  },
+  "portraits": {
+   "who": "1-3 cast ids",
+   "words": "optional: the word each portrait drops on"
+  },
+  "document": {
+   "title": "text",
+   "text": "a few short lines",
+   "signature": "name"
+  }
+ },
+ "camera": {
+  "move": [
+   "drift",
+   "push_in",
+   "pull_out",
+   "pan_left",
+   "pan_right",
+   "rise",
+   "static"
+  ],
+  "handheld": "0-3",
+  "shake_word": "a word of the line"
+ },
+ "frame": {
+  "type": [
+   "wide",
+   "medium",
+   "closeup"
+  ],
+  "on": "cast id (medium/closeup frame that face at 40% height)"
+ },
+ "fx": [
+  "rain",
+  "snow",
+  "flashback",
+  "mist_wipe",
+  "lightning",
+  "lightning:<word>"
+ ],
+ "sfx": [
+  "knock",
+  "creak",
+  "doorbang",
+  "whistle",
+  "flare",
+  "wavecrash",
+  "gate",
+  "heartbeat",
+  "shimmer",
+  "crowd",
+  "thunder",
+  "gunshot"
+ ]
+}

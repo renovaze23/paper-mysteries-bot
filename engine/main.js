@@ -18,7 +18,16 @@ const norm = s => String(s).toLowerCase().replace(/[^a-z0-9']/g, '');
 const keep = fn => (r, ph, en) => { const y = r.root.rotation.y, sc = r.root.scale.x; fn(r, ph, en); r.root.rotation.y = y; r.root.scale.setScalar(sc); };
 const walk = keep(walk0), run = keep(run0);
 
+// catalog mode (?catalog=1): build every set and list what a director can use, for the AI bots
+async function catalog() {
+  const names = await fetch('./sets/index.json').then(r => r.json()), out = { sets: {} };
+  for (const n of names) { const mod = await import(`./sets/${n}.js`); const S = mod.build({ ...E0, scene, opts: {} }); S.group.visible = false;
+    out.sets[n] = { desc: mod.desc, opts: mod.opts || {}, views: Object.fromEntries(Object.entries(S.views).map(([k, vw]) => [k, { desc: vw.desc, mood: vw.mood, spots: Object.keys(vw.spots || {}), path: !!vw.path, lit: !!vw.lit, rain: !!vw.rain }])) }; }
+  out.moods = E0.MOOD_NAMES; out.icons = O.ICON_NAMES;
+  window.CATALOG = out; window.READY = true; window.DUR = 1; window.render = () => {};
+}
 export async function start() {
+  if (Q.has('catalog')) return catalog();
   const dir = (Q.get('dir') || '.').replace(/\/$/, '');
   const [film, WORDS] = await Promise.all([fetch(`${dir}/film.json`).then(r => r.json()), fetch(`${dir}/voice/words.json`).then(r => r.json())]);
   await Promise.all([document.fonts.load('96px "Lilita One"'), document.fonts.load('32px "IM Fell English"'), document.fonts.load('40px "Fredoka"').catch(() => {})]);

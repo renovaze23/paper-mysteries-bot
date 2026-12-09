@@ -1,0 +1,25 @@
+# Optional: make films on a timetable, fully automatic. Turned off until you set the repository variable AUTO_SCHEDULE to "on".
+# The cron below is UTC: 02:00 UTC every Monday and Thursday. Each film is published the next day at AUTO_TIME (default 18:00)
+# in AUTO_TZ (default UTC). Change the cron line here to change the days.
+name: Scheduled film
+on:
+  schedule:
+    - cron: '0 2 * * 1,4'
+permissions: { contents: write, issues: write }
+jobs:
+  when:
+    if: vars.AUTO_SCHEDULE == 'on'
+    runs-on: ubuntu-latest
+    outputs: { day: '${{ steps.d.outputs.day }}' }
+    steps:
+      - id: d
+        run: echo "day=$(TZ='${{ vars.AUTO_TZ || 'UTC' }}' date -d tomorrow +%F)" >> "$GITHUB_OUTPUT"
+  film:
+    needs: when
+    uses: ./.github/workflows/make-film.yml
+    secrets: inherit
+    with:
+      mode: ${{ vars.AUTO_MODE || 'auto' }}
+      publish_date: ${{ needs.when.outputs.day }}
+      publish_time: ${{ vars.AUTO_TIME || '18:00' }}
+      timezone: ${{ vars.AUTO_TZ || 'UTC' }}

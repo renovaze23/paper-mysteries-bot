@@ -1,0 +1,27 @@
+# Approval: comment on the film's issue (in the GitHub app).
+#   approve                    publish at the time chosen when the film was made (or now, if none was chosen)
+#   approve 2026-12-20 18:00   publish at that time (in the time zone chosen when the film was made)
+#   redo: <what to change>     make the film again with your notes
+#   reject                     keep it private and close the issue
+name: Approve film
+on:
+  issue_comment:
+    types: [created]
+permissions: { contents: read, issues: write, actions: write }
+jobs:
+  decide:
+    if: contains(github.event.issue.labels.*.name, 'film-approval') && github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      BODY: ${{ github.event.comment.body }}
+      ISSUE: ${{ github.event.issue.number }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python .github/scripts/decide.py
