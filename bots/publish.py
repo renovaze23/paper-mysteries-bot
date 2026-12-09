@@ -16,7 +16,7 @@ def token():
         with urllib.request.urlopen(urllib.request.Request('https://oauth2.googleapis.com/token', data=body), timeout=60) as r: return json.loads(r.read())['access_token']
     except urllib.error.HTTPError as e:
         err = e.read().decode(errors='replace')[:400]; print('::error::YouTube key refused by Google:', err, flush=True)
-        hint = {'invalid_grant': 'YT_REFRESH_TOKEN is wrong, expired or revoked. Make a new one (SETUP-IPHONE.md, "YouTube keys"), and make sure the '
+        hint = {'invalid_grant': 'YT_REFRESH_TOKEN is wrong, expired or revoked. Make a new one (SETUP-IPHONE.md, section 3 "The upload key"), and make sure the '
                                  'app is "In production" (in Testing, the key dies after 7 days).',
                 'invalid_client': 'YT_CLIENT_ID or YT_CLIENT_SECRET is wrong (check for spaces, and that both come from the same OAuth client).',
                 'unauthorized_client': 'the refresh token was made with a different client: in the OAuth Playground, tick "Use your own OAuth '
