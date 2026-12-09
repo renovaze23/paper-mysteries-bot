@@ -133,15 +133,34 @@ LESSONS FROM EARLIER FILMS:\n{lessons}
 JSON: {{"shots": [{{"line": "l1", "from_word": "word", "set": "", "view": "", "mood": "", "cast": [{{"who": "", "spot": "", "emo": "",
 "look": [0, 0], "action": "stand", "emo2": "", "emo2_word": "", "vanish_word": ""}}], "camera": {{"move": "push_in", "handheld": 1,
 "shake_word": ""}}, "frame": {{"type": "medium", "on": ""}}, "overlay": {{"type": "map", "...": "..."}}, "fx": [], "sfx": [{{"type": "", "word": ""}}]}}]}}'''
-    film = None; errs = []
+    best = None; errs = []
+    def shots_of(out):
+        """the shot list, whatever shape a smaller model wraps it in"""
+        if isinstance(out, list): return out if all(isinstance(x, dict) for x in out) else None
+        if isinstance(out, dict):
+            if isinstance(out.get('shots'), list): return out['shots']
+            for v in out.values():
+                got = shots_of(v)
+                if got and isinstance(got[0], dict) and 'line' in got[0]: return got
+        return None
     for k in range(4):
-        out = ask(prompt + (f'\n\nYOUR LAST ANSWER HAD THESE ERRORS, FIX THEM ALL:\n' + '\n'.join(errs) if errs else ''), SYS, want_json=True, temperature=.7 if k == 0 else .4)
+        try: out = ask(prompt + (f'\n\nYOUR LAST ANSWER HAD THESE ERRORS, FIX THEM ALL:\n' + '\n'.join(errs) if errs else ''), SYS, want_json=True, temperature=.7 if k == 0 else .4)
+        except Exception as e: print(f'director round {k + 1}: no answer ({str(e)[:200]})'); out = None
+        shots = shots_of(out)
+        if not shots: errs = ['Your answer had no "shots" list. Answer with JSON {"shots": [...]} exactly as shown.']; print(f'director round {k + 1}: no shot list'); continue
         film = {'title': s.get('title_idea', r['topic']), 'voice': 'en-US-AndrewMultilingualNeural', 'music': {'key': s.get('music_key', 'D minor')},
-                'sets': c.get('sets', {}), 'cast': c['cast'], 'keywords': s.get('keywords', []), 'lines': s['lines'], 'shots': out['shots']}
-        film = validate.clean(film, CAT); errs = validate.check(film, CAT)
+                'sets': c.get('sets', {}), 'cast': c['cast'], 'keywords': s.get('keywords', []), 'lines': s['lines'], 'shots': shots}
+        try: film = validate.clean(film, CAT); errs = validate.check(film, CAT)
+        except Exception as e: errs = [f'the shot list could not be read: {e}']; print(f'director round {k + 1}:', errs[0]); continue
         print(f'director round {k + 1}: {len(film["shots"])} shots, {len(errs)} errors')
+        if best is None or len(errs) < len(best[1]): best = (film, errs)
         if not errs: break
         for e in errs[:8]: print('  ', e)
+    if best is None:
+        # no usable shot list at all (e.g. the AI's daily quota ran out): keep the previous film if there is one
+        if os.path.exists(os.path.join(job, 'film.json')): print('director: no new shot list; keeping the previous one'); return
+        raise SystemExit('the director got no usable shot list from the AI (its free daily quota may be used up: try again tomorrow)')
+    film, errs = best
     wr(job, 'film.json', film)
     if errs: wr(job, 'film_errors.json', errs)
 

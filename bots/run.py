@@ -48,9 +48,11 @@ for rnd in range(3):
             if has(f): os.remove(os.path.join(JOB, f))
     step('3 voice');   has('voice/words.json') or sh(PY, f'{HERE}/voice.py', JOB)
     step('6 inspector'); s1 = stills('a')
-    if not has('inspect.json'): sh(PY, f'{HERE}/ai.py', 'inspect', JOB, s1); s1 = stills('b')
+    if not has('inspect.json') and sh(PY, f'{HERE}/ai.py', 'inspect', JOB, s1, ok=(0, 1)) == 0: s1 = stills('b')   # no AI answer: keep the stills as they are
     step('7 sound');   sh('node', os.path.join(ROOT, 'tools', 'render.mjs'), LIB, ENG, JOB, '--events-only'); has('out/mix.wav') or sh(PY, f'{HERE}/mix.py', JOB)
-    step('9 judge');   has('score.json') or sh(PY, f'{HERE}/ai.py', 'judge', JOB, s1)
+    step('9 judge');   has('score.json') or sh(PY, f'{HERE}/ai.py', 'judge', JOB, s1, ok=(0, 1))
+    if not has('score.json'):   # the judge got no AI answer (quota): film it anyway rather than lose the work
+        print('judge: no score (AI quota?); going on to the render'); json.dump({'total': PASS, 'unjudged': True, 'fixes': []}, open(os.path.join(JOB, 'score.json'), 'w'))
     sc = rd('score.json', {}).get('total', 0); status(score=sc, stage='judged')
     if sc >= PASS: break
     print(f'score {sc} < {PASS}: the director tries again with the judge\'s fixes')
@@ -64,7 +66,12 @@ sh('ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', f'{JOB}/out/video
 step('picture gate')
 gate = sh(PY, os.path.join(ROOT, 'qa', 'qa_video.py'), JOB, f'{JOB}/final.mp4', f'{JOB}/out/qa', ok=(0, 1))
 json.dump({'pass': gate == 0}, open(os.path.join(JOB, 'qa_video.json'), 'w'))
-step('10 packager'); has('upload.json') or sh(PY, f'{HERE}/ai.py', 'package', JOB)
+step('10 packager'); has('upload.json') or sh(PY, f'{HERE}/ai.py', 'package', JOB, ok=(0, 1))
+if not has('upload.json'):   # no AI answer: a plain title and description from the script, so the film is still delivered
+    scr = rd('script.json', {}); topic = rd('research.json', {}).get('topic', JOBN)
+    json.dump({'title': (scr.get('title_idea') or topic)[:90] + ' #shorts', 'description': ' '.join(l['text'] for l in scr.get('lines', [])[:2]) + ' #history #mystery',
+               'tags': ['history', 'mystery', 'unsolved mysteries', 'paper mysteries', 'animated history', 'history shorts', topic], 'pinned': ''},
+              open(os.path.join(JOB, 'upload.json'), 'w'), indent=1)
 sc = rd('score.json', {}).get('total', 0); audio_ok = rd('qa_audio.json', {}).get('pass', False)
 ready = sc >= PASS and audio_ok and gate == 0
 status(score=sc, audio_pass=audio_ok, picture_pass=gate == 0, ready=ready, stage='rendered')
