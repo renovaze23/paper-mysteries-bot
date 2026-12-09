@@ -4,7 +4,33 @@
 import json, os, re, time, base64, urllib.request, urllib.error
 
 BRAIN = os.environ.get('BRAIN', 'gemini')
-MODELS = [m for m in os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash,gemini-2.5-flash-lite').split(',') if m]
+# Preferred models first (GEMINI_MODEL, comma-separated, optional); then whatever Flash models Google offers this key, newest
+# first, found by listing the models. Google retires model names often: a retired one (404) is dropped and the next is tried.
+PREFER = [m.strip() for m in os.environ.get('GEMINI_MODEL', '').split(',') if m.strip()]
+_models = None
+BAD = set()   # models that answered 404 in this run
+
+def _ver(name):
+    m = re.search(r'gemini-(\d+(?:\.\d+)?)', name); return float(m.group(1)) if m else 0
+
+def models():
+    global _models
+    if _models is None:
+        found = []
+        try:
+            req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', headers={'x-goog-api-key': os.environ['GEMINI_API_KEY']})
+            with urllib.request.urlopen(req, timeout=60) as r: ms = json.loads(r.read()).get('models', [])
+            for m in ms:
+                n = m['name'].split('/')[-1]
+                if 'generateContent' not in m.get('supportedGenerationMethods', []) or 'flash' not in n: continue
+                if re.search(r'image|tts|audio|live|embed|thinking|exp', n): continue
+                found.append(n)
+            # newest version first; within a version the full Flash before Lite, stable names before previews and dated ones
+            found.sort(key=lambda n: (-_ver(n), 'lite' in n, 'preview' in n, len(n)))
+        except Exception as e: print('  (could not list the models:', e, ')')
+        _models = list(dict.fromkeys(PREFER + found + ['gemini-flash-latest', 'gemini-flash-lite-latest']))
+        print('  brain models:', ', '.join(_models[:6]))
+    return _models
 
 def _post(url, body, headers, timeout=240):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', **headers})
@@ -35,20 +61,24 @@ def parse_json(text):
 def ask(prompt, system=None, want_json=False, search=False, images=(), temperature=0.8, tries=6):
     """ask the brain; returns text, or parsed JSON with want_json. search=True lets Gemini look things up on Google
     (grounding) and returns (text, sources). images: paths of JPEG/PNG files to look at."""
-    last = None
-    for k in range(tries):
-        model = MODELS[min(k // 2, len(MODELS) - 1)]   # on repeated failures, fall back to the lighter model
+    last, k = None, 0
+    while k < tries:
+        ms = [m for m in models() if m not in BAD] if BRAIN == 'gemini' else ['-']
+        if not ms: break
+        model = ms[min(k // 2, len(ms) - 1)]   # on repeated failures, fall back to the next model
         try:
             if BRAIN == 'gemini': out = _gemini(model, prompt, system, want_json and not search, search, images, temperature)
             else: out = _openai(prompt, system, want_json, images, temperature)
             if search: return out
             return parse_json(out) if want_json else out
         except urllib.error.HTTPError as e:
-            last = f'{e.code} {e.read()[:300]!r}'
+            last = f'{model}: {e.code} {e.read()[:300]!r}'
+            if e.code == 404 and BRAIN == 'gemini':   # retired or unknown model: drop it, try the next at once (not a try)
+                BAD.add(model); print(f'  brain: {model} is not available, trying the next model'); continue
             wait = 20 * (k + 1) if e.code in (429, 500, 503) else 5
         except (json.JSONDecodeError, KeyError, IndexError, urllib.error.URLError, TimeoutError) as e:
             last = repr(e); wait = 5
-        print(f'  brain retry {k + 1}: {last}'); time.sleep(wait)
+        print(f'  brain retry {k + 1}: {last}'); time.sleep(wait); k += 1
     raise SystemExit(f'the brain did not answer: {last}')
 
 def _img(p):
