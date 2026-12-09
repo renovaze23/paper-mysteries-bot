@@ -58,28 +58,58 @@ def parse_json(text):
                 if depth == 0: return json.loads(t[i:j + 1])
     return json.loads(t)
 
-def ask(prompt, system=None, want_json=False, search=False, images=(), temperature=0.8, tries=6):
+_last_call = [0.0]
+COOL = {}   # model -> time until which it is out of quota
+
+def _pace():   # the free tier allows about 10 requests a minute: keep 7 s between calls
+    w = _last_call[0] + 7 - time.time()
+    if w > 0: time.sleep(w)
+    _last_call[0] = time.time()
+
+def _retry_after(body):
+    m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', body); return float(m.group(1)) if m else None
+
+def ask(prompt, system=None, want_json=False, search=False, images=(), temperature=0.8, budget=900):
     """ask the brain; returns text, or parsed JSON with want_json. search=True lets Gemini look things up on Google
-    (grounding) and returns (text, sources). images: paths of JPEG/PNG files to look at."""
-    last, k = None, 0
-    while k < tries:
-        ms = [m for m in models() if m not in BAD] if BRAIN == 'gemini' else ['-']
-        if not ms: break
-        model = ms[min(k // 2, len(ms) - 1)]   # on repeated failures, fall back to the next model
+    (grounding) and returns (text, sources). images: paths of JPEG/PNG files to look at.
+    Out of quota (429): that model rests for the delay Google asks (a whole run if its daily or free quota is used up) and
+    the next model is tried; when every model rests, it waits for the first to come back. Gives up after `budget` seconds."""
+    t_end, last, fails = time.time() + budget, None, 0
+    while time.time() < t_end:
+        if BRAIN == 'gemini':
+            ms = [m for m in models() if m not in BAD]
+            if not ms: break
+            ready = [m for m in ms if COOL.get(m, 0) <= time.time()]
+            if not ready:
+                w = min(COOL[m] for m in ms) - time.time() + 1
+                if time.time() + w > t_end: break
+                print(f'  brain: every model is resting, waiting {w:.0f} s'); time.sleep(max(1, w)); continue
+            model = ready[0]
+        else: model = '-'
+        _pace()
         try:
             if BRAIN == 'gemini': out = _gemini(model, prompt, system, want_json and not search, search, images, temperature)
             else: out = _openai(prompt, system, want_json, images, temperature)
             if search: return out
             return parse_json(out) if want_json else out
         except urllib.error.HTTPError as e:
-            last = f'{model}: {e.code} {e.read()[:300]!r}'
-            if e.code == 404 and BRAIN == 'gemini':   # retired or unknown model: drop it, try the next at once (not a try)
-                BAD.add(model); print(f'  brain: {model} is not available, trying the next model'); continue
-            wait = 20 * (k + 1) if e.code in (429, 500, 503) else 5
+            body = e.read().decode('utf8', 'replace'); last = f'{model}: {e.code} {body[:600]}'
+            if BRAIN == 'gemini' and e.code in (400, 403, 404) and ('not found' in body.lower() or 'no longer available' in body or e.code == 404 or 'not supported' in body.lower()):
+                BAD.add(model); print(f'  brain: {model} cannot be used ({e.code}), next model'); continue
+            if e.code == 429 and BRAIN == 'gemini':
+                # a daily quota, or a model with no free quota at all (quotaValue 0), rests for the whole run;
+                # a per-minute limit rests for the delay Google gives
+                daily = re.search(r'PerDay|"quotaValue":\s*"0"', body)
+                ra = _retry_after(body)
+                rest = 3600 * 24 if daily else (ra or 60) + 2
+                COOL[model] = time.time() + rest
+                print(f'  brain: {model} out of quota, resting {"for this run" if rest > 3000 else f"{rest:.0f} s"}; next model'); continue
+            fails += 1; wait = min(60, 10 * fails)
         except (json.JSONDecodeError, KeyError, IndexError, urllib.error.URLError, TimeoutError) as e:
-            last = repr(e); wait = 5
-        print(f'  brain retry {k + 1}: {last}'); time.sleep(wait); k += 1
-    raise SystemExit(f'the brain did not answer: {last}')
+            last = repr(e)[:600]; fails += 1; wait = 5
+        if fails > 6: break
+        print(f'  brain retry {fails}: {last}'); time.sleep(wait)
+    raise SystemExit(f'the brain did not answer: {last}\nIf this says quota: the free Gemini quota is used up for now; run again later (it resets daily), or see SETUP-IPHONE.md for another free AI.')
 
 def _img(p):
     return {'mime_type': 'image/png' if p.endswith('.png') else 'image/jpeg', 'data': base64.b64encode(open(p, 'rb').read()).decode()}
