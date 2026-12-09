@@ -1,56 +1,37 @@
-# Films for a day: as many films as you list times, each published at its own time.
-#  - By hand: Actions > "Films for a day" > Run workflow. Type the times, e.g. "09:00, 13:00, 19:00" = 3 films that day.
+# Films for a day: make several films in one go, one after the other (so no two share a topic). Each lands in Releases.
+#  - By hand: Actions > "Films for a day" > Run workflow, and type how many films (1 to 6).
 #  - Automatic: set the repository variable AUTO_SCHEDULE to "on". It runs at 02:00 UTC every day and makes films only on
-#    the days in AUTO_DAYS ("daily", or e.g. "Mon,Wed,Fri"; default Mon,Thu), one film per time in AUTO_TIME
-#    (e.g. "12:00,19:00" = 2 a day), published the next day in AUTO_TZ.
-# The films are made one after the other, so no two share a topic. At most 6 a day (YouTube's daily upload limit).
+#    the days in AUTO_DAYS ("daily", or e.g. "Mon,Wed,Fri"; default Mon,Thu), AUTO_FILMS films each time (default 1).
 name: Films for a day
 on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
-      times: { description: 'Publish times, one per film, e.g. 09:00, 13:00, 19:00 (3 films)', required: true, default: '12:00, 19:00' }
-      publish_date: { description: 'Publish date YYYY-MM-DD (empty = tomorrow)', required: false, default: '' }
-      timezone: { description: 'Time zone (e.g. Asia/Bangkok)', required: false, default: 'UTC' }
-      mode: { description: 'film = just make them (you upload); approve / auto = the bot uploads', type: choice, options: [film, approve, auto], default: film }
+      films: { description: 'How many films (1 to 6)', type: choice, options: ['1', '2', '3', '4', '5', '6'], default: '1' }
 permissions: { contents: write, issues: write, actions: write }
 jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_SCHEDULE == 'on'
     runs-on: ubuntu-latest
-    outputs: { go: '${{ steps.d.outputs.go }}', day: '${{ steps.d.outputs.day }}', films: '${{ steps.d.outputs.films }}', tz: '${{ steps.d.outputs.tz }}', mode: '${{ steps.d.outputs.mode }}' }
+    outputs: { go: '${{ steps.d.outputs.go }}', films: '${{ steps.d.outputs.films }}' }
     steps:
       - id: d
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
-          TZN: ${{ inputs.timezone || vars.AUTO_TZ || 'UTC' }}
           DAYS: ${{ vars.AUTO_DAYS || 'Mon,Thu' }}
-          TIMES: ${{ inputs.times || vars.AUTO_TIME || '18:00' }}
-          DATE: ${{ inputs.publish_date }}
-          MODE: ${{ inputs.mode || vars.AUTO_MODE || 'film' }}
+          N: ${{ inputs.films || vars.AUTO_FILMS || '1' }}
         run: |
-          today=$(TZ="$TZN" date +%a)
+          today=$(TZ="${{ vars.TZ || 'UTC' }}" date +%a)
           if [ "$MANUAL" = true ]; then go=yes; else case ",${DAYS,,}," in *daily*|*",${today,,},"*) go=yes;; *) go=no;; esac; fi
-          day=${DATE:-$(TZ="$TZN" date -d tomorrow +%F)}
-          films=$(python3 -c "
-          import json, re, sys
-          ts = [t for t in re.split(r'[,\s]+', sys.argv[1]) if t]
-          bad = [t for t in ts if not re.fullmatch(r'([01]?\d|2[0-3]):[0-5]\d', t)]
-          if bad: sys.exit('not a time (use HH:MM, e.g. 19:00): ' + ' '.join(bad))
-          ts = sorted(set(t.zfill(5) for t in ts))[:6]
-          print(json.dumps([{'time': t, 'slot': 'abcdef'[i]} for i, t in enumerate(ts)]))" "$TIMES")
-          { echo "go=$go"; echo "day=$day"; echo "films=$films"; echo "tz=$TZN"; echo "mode=$MODE"; } >> "$GITHUB_OUTPUT"
-          echo "today $today (days: $DAYS) go=$go; publish $day in $TZN; films: $films; mode $MODE"
+          films=$(python3 -c "import json,sys; n=max(1,min(6,int(sys.argv[1]))); print(json.dumps(['abcdef'[i] for i in range(n)]))" "$N")
+          { echo "go=$go"; echo "films=$films"; } >> "$GITHUB_OUTPUT"
+          echo "today $today (days: $DAYS) go=$go; films: $films"
   film:
     needs: plan
     if: needs.plan.outputs.go == 'yes'
-    strategy: { max-parallel: 1, fail-fast: false, matrix: { f: '${{ fromJSON(needs.plan.outputs.films) }}' } }
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { slot: '${{ fromJSON(needs.plan.outputs.films) }}' } }
     uses: ./.github/workflows/make-film.yml
     secrets: inherit
     with:
-      mode: ${{ needs.plan.outputs.mode }}
-      publish_date: ${{ needs.plan.outputs.day }}
-      publish_time: ${{ matrix.f.time }}
-      timezone: ${{ needs.plan.outputs.tz }}
-      slot: ${{ matrix.f.slot }}
+      slot: ${{ matrix.slot }}

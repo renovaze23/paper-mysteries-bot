@@ -1,32 +1,26 @@
 # Make a film: tap "Run workflow" in the GitHub app (Actions > Make film). Leave the topic empty and the bots pick one.
-# Approve mode uploads it private and opens an issue: comment "approve" there to publish it. Auto mode schedules it by itself
-# when every check passes (score 80+, sound gate, picture gate).
+# The finished film goes to Releases (a private draft) with its title, description and tags; you upload it yourself.
+# (The old upload modes still exist: set the repository variable MODE to approve or auto.)
 name: Make film
 on:
   workflow_dispatch:
     inputs:
       topic: { description: 'Topic (empty = the bots choose)', required: false, default: '' }
-      publish_date: { description: 'Publish date YYYY-MM-DD (empty = decide on approval)', required: false, default: '' }
-      publish_time: { description: 'Publish time HH:MM (24 h)', required: false, default: '18:00' }
-      timezone: { description: 'Time zone (e.g. Asia/Bangkok, America/New_York)', required: false, default: 'UTC' }
-      mode: { description: 'film = just make it, you upload it yourself; approve / auto = the bot uploads to YouTube', type: choice, options: [film, approve, auto], default: film }
       notes: { description: 'Notes for the director (optional)', required: false, default: '' }
-      resume: { description: 'Leave empty (the bot fills it to continue a long film)', required: false, default: '' }
-      resume_run: { description: 'Leave empty', required: false, default: '' }
   workflow_call:
     inputs:
       topic: { type: string, default: '' }
-      publish_date: { type: string, default: '' }
-      publish_time: { type: string, default: '18:00' }
-      timezone: { type: string, default: 'UTC' }
-      mode: { type: string, default: film }
       notes: { type: string, default: '' }
       slot: { type: string, default: '' }
-      resume: { type: string, default: '' }
-      resume_run: { type: string, default: '' }
+      mode: { type: string, default: '' }
+      publish_date: { type: string, default: '' }
+      publish_time: { type: string, default: '' }
+      timezone: { type: string, default: '' }
+  repository_dispatch:
+    types: [make-film-continue]   # sent by the bot itself to continue a long film
 permissions: { contents: write, issues: write, actions: write }
 # a continue run gets its own group, so it never waits behind (or is dropped by) the next film
-concurrency: { group: "${{ inputs.resume != '' && format('make-film-{0}', inputs.resume) || 'make-film' }}", cancel-in-progress: false }
+concurrency: { group: "${{ github.event.client_payload.resume && format('make-film-{0}', github.event.client_payload.resume) || 'make-film' }}", cancel-in-progress: false }
 jobs:
   film:
     runs-on: ubuntu-latest
@@ -44,8 +38,15 @@ jobs:
       LIB: ${{ github.workspace }}/lemo-opuscar
       WORKERS: ${{ vars.WORKERS }}
       RENDER_Q: ${{ vars.RENDER_Q || 'ss=1.5' }}
-      JOB: "${{ inputs.resume != '' && inputs.resume || format('film-{0}{1}', github.run_number, inputs.slot) }}"
-      RESUME: ${{ inputs.resume }}
+      JOB: "${{ github.event.client_payload.resume || format('film-{0}{1}', github.run_number, inputs.slot) }}"
+      RESUME: ${{ github.event.client_payload.resume }}
+      RESUME_RUN: ${{ github.event.client_payload.resume_run }}
+      MODE: ${{ inputs.mode || github.event.client_payload.mode || vars.MODE || 'film' }}
+      TOPIC: ${{ inputs.topic || github.event.client_payload.topic }}
+      NOTES: ${{ inputs.notes || github.event.client_payload.notes }}
+      PUB_DATE: ${{ inputs.publish_date || github.event.client_payload.publish_date }}
+      PUB_TIME: ${{ inputs.publish_time || github.event.client_payload.publish_time || '18:00' }}
+      PUB_TZ: ${{ inputs.timezone || github.event.client_payload.timezone || vars.TZ || 'UTC' }}
     steps:
       - name: Start the clock (the render stops after 5 h 10 min and a continue run takes over)
         run: echo "DEADLINE=$(( $(date +%s) + 310*60 ))" >> "$GITHUB_ENV"
@@ -53,7 +54,6 @@ jobs:
       - name: Latest history (so a second film the same day never repeats a topic)
         run: git pull -q --ff-only origin "${GITHUB_REF_NAME:-main}" || true
       - name: Check the secrets
-        env: { MODE: '${{ inputs.mode }}' }
         run: |
           K=GEMINI_API_KEY; [ "$BRAIN" = gemini ] || K=BRAIN_KEY
           Y="YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN"; [ "$MODE" = film ] && Y=""
@@ -78,11 +78,10 @@ jobs:
         if: env.RESUME != ''
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          mkdir -p "engine/jobs/$JOB" && gh run download "${{ inputs.resume_run }}" -R "$GITHUB_REPOSITORY" -n "work-$JOB" -D "engine/jobs/$JOB"
+          mkdir -p "engine/jobs/$JOB" && gh run download "$RESUME_RUN" -R "$GITHUB_REPOSITORY" -n "work-$JOB" -D "engine/jobs/$JOB"
           ls "engine/jobs/$JOB/out/chunks" | wc -l
       - name: Make the film (all bots)
         id: make
-        env: { TOPIC: '${{ inputs.topic }}', NOTES: '${{ inputs.notes }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}', MODE: '${{ inputs.mode }}' }
         run: |
           set -- --mode "$MODE"; [ "$MODE" = film ] && set -- "$@" --no-upload
           [ -n "$TOPIC" ] && set -- "$@" --topic "$TOPIC"
@@ -97,11 +96,11 @@ jobs:
         with: { name: 'work-${{ env.JOB }}', path: 'engine/jobs/${{ env.JOB }}', retention-days: 2, include-hidden-files: true }
       - name: Start the continue run
         if: steps.make.outputs.more == 'yes'
-        env: { GH_TOKEN: '${{ github.token }}', MODE: '${{ inputs.mode }}', TOPIC: '${{ inputs.topic }}', NOTES: '${{ inputs.notes }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}' }
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/make-film.yml/dispatches" -f ref="${GITHUB_REF_NAME:-main}" \
-            -f "inputs[resume]=$JOB" -f "inputs[resume_run]=${{ github.run_id }}" -f "inputs[mode]=$MODE" -f "inputs[topic]=$TOPIC" -f "inputs[notes]=$NOTES" \
-            -f "inputs[publish_date]=$PUB_DATE" -f "inputs[publish_time]=$PUB_TIME" -f "inputs[timezone]=$PUB_TZ"
+          jq -n --arg r "$JOB" --arg rr "${{ github.run_id }}" --arg m "$MODE" --arg t "$TOPIC" --arg n "$NOTES" --arg d "$PUB_DATE" --arg h "$PUB_TIME" --arg z "$PUB_TZ" \
+            '{event_type: "make-film-continue", client_payload: {resume: $r, resume_run: $rr, mode: $m, topic: $t, notes: $n, publish_date: $d, publish_time: $h, timezone: $z}}' \
+            | gh api -X POST "repos/$GITHUB_REPOSITORY/dispatches" --input -
       - name: Keep the film and the check sheets (7 days)
         if: always() && steps.make.outputs.more != 'yes'
         uses: actions/upload-artifact@v4
@@ -123,10 +122,10 @@ jobs:
           git add films-made data knowledge/LESSONS-auto.md 2>/dev/null || true
           git commit -qm "Film $JOB: plan, history, lessons" && git pull -q --rebase && git push -q || echo "nothing to save"
       - name: Put the film in Releases (film mode)
-        if: success() && steps.make.outputs.more != 'yes' && inputs.mode == 'film'
+        if: success() && steps.make.outputs.more != 'yes' && env.MODE == 'film'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python .github/scripts/release.py "$JOB"
       - name: Ask for approval (approve mode, or a failed check)
-        if: success() && steps.make.outputs.more != 'yes' && inputs.mode != 'film'
-        env: { GH_TOKEN: '${{ github.token }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}', MODE: '${{ inputs.mode }}' }
+        if: success() && steps.make.outputs.more != 'yes' && env.MODE != 'film'
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: python .github/scripts/issue.py "$JOB"
