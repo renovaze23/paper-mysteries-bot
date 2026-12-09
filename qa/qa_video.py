@@ -20,10 +20,15 @@ vs = [s for s in pr['streams'] if s['codec_type'] == 'video'][0]; au = [s for s 
 dur = float(pr['format']['duration']); ev = json.load(open(os.path.join(F, 'events.json'))); DUR = ev['dur']
 fps = eval(vs['r_frame_rate']); ok = True
 WV = os.path.join(F, 'qa_waive.json'); WAIVE = json.load(open(WV)) if os.path.exists(WV) else []
+# overlay moves from the engine (a card or map sliding in or out, lightning): not cuts, not light pops, for checks 4 and 5.
+# The window is the move's own length (.5 s for a slide) and no more, so a real defect next to it is still caught.
+MOVES = [m for s in ev.get('shots', []) for m in s.get('moves', [])]
+def moving(t, length=0): return any(m - .1 <= t + length and t <= m + .55 for m in MOVES)
 def keep(check, ts):   # drop flags a reviewed waiver covers; ts are times or (time, length) pairs
     out = []
     for x in ts:
         t = x[0] if isinstance(x, tuple) else x; w = [w for w in WAIVE if w['check'] == check and abs(w['t'] - t) < .15]
+        if not w and check in (4, 5) and moving(t, x[1] if isinstance(x, tuple) else 0): w = [{'why': 'an overlay slides in or out (engine moves)'}]
         if w: print('   WAIVED %s at %.2f: %s' % (check, t, w[0]['why']))
         else: out.append(x)
     return out
@@ -61,7 +66,7 @@ pops = keep(5, [round(T[i], 2) for i in range(1, n) if i not in cs and abs(sg[i]
 print('5 light pops inside a shot:', 'PASS' if not pops else 'FAIL at %s (look at the frames either side)' % pops); ok &= not pops
 # sheets to look at
 def grab(t, W=270):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '%.3f' % max(0, t), '-i', MP4, '-frames:v', '1', '-vf', 'scale=%d:-2' % W, '-f', 'image2pipe', '-c:v', 'png', '-'], capture_output=True).stdout
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '%.3f' % min(max(0, t), dur - .05), '-i', MP4, '-frames:v', '1', '-vf', 'scale=%d:-2' % W, '-f', 'image2pipe', '-c:v', 'png', '-'], capture_output=True).stdout
     import io; return Image.open(io.BytesIO(r)).convert('RGB')
 grab(0, 1080).save(os.path.join(OUT, 'first.png')); grab(dur - .05, 1080).save(os.path.join(OUT, 'last.png'))
 def sheet(ims, labels, cols, path):

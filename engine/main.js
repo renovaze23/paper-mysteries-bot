@@ -228,7 +228,11 @@ export async function start() {
   });
   EV.push({ t: OUT, type: 'end' });
   EV.sort((a, b) => a.t - b.t);
-  window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view }));
+  // moves: when an overlay element slides in or out, or lightning strikes; the picture gate does not count these as cuts or light pops
+  const moves = s => { const m = [...s.lightT], ov = s.overlay; if (ov) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word ? s.atW(ov.to_word) : s.t1;
+    m.push(o0, o1); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5); }
+    return m.filter(x => x < DUR).map(x => +x.toFixed(3)); };
+  window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
   window.render = render; window.DUR = DUR; window.EV = EV; window.P = P;
   render(+(Q.get('t0') || 0)); window.READY = true;
 }

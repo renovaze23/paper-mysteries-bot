@@ -18,6 +18,8 @@ export const bounceIn = (t, t0, d = .18) => { const u = ss(t0 - .02, t0 + d, t);
 export const tint = (col, a) => { if (a <= 0) return; ox.fillStyle = col.replace('A', a); ox.fillRect(0, 0, SW, SH); };
 // an overlay leaves by sliding up and out over its last .2 s (or stays to the cut when the shot ends with it)
 const outK = (t, t1) => ss(t1 - .2, t1, t);
+// the dark scrim behind a card fades slowly (in .7 s, out .6 s): a fast dim reads as a light pop and fails the picture gate
+const scrimK = (t, t0, t1) => ss(t0 - .15, t0 + .55, t) * (1 - ss(t1 - .6, t1, t));
 // word-wrap for paper text
 function wrap(s, maxW, fs, font) { ox.font = `${fs}px "${font}"`; const words = String(s).split(/\s+/), lines = []; let cur = '';
   for (const w of words) { const tst = cur ? cur + ' ' + w : w; if (ox.measureText(tst).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tst; } if (cur) lines.push(cur); return lines; }
@@ -27,7 +29,7 @@ let GEO = null;
 export async function loadGeo() { if (!GEO) GEO = await fetch(new URL('./geo/countries50.json', import.meta.url)).then(r => r.json()); return GEO; }
 export function map(t, o, t0, t1) {
   if (!GEO) return; const [u, b] = bounceIn(t, t0), out = outK(t, t1);
-  tint('rgba(6,10,16,A)', .5 * u * (1 - out));
+  tint('rgba(6,10,16,A)', .5 * scrimK(t, t0, t1));
   const w = SW * .84, h = SH * .5, x0 = SW / 2 - w / 2, y0 = SH * .1 - (1 - u) * SH * .7 - out * SH * .75;
   const lat = +o.lat || 0, lon = +o.lon || 0, k = Math.cos(lat * Math.PI / 180);
   // span: degrees of longitude across the card (default 9). Out at sea, it widens until some coast is in view, so the map is never blank
@@ -69,7 +71,7 @@ function days(from, to) {   // 'YYYY-MM-DD' → at most 8 pages, always the firs
 }
 export function calendar(t, o, t0, t1) {
   const D = days(o.from || o.date, o.to); if (!D.length) return; const [u, b] = bounceIn(t, t0, .15), out = outK(t, t1);
-  tint('rgba(6,10,16,A)', .45 * u * (1 - out));
+  tint('rgba(6,10,16,A)', .45 * scrimK(t, t0, t1));
   const w = SW * .54, h = w * 1.15, cx = SW / 2, y0 = SH * .17 - (1 - u) * SH * .7 - out * SH * .7;
   ox.save(); ox.translate(cx, y0 + h / 2); ox.scale(b, b); ox.rotate(.03); ox.translate(-cx, -(y0 + h / 2));
   const head = D[D.length - 1]; paper(cx - w / 2, y0, w, h * .22, '#b3261e'); fitTxt(`${head.m} ${head.y}`, cx, y0 + h * .11, w * .1, w * .9, '#f4efe2');
@@ -83,7 +85,7 @@ export function calendar(t, o, t0, t1) {
 
 // ---------- newspaper: a front page slaps down, masthead, date, a big headline, a woodcut box ----------
 export function newspaper(t, o, t0, t1) {
-  const [u, b] = bounceIn(t, t0, .16), out = outK(t, t1); tint('rgba(6,10,16,A)', .45 * u * (1 - out));
+  const [u, b] = bounceIn(t, t0, .16), out = outK(t, t1); tint('rgba(6,10,16,A)', .45 * scrimK(t, t0, t1));
   const w = SW * .82, h = SH * .5, x0 = SW / 2 - w / 2, y0 = SH * .1 - (1 - u) * SH * .7 - out * SH * .7;
   ox.save(); ox.translate(SW / 2, y0 + h / 2); ox.scale(b, b); ox.rotate(-.035); ox.translate(-SW / 2, -(y0 + h / 2));
   paper(x0, y0, w, h, '#ece4d0');
@@ -156,7 +158,7 @@ function card1(t, t0, x, y, rot, label, icon, t1) {
 const PILES = { 1: [[.5, .3, -.04]], 2: [[.3, .24, -.07], [.7, .3, .06]], 3: [[.3, .2, -.07], [.7, .27, .06], [.4, .5, -.04]], 4: [[.29, .19, -.07], [.71, .2, .06], [.29, .47, .04], [.71, .48, -.05]] };
 export function cards(t, o, t0, t1, at) {
   const items = (o.items || []).slice(0, 4), pos = PILES[items.length] || PILES[1];
-  tint('rgba(6,8,14,A)', .5 * ss(t0 - .05, t0 + .25, t) * (1 - outK(t, t1)));
+  tint('rgba(6,8,14,A)', .5 * scrimK(t, t0, t1));
   items.forEach((it, i) => { const tt = it.word && at ? at(it.word) - .06 : t0 + i * .5; const [px, py, rot] = pos[i]; card1(t, tt, SW * px, SH * py, rot, it.label, it.icon, t1); });
 }
 
@@ -189,7 +191,7 @@ const headCache = {};
 function headCanvas(id, who) { if (!headCache[id]) { const c = P.cvHi(520, 440, 2); C.drawHead(c.getContext('2d'), who, { emo: 'calm' }); headCache[id] = c; } return headCache[id]; }
 export function portraits(t, o, t0, t1, at, cast) {
   const ids = (o.who || []).slice(0, 3), n = ids.length; if (!n) return; const out = outK(t, t1);
-  tint('rgba(6,8,14,A)', .45 * ss(t0 - .05, t0 + .25, t) * (1 - out));
+  tint('rgba(6,8,14,A)', .45 * scrimK(t, t0, t1));
   const w = n === 1 ? SW * .5 : n === 2 ? SW * .4 : SW * .3, gap = SW * .03, tot = n * w + (n - 1) * gap;
   ids.forEach((id, i) => { const who = cast[id]; if (!who) return; const tt = (o.words?.[i] && at) ? at(o.words[i]) - .06 : t0 + i * .3; const [u, b] = bounceIn(t, tt); if (u <= 0) return;
     const cx = SW / 2 - tot / 2 + w / 2 + i * (w + gap), cy = SH * (n === 1 ? .3 : .28) + (i % 2 ? SH * .03 : 0), h = w * 1.3;
@@ -202,7 +204,7 @@ export function portraits(t, o, t0, t1, at, cast) {
 
 // ---------- document: an old letter or report slides in; a few handwritten lines, a signature ----------
 export function document_(t, o, t0, t1) {
-  const [u, b] = bounceIn(t, t0, .2), out = outK(t, t1); tint('rgba(6,10,16,A)', .45 * u * (1 - out));
+  const [u, b] = bounceIn(t, t0, .2), out = outK(t, t1); tint('rgba(6,10,16,A)', .45 * scrimK(t, t0, t1));
   const w = SW * .74, h = SH * .46, x0 = SW / 2 - w / 2, y0 = SH * .12 - (1 - u) * SH * .7 - out * SH * .7;
   ox.save(); ox.translate(SW / 2, y0 + h / 2); ox.scale(b, b); ox.rotate(.025); ox.translate(-SW / 2, -(y0 + h / 2));
   paper(x0, y0, w, h, '#efe2c4'); const g = ox.createRadialGradient(SW / 2, y0 + h / 2, h * .2, SW / 2, y0 + h / 2, h * .8); g.addColorStop(0, 'rgba(120,80,30,0)'); g.addColorStop(1, 'rgba(120,80,30,.28)'); ox.fillStyle = g; ox.fillRect(x0, y0, w, h);
