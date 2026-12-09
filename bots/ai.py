@@ -9,7 +9,7 @@
 #   python bots/ai.py teach    <job>           bot 12: writes what went wrong into knowledge/LESSONS-auto.md
 import json, os, sys, re, datetime, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brain import ask, knowledge
+from brain import ask, knowledge, SearchUnavailable
 import validate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -26,6 +26,20 @@ SYS = ('You are part of an automatic studio that makes "Paper Mysteries": YouTub
 def sets_brief():
     return '\n'.join(f'- {k}: {s["desc"]}\n  views: ' + '; '.join(f'{v}: {d["desc"]}' for v, d in s['views'].items()) for k, s in CAT['sets'].items())
 
+def wiki(topic, n=2, chars=14000):
+    """the top Wikipedia articles for a topic: [{title, url, text}] (free, no key)"""
+    import urllib.request, urllib.parse
+    get = lambda q: json.loads(urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/api.php?' + urllib.parse.urlencode({**q, 'format': 'json'}),
+                                headers={'User-Agent': 'paper-mysteries-bot/1.0 (personal research tool)'}), timeout=30).read())
+    out = []
+    try:
+        hits = get({'action': 'query', 'list': 'search', 'srsearch': re.sub(r'[()]', ' ', topic), 'srlimit': n})['query']['search']
+        for h in hits:
+            pg = next(iter(get({'action': 'query', 'prop': 'extracts', 'explaintext': 1, 'titles': h['title'], 'redirects': 1})['query']['pages'].values()))
+            if pg.get('extract'): out.append({'title': pg['title'], 'url': 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(pg['title'].replace(' ', '_')), 'text': pg['extract'][:chars]})
+    except Exception as e: print('  (Wikipedia not reachable:', e, ')')
+    return out
+
 # ---------- bot 1: the researcher ----------
 def research(job, topic=None):
     done = [h['topic'] for h in history()]
@@ -38,10 +52,19 @@ def research(job, topic=None):
 - Prefer stories with people who vanish, impossible clues, objects left behind, a date and a place.
 Answer JSON: {{"topic": "short name with year", "why": "one line", "candidates": ["two other options"]}}''', SYS, want_json=True, temperature=1.0)
         topic = pick['topic']; print('topic:', topic, '-', pick.get('why'))
-    text, src = ask(f'''Research this history mystery for a 50-second Short: {topic}.
+    q = f'''Research this history mystery for a 50-second Short: {topic}.
 Find: what happened (date, place with latitude/longitude, the people with names and roles), the strangest verifiable details
 (objects left behind, times, numbers, quotes), what investigators found, the main theories, what is legend versus fact,
-and what is still unexplained. Be precise with numbers and dates; say when sources disagree.''', SYS, search=True, temperature=.3)
+and what is still unexplained. Be precise with numbers and dates; say when sources disagree.'''
+    try: text, src = ask(q, SYS, search=True, temperature=.3)
+    except SearchUnavailable as e:
+        # no free Google Search on this key: read Wikipedia instead (free, no key) and work from that
+        print('  Google Search is not available on this key (', str(e)[:80], '): reading Wikipedia instead')
+        pages = wiki(topic)
+        if not pages: print('  (nothing found on Wikipedia: the brain works from what it knows; the judge checks the facts)')
+        notes = '\n\n'.join(f'=== {p["title"]} ({p["url"]})\n{p["text"]}' for p in pages)
+        text = ask(q + ('\nUse ONLY these encyclopedia articles for facts, and say what they do not cover:\n' + notes if pages else ''), SYS, temperature=.3)
+        src = [{'title': p['title'], 'url': p['url']} for p in pages]
     facts = ask(f'''Turn these research notes into JSON for the writer.
 NOTES:\n{text}\nSOURCES: {json.dumps(src[:12])}
 JSON shape: {{"topic": "", "year": 0, "date": "YYYY-MM-DD or empty", "place": "", "lat": 0.0, "lon": 0.0,

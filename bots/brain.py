@@ -58,6 +58,8 @@ def parse_json(text):
                 if depth == 0: return json.loads(t[i:j + 1])
     return json.loads(t)
 
+class SearchUnavailable(Exception): pass   # Google Search grounding refused (often no free quota for it)
+
 _last_call = [0.0]
 COOL = {}   # model -> time until which it is out of quota
 
@@ -74,14 +76,15 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
     (grounding) and returns (text, sources). images: paths of JPEG/PNG files to look at.
     Out of quota (429): that model rests for the delay Google asks (a whole run if its daily or free quota is used up) and
     the next model is tried; when every model rests, it waits for the first to come back. Gives up after `budget` seconds."""
-    t_end, last, fails = time.time() + budget, None, 0
+    t_end, last, fails, search_429 = time.time() + budget, None, 0, set()
     while time.time() < t_end:
         if BRAIN == 'gemini':
             ms = [m for m in models() if m not in BAD]
             if not ms: break
-            ready = [m for m in ms if COOL.get(m, 0) <= time.time()]
+            ready = [m for m in ms if COOL.get(m, 0) <= time.time() and m not in search_429]
+            if not ready and search and search_429: raise SearchUnavailable('every model refused the search')
             if not ready:
-                w = min(COOL[m] for m in ms) - time.time() + 1
+                w = min(COOL.get(m, 0) for m in ms) - time.time() + 1
                 if time.time() + w > t_end: break
                 print(f'  brain: every model is resting, waiting {w:.0f} s'); time.sleep(max(1, w)); continue
             model = ready[0]
@@ -96,6 +99,10 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
             body = e.read().decode('utf8', 'replace'); last = f'{model}: {e.code} {body[:600]}'
             if BRAIN == 'gemini' and e.code in (400, 403, 404) and ('not found' in body.lower() or 'no longer available' in body or e.code == 404 or 'not supported' in body.lower()):
                 BAD.add(model); print(f'  brain: {model} cannot be used ({e.code}), next model'); continue
+            if e.code == 429 and BRAIN == 'gemini' and search:
+                search_429.add(model)
+                if len(search_429) >= 2: raise SearchUnavailable(body[:300])
+                continue
             if e.code == 429 and BRAIN == 'gemini':
                 # a daily quota, or a model with no free quota at all (quotaValue 0), rests for the whole run;
                 # a per-minute limit rests for the delay Google gives
