@@ -63,6 +63,7 @@ Do this with the Google account that owns the YouTube channel.
    - `approve 2026-12-20 18:00`: publish at this time
    - `redo: make the opening scarier`: make it again with your notes
    - `reject`: keep it private
+   - `stop`: works any time, even after approving or in auto mode: makes it private and cancels the scheduled publish
 5. Pin the comment: the bot posts the pinned-comment text under the video, but YouTube does not let apps pin. Open the video
    in the YouTube app → Comments → **⋮ → Pin**.
 
@@ -85,6 +86,13 @@ plan, edit the variables; to stop, set `AUTO_SCHEDULE` to `off`.
 
 **More films need more free minutes.** Each film uses about 1 to 1.5 hours. A private repository's free minutes cover
 about 20 films a month. Make the repository public (see Good to know) for unlimited minutes.
+
+## How to stop
+- **One film that is scheduled:** comment `stop` on its issue (auto mode opens a "Scheduled:" issue for every film).
+  Or in the YouTube Studio app: open the video and set its visibility to **Private**.
+- **A film that is still being made:** Actions → open the run → **⋯ → Cancel workflow**. Nothing is uploaded.
+- **The automatic timetable:** Settings → Secrets and variables → Actions → Variables → set `AUTO_SCHEDULE` to `off`.
+  Or Actions → **Films for a day → ⋯ → Disable workflow**.
 
 ## Good to know
 - **A brand-new YouTube app can only upload private videos.** YouTube locks uploads from an unverified API project as

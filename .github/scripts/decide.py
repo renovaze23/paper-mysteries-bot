@@ -20,5 +20,7 @@ elif low.startswith('redo'):
                     '-f', f'publish_date={date}', '-f', f'publish_time={tm or "18:00"}', '-f', f'timezone={tz or "UTC"}'], check=True)
     say('Making it again with your notes. A new issue will appear when it is ready (the old video stays private; delete it in YouTube Studio if you like).')
     subprocess.run(['gh', 'issue', 'close', issue], check=True)
-elif low.startswith('reject'):
-    say('Rejected: the video stays private.'); subprocess.run(['gh', 'issue', 'close', issue], check=True)
+elif low.startswith(('reject', 'stop', 'cancel')):
+    r = subprocess.run([sys.executable, 'bots/publish.py', 'stop', vid], capture_output=True, text=True)
+    if r.returncode: say(f'Could not stop it:\n```\n{(r.stdout + r.stderr)[-1500:]}\n```\nMake it private in YouTube Studio: https://studio.youtube.com/video/{vid}/edit'); sys.exit(1)
+    say('Stopped: the video is private and will not be published.'); subprocess.run(['gh', 'issue', 'close', issue], check=True)

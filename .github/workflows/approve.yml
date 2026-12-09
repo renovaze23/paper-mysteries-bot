@@ -2,7 +2,7 @@
 #   approve                    publish at the time chosen when the film was made (or now, if none was chosen)
 #   approve 2026-12-20 18:00   publish at that time (in the time zone chosen when the film was made)
 #   redo: <what to change>     make the film again with your notes
-#   reject                     keep it private and close the issue
+#   reject (or stop)           make it private, cancel any scheduled publish, close the issue (works on closed issues too)
 name: Approve film
 on:
   issue_comment:

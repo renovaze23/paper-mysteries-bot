@@ -64,6 +64,14 @@ def schedule(vid, at, tz):
     api('PUT', 'https://www.googleapis.com/youtube/v3/videos?part=status', tok, {'id': vid, 'status': stt})
     print('scheduled', vid, stt.get('publishAt') or 'public now')
 
+def unpublish(vid):
+    """stop a film: private, and no scheduled publish (works for scheduled and already-public videos)"""
+    tok = token(); _, _, b = api('GET', f'https://www.googleapis.com/youtube/v3/videos?part=status&id={vid}', tok)
+    stt = json.loads(b)['items'][0]['status']; stt['privacyStatus'] = 'private'
+    for k in ('publishAt', 'uploadStatus', 'rejectionReason', 'failureReason'): stt.pop(k, None)
+    api('PUT', 'https://www.googleapis.com/youtube/v3/videos?part=status', tok, {'id': vid, 'status': stt})
+    print('stopped', vid, ': private, not scheduled')
+
 def stats():
     hp = os.path.join(ROOT, 'data', 'history.json'); hist = json.load(open(hp)) if os.path.exists(hp) else []
     ids = [h['video'] for h in hist if h.get('video')]
@@ -79,4 +87,5 @@ if __name__ == '__main__':
     if a[0] == 'upload': upload(a[1], opt('--at'), opt('--tz'))
     elif a[0] == 'schedule': schedule(a[1], opt('--at'), opt('--tz'))
     elif a[0] == 'pin': comment(token(), json.load(open(os.path.join(a[1], 'published.json')))['id'], json.load(open(os.path.join(a[1], 'upload.json'))).get('pinned'))
+    elif a[0] == 'stop': unpublish(a[1])
     elif a[0] == 'stats': stats()

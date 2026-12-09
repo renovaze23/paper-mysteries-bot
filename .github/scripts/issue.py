@@ -30,12 +30,14 @@ YouTube Studio: {pub['studio']}
 
 The film file and check sheets: {run} (Artifacts, kept 7 days)
 
-""" + ("**Scheduled automatically.** Nothing to do. Comment `reject` to keep it private." if auto_done else
+""" + ("**Scheduled automatically.** Nothing to do. To stop it before it goes public, comment `stop`." if auto_done else
 """**Your decision** (comment one of these):
 - `approve`: publish at the planned time (or right away if none was planned)
 - `approve 2026-12-20 18:00`: publish at that time
 - `redo: what to change`: make it again with your notes
-- `reject`: keep it private and close this""") + f"""
+- `reject`: keep it private and close this
+
+Changed your mind after approving? Comment `stop` here any time before it goes public.""") + f"""
 
 <!-- job:{job} video:{pub['id']} date:{date} time:{tm} tz:{tz} topic:{st.get('topic', '')} -->"""
 title = ('Scheduled: ' if auto_done else 'Approve: ') + up.get('title', job)
