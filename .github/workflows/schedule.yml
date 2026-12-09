@@ -13,7 +13,7 @@ on:
       times: { description: 'Publish times, one per film, e.g. 09:00, 13:00, 19:00 (3 films)', required: true, default: '12:00, 19:00' }
       publish_date: { description: 'Publish date YYYY-MM-DD (empty = tomorrow)', required: false, default: '' }
       timezone: { description: 'Time zone (e.g. Asia/Bangkok)', required: false, default: 'UTC' }
-      mode: { description: 'approve = you check each film first; auto = schedule each one that passes', type: choice, options: [approve, auto], default: approve }
+      mode: { description: 'film = just make them (you upload); approve / auto = the bot uploads', type: choice, options: [film, approve, auto], default: film }
 permissions: { contents: write, issues: write, actions: write }
 jobs:
   plan:
@@ -28,7 +28,7 @@ jobs:
           DAYS: ${{ vars.AUTO_DAYS || 'Mon,Thu' }}
           TIMES: ${{ inputs.times || vars.AUTO_TIME || '18:00' }}
           DATE: ${{ inputs.publish_date }}
-          MODE: ${{ inputs.mode || vars.AUTO_MODE || 'auto' }}
+          MODE: ${{ inputs.mode || vars.AUTO_MODE || 'film' }}
         run: |
           today=$(TZ="$TZN" date +%a)
           if [ "$MANUAL" = true ]; then go=yes; else case ",${DAYS,,}," in *daily*|*",${today,,},"*) go=yes;; *) go=no;; esac; fi

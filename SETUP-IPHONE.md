@@ -46,6 +46,15 @@ Do this with the Google account that owns the YouTube channel.
 6. Back in the playground, tap **Exchange authorization code for tokens**. Copy the **Refresh token** into the secret
    `YT_REFRESH_TOKEN`.
 
+## Film mode: the bot only makes the film, you upload it (the default)
+
+Mode **film** makes the film and does NOT touch YouTube (the YouTube keys in sections 2-3 are not needed for it).
+When the run finishes, open your repository → **Releases** (on the repo's main page; drafts are visible only to you)
+→ the newest draft → tap **final.mp4** → share button → **Save Video**. The same page has the title, description, tags
+and the comment to pin, ready to copy into the YouTube app.
+
+Got a film from an older run that didn't upload? **Actions → Get a made film → Run workflow** puts it in Releases.
+
 ## 4. Make a film (from the GitHub app)
 1. Open the GitHub app, then your repository, then **Actions → Make film → Run workflow**. Fill in:
    - **Topic**: leave it empty and the bots choose one, or type one (e.g. "The Dyatlov Pass incident 1959").

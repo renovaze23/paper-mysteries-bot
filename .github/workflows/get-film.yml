@@ -1,0 +1,43 @@
+# Get a made film: puts a film from a Make film run (kept 7 days) into a private draft Release, ready to save on your phone,
+# with its title, description and tags to copy. Use it for a film made in approve/auto mode that did not reach YouTube.
+name: Get a made film
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: 'Make film run ID (empty = the latest one that made a film)', required: false, default: '' }
+permissions: { contents: write, actions: read }
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the finished film
+        run: |
+          RUN="${{ inputs.run }}"
+          if [ -z "$RUN" ]; then
+            for r in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/make-film.yml/runs?per_page=30" -q '.workflow_runs[].id'); do
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts" -q '[.artifacts[] | select(.name | startswith("film-")) | select(.expired | not)][0].name // empty')
+              [ -n "$n" ] && { RUN=$r; break; }
+            done
+          fi
+          [ -n "$RUN" ] || { echo "::error::No made film found (films are kept 7 days)"; exit 1; }
+          JOB=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" -q '[.artifacts[] | select(.name | startswith("film-"))][0].name')
+          echo "JOB=$JOB" >> "$GITHUB_ENV"; mkdir -p "engine/jobs/$JOB"
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "$JOB" -D "engine/jobs/$JOB"
+      - name: Put it in Releases
+        run: python .github/scripts/release.py "$JOB"
+      - name: Remember the topic (so it is not made again)
+        run: |
+          python - <<'PY'
+          import json, os, datetime
+          j = os.path.join('engine', 'jobs', os.environ['JOB']); hp = 'data/history.json'
+          hist = json.load(open(hp)) if os.path.exists(hp) else []
+          rp = os.path.join(j, 'research.json')
+          if os.path.exists(rp) and not any(h.get('job') == os.environ['JOB'] for h in hist):
+              hist.append({'topic': json.load(open(rp))['topic'], 'job': os.environ['JOB'], 'video': None, 'date': str(datetime.date.today()), 'mode': 'film'})
+              json.dump(hist, open(hp, 'w'), indent=1)
+          PY
+          git config user.name "paper-mysteries-bot" && git config user.email "bot@users.noreply.github.com"
+          git add data/history.json && git commit -qm "Film $JOB: topic remembered" && git pull -q --rebase && git push -q || echo "nothing to save"

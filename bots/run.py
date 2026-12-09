@@ -74,11 +74,12 @@ elif MODE == 'auto' and ready: sh(PY, f'{HERE}/publish.py', 'upload', JOB, *(['-
 else:
     # approve mode (or auto mode with a failed check): upload private; the approval comment schedules it
     sh(PY, f'{HERE}/publish.py', 'upload', JOB); status(stage='waiting for approval')
-if has('published.json'):
+if has('published.json') or '--no-upload' in a:   # film mode too, so the next film never repeats this topic
+    pub = rd('published.json', {})
     hp = os.path.join(ROOT, 'data', 'history.json'); os.makedirs(os.path.dirname(hp), exist_ok=True)
     hist = json.load(open(hp)) if os.path.exists(hp) else []
-    hist.append({'topic': rd('research.json')['topic'], 'job': JOBN, 'video': rd('published.json')['id'], 'score': sc, 'date': str(datetime.date.today()),
-                 'mode': MODE, 'publishAt': rd('published.json').get('publishAt')})
+    hist.append({'topic': rd('research.json')['topic'], 'job': JOBN, 'video': pub.get('id'), 'score': sc, 'date': str(datetime.date.today()),
+                 'mode': MODE, 'publishAt': pub.get('publishAt')})
     json.dump(hist, open(hp, 'w'), indent=1)
 step('12 teacher'); sh(PY, f'{HERE}/ai.py', 'teach', JOB, ok=(0, 1))
 print('\nDONE', json.dumps(rd('status.json')))

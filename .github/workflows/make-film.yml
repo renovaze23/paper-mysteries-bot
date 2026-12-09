@@ -9,7 +9,7 @@ on:
       publish_date: { description: 'Publish date YYYY-MM-DD (empty = decide on approval)', required: false, default: '' }
       publish_time: { description: 'Publish time HH:MM (24 h)', required: false, default: '18:00' }
       timezone: { description: 'Time zone (e.g. Asia/Bangkok, America/New_York)', required: false, default: 'UTC' }
-      mode: { description: 'approve = you check it first; auto = schedule it if it passes', type: choice, options: [approve, auto], default: approve }
+      mode: { description: 'film = just make it, you upload it yourself; approve / auto = the bot uploads to YouTube', type: choice, options: [film, approve, auto], default: film }
       notes: { description: 'Notes for the director (optional)', required: false, default: '' }
       resume: { description: 'Leave empty (the bot fills it to continue a long film)', required: false, default: '' }
       resume_run: { description: 'Leave empty', required: false, default: '' }
@@ -19,7 +19,7 @@ on:
       publish_date: { type: string, default: '' }
       publish_time: { type: string, default: '18:00' }
       timezone: { type: string, default: 'UTC' }
-      mode: { type: string, default: auto }
+      mode: { type: string, default: film }
       notes: { type: string, default: '' }
       slot: { type: string, default: '' }
       resume: { type: string, default: '' }
@@ -53,9 +53,11 @@ jobs:
       - name: Latest history (so a second film the same day never repeats a topic)
         run: git pull -q --ff-only origin "${GITHUB_REF_NAME:-main}" || true
       - name: Check the secrets
+        env: { MODE: '${{ inputs.mode }}' }
         run: |
           K=GEMINI_API_KEY; [ "$BRAIN" = gemini ] || K=BRAIN_KEY
-          for s in $K YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do [ -n "${!s}" ] || { echo "::error::Missing repository secret $s (see SETUP-IPHONE.md)"; exit 1; }; done
+          Y="YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN"; [ "$MODE" = film ] && Y=""
+          for s in $K $Y; do [ -n "${!s}" ] || { echo "::error::Missing repository secret $s (see SETUP-IPHONE.md)"; exit 1; }; done
       - name: Get the film toolkit (lemo-opuscar)
         run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar "$LIB"
       - uses: actions/setup-node@v4
@@ -82,7 +84,7 @@ jobs:
         id: make
         env: { TOPIC: '${{ inputs.topic }}', NOTES: '${{ inputs.notes }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}', MODE: '${{ inputs.mode }}' }
         run: |
-          set -- --mode "$MODE"
+          set -- --mode "$MODE"; [ "$MODE" = film ] && set -- "$@" --no-upload
           [ -n "$TOPIC" ] && set -- "$@" --topic "$TOPIC"
           [ -n "$NOTES" ] && set -- "$@" --notes "$NOTES"
           [ -n "$PUB_DATE" ] && set -- "$@" --at "${PUB_DATE}T${PUB_TIME:-18:00}" --tz "${PUB_TZ:-UTC}"
@@ -120,7 +122,11 @@ jobs:
           git config user.name "paper-mysteries-bot" && git config user.email "bot@users.noreply.github.com"
           git add films-made data knowledge/LESSONS-auto.md 2>/dev/null || true
           git commit -qm "Film $JOB: plan, history, lessons" && git pull -q --rebase && git push -q || echo "nothing to save"
+      - name: Put the film in Releases (film mode)
+        if: success() && steps.make.outputs.more != 'yes' && inputs.mode == 'film'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python .github/scripts/release.py "$JOB"
       - name: Ask for approval (approve mode, or a failed check)
-        if: success() && steps.make.outputs.more != 'yes'
+        if: success() && steps.make.outputs.more != 'yes' && inputs.mode != 'film'
         env: { GH_TOKEN: '${{ github.token }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}', MODE: '${{ inputs.mode }}' }
         run: python .github/scripts/issue.py "$JOB"
