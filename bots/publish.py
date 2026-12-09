@@ -26,7 +26,10 @@ def when(at, tz):
 
 def upload(job, at=None, tz=None):
     up = json.load(open(os.path.join(job, 'upload.json'))); video = os.path.join(job, 'final.mp4')
-    status = {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False, 'embeddable': True}
+    # Not made for kids (keeps comments and the end screen); altered/synthetic content: no (a cartoon, not realistic footage,
+    # and the narrator does not imitate a real person); standard YouTube licence; public view count; embeddable.
+    status = {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': False,
+              'license': 'youtube', 'publicStatsViewable': True, 'embeddable': True}
     if at: status['publishAt'] = when(at, tz)
     meta = {'snippet': {'title': up['title'], 'description': up['description'], 'tags': up['tags'][:30], 'categoryId': up.get('category', '27'),
                         'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'}, 'status': status}
