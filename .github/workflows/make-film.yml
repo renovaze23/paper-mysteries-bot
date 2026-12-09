@@ -11,6 +11,8 @@ on:
       timezone: { description: 'Time zone (e.g. Asia/Bangkok, America/New_York)', required: false, default: 'UTC' }
       mode: { description: 'approve = you check it first; auto = schedule it if it passes', type: choice, options: [approve, auto], default: approve }
       notes: { description: 'Notes for the director (optional)', required: false, default: '' }
+      resume: { description: 'Leave empty (the bot fills it to continue a long film)', required: false, default: '' }
+      resume_run: { description: 'Leave empty', required: false, default: '' }
   workflow_call:
     inputs:
       topic: { type: string, default: '' }
@@ -20,12 +22,15 @@ on:
       mode: { type: string, default: auto }
       notes: { type: string, default: '' }
       slot: { type: string, default: '' }
-permissions: { contents: write, issues: write }
-concurrency: { group: make-film, cancel-in-progress: false }
+      resume: { type: string, default: '' }
+      resume_run: { type: string, default: '' }
+permissions: { contents: write, issues: write, actions: write }
+# a continue run gets its own group, so it never waits behind (or is dropped by) the next film
+concurrency: { group: "${{ inputs.resume != '' && format('make-film-{0}', inputs.resume) || 'make-film' }}", cancel-in-progress: false }
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -37,10 +42,13 @@ jobs:
       BRAIN_MODEL: ${{ vars.BRAIN_MODEL }}
       BRAIN_KEY: ${{ secrets.BRAIN_KEY }}
       LIB: ${{ github.workspace }}/lemo-opuscar
-      WORKERS: ${{ vars.WORKERS || '2' }}
+      WORKERS: ${{ vars.WORKERS }}
       RENDER_Q: ${{ vars.RENDER_Q || 'ss=1.5' }}
-      JOB: film-${{ github.run_number }}${{ inputs.slot }}
+      JOB: "${{ inputs.resume != '' && inputs.resume || format('film-{0}{1}', github.run_number, inputs.slot) }}"
+      RESUME: ${{ inputs.resume }}
     steps:
+      - name: Start the clock (the render stops after 5 h 10 min and a continue run takes over)
+        run: echo "DEADLINE=$(( $(date +%s) + 310*60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - name: Latest history (so a second film the same day never repeats a topic)
         run: git pull -q --ff-only origin "${GITHUB_REF_NAME:-main}" || true
@@ -64,16 +72,36 @@ jobs:
           pip install -q -r requirements.txt
       - name: Catalog of sets
         run: node tools/catalog.mjs "$LIB" engine
+      - name: Continue a long film (get the work so far)
+        if: env.RESUME != ''
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p "engine/jobs/$JOB" && gh run download "${{ inputs.resume_run }}" -R "$GITHUB_REPOSITORY" -n "work-$JOB" -D "engine/jobs/$JOB"
+          ls "engine/jobs/$JOB/out/chunks" | wc -l
       - name: Make the film (all bots)
+        id: make
         env: { TOPIC: '${{ inputs.topic }}', NOTES: '${{ inputs.notes }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}', MODE: '${{ inputs.mode }}' }
         run: |
           set -- --mode "$MODE"
           [ -n "$TOPIC" ] && set -- "$@" --topic "$TOPIC"
           [ -n "$NOTES" ] && set -- "$@" --notes "$NOTES"
           [ -n "$PUB_DATE" ] && set -- "$@" --at "${PUB_DATE}T${PUB_TIME:-18:00}" --tz "${PUB_TZ:-UTC}"
-          python bots/run.py "$JOB" "$@"
+          ec=0; python bots/run.py "$JOB" "$@" || ec=$?
+          if [ $ec = 75 ]; then echo "more=yes" >> "$GITHUB_OUTPUT"; echo "::notice::Not finished in time: a continue run takes over"; exit 0; fi
+          exit $ec
+      - name: Keep the work so far (for the continue run)
+        if: steps.make.outputs.more == 'yes'
+        uses: actions/upload-artifact@v4
+        with: { name: 'work-${{ env.JOB }}', path: 'engine/jobs/${{ env.JOB }}', retention-days: 2, include-hidden-files: true }
+      - name: Start the continue run
+        if: steps.make.outputs.more == 'yes'
+        env: { GH_TOKEN: '${{ github.token }}', MODE: '${{ inputs.mode }}', TOPIC: '${{ inputs.topic }}', NOTES: '${{ inputs.notes }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}' }
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/make-film.yml/dispatches" -f ref="${GITHUB_REF_NAME:-main}" \
+            -f "inputs[resume]=$JOB" -f "inputs[resume_run]=${{ github.run_id }}" -f "inputs[mode]=$MODE" -f "inputs[topic]=$TOPIC" -f "inputs[notes]=$NOTES" \
+            -f "inputs[publish_date]=$PUB_DATE" -f "inputs[publish_time]=$PUB_TIME" -f "inputs[timezone]=$PUB_TZ"
       - name: Keep the film and the check sheets (7 days)
-        if: always()
+        if: always() && steps.make.outputs.more != 'yes'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.JOB }}
@@ -85,7 +113,7 @@ jobs:
             engine/jobs/${{ env.JOB }}/out/qa/*.jpg
             engine/jobs/${{ env.JOB }}/out/qa/*.png
       - name: Save the film's plan, history and lessons to the repo
-        if: always()
+        if: always() && steps.make.outputs.more != 'yes'
         run: |
           mkdir -p films-made/$JOB && cp engine/jobs/$JOB/*.json films-made/$JOB/ 2>/dev/null || true
           cp engine/jobs/$JOB/sheet_*.jpg films-made/$JOB/ 2>/dev/null || true
@@ -93,6 +121,6 @@ jobs:
           git add films-made data knowledge/LESSONS-auto.md 2>/dev/null || true
           git commit -qm "Film $JOB: plan, history, lessons" && git pull -q --rebase && git push -q || echo "nothing to save"
       - name: Ask for approval (approve mode, or a failed check)
-        if: success()
+        if: success() && steps.make.outputs.more != 'yes'
         env: { GH_TOKEN: '${{ github.token }}', PUB_DATE: '${{ inputs.publish_date }}', PUB_TIME: '${{ inputs.publish_time }}', PUB_TZ: '${{ inputs.timezone }}', MODE: '${{ inputs.mode }}' }
         run: python .github/scripts/issue.py "$JOB"

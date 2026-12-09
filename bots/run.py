@@ -55,7 +55,10 @@ for rnd in range(3):
     if sc >= PASS: break
     print(f'score {sc} < {PASS}: the director tries again with the judge\'s fixes')
 step('8 renderer')
-sh('node', os.path.join(ROOT, 'tools', 'render.mjs'), LIB, ENG, JOB, '--workers', os.environ.get('WORKERS', '2'), '--q', os.environ.get('RENDER_Q', 'ss=2'))
+dl = os.environ.get('DEADLINE', '')   # epoch seconds: the render stops before it and the workflow starts a continue run
+r = sh('node', os.path.join(ROOT, 'tools', 'render.mjs'), LIB, ENG, JOB, '--workers', os.environ.get('WORKERS') or str(os.cpu_count() or 2),
+       '--q', os.environ.get('RENDER_Q', 'ss=2'), *(['--deadline', str(int(dl) * 1000)] if dl else []), ok=(0, 75))
+if r == 75: status(stage='continuing in the next run'); print('CONTINUE'); sys.exit(75)
 sh('ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', f'{JOB}/out/video.mp4', '-i', f'{JOB}/out/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
    '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-shortest', f'{JOB}/final.mp4')
 step('picture gate')

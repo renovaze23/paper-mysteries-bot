@@ -111,3 +111,9 @@ about 20 films a month. Make the repository public (see Good to know) for unlimi
   can be added to `engine/sets/` from the hand-made films.
 - **Settings for the render.** The repository variable `RENDER_Q` sets the picture quality: `ss=1.5` is the default,
   `ss=2` is sharper but slower. `WORKERS` sets parallel renders (default 2).
+
+## Long films (continue runs)
+
+GitHub stops any run after 6 hours. If a film is still rendering after about 5 hours, the bot saves the finished parts and
+starts a **continue run** by itself (you'll see a second "Make film" run appear). It carries on where the first one stopped,
+then uploads as usual. You don't need to do anything. Since the repo is public, GitHub minutes are free and unlimited.

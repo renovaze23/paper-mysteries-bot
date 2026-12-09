@@ -8,7 +8,8 @@ const opt = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] :
 const { openDemo, closeServer } = await import(path.resolve(lib, 'core/render/page.mjs'));
 const job = path.resolve(jobArg), rel = path.relative(path.resolve(eng), job);
 if (rel.startsWith('..')) { console.error('the job folder must be inside the engine folder'); process.exit(2); }
-const [W, H] = opt('--size', '1080x1920').split('x').map(Number), FPS = 24, CH = 48, WK = +opt('--workers', 2), Q = `dir=${rel}&${opt('--q', 'ss=2')}`;
+const [W, H] = opt('--size', '1080x1920').split('x').map(Number), FPS = 24, CH = 48, WK = +opt('--workers', 2), Q = `dir=${rel}&${opt('--q', 'ss=2')}`,
+  DL = +opt('--deadline', 0);  // epoch ms: past it, no new chunk is started (the run stops with code 75 and a later run continues)
 const probe = await openDemo(path.resolve(eng), { w: W, h: H, q: Q });
 const info = await probe.page.evaluate(() => ({ dur: window.DUR, ev: window.EV, shots: window.SHOTS }));
 await probe.browser.close();
@@ -23,7 +24,7 @@ console.log(`${NC} chunks, ${NC - todo.length} done, ${todo.length} to render`);
 const t0 = Date.now(); let next = 0, doneN = 0;
 await Promise.all([...Array(Math.min(WK, todo.length))].map(async (_, w) => {
   const { browser, page } = await openDemo(path.resolve(eng), { w: W, h: H, q: Q });
-  while (next < todo.length) {
+  while (next < todo.length && !(DL && Date.now() > DL)) {
     const i = todo[next++], a = i * CH, b = Math.min(TOTAL, a + CH), part = name(i).replace('.mp4', '.part.mp4');
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', path.basename(part)], { cwd: cdir, stdio: ['pipe', 'inherit', 'inherit'] });
@@ -39,6 +40,8 @@ await Promise.all([...Array(Math.min(WK, todo.length))].map(async (_, w) => {
   }
   await browser.close();
 }));
+const left = [...Array(NC).keys()].filter(i => !fs.existsSync(name(i))).length;
+if (left) { console.log(`time is up: ${left} chunks left for the next run`); closeServer(); process.exit(75); }
 fs.writeFileSync(path.join(cdir, 'list.txt'), [...Array(NC).keys()].map(i => `file '${path.basename(name(i))}'`).join('\n'));
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', '../video.mp4'], { cwd: cdir, stdio: 'inherit' });
 console.log('video', path.join(job, 'out', 'video.mp4'), TOTAL, 'frames', ((Date.now() - t0) / 1000).toFixed(0) + 's');

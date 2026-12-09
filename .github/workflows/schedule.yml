@@ -14,7 +14,7 @@ on:
       publish_date: { description: 'Publish date YYYY-MM-DD (empty = tomorrow)', required: false, default: '' }
       timezone: { description: 'Time zone (e.g. Asia/Bangkok)', required: false, default: 'UTC' }
       mode: { description: 'approve = you check each film first; auto = schedule each one that passes', type: choice, options: [approve, auto], default: approve }
-permissions: { contents: write, issues: write }
+permissions: { contents: write, issues: write, actions: write }
 jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_SCHEDULE == 'on'
