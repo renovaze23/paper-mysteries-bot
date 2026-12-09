@@ -19,6 +19,7 @@ on:
       timezone: { type: string, default: 'UTC' }
       mode: { type: string, default: auto }
       notes: { type: string, default: '' }
+      slot: { type: string, default: '' }
 permissions: { contents: write, issues: write }
 concurrency: { group: make-film, cancel-in-progress: false }
 jobs:
@@ -38,9 +39,11 @@ jobs:
       LIB: ${{ github.workspace }}/lemo-opuscar
       WORKERS: ${{ vars.WORKERS || '2' }}
       RENDER_Q: ${{ vars.RENDER_Q || 'ss=1.5' }}
-      JOB: film-${{ github.run_number }}
+      JOB: film-${{ github.run_number }}${{ inputs.slot }}
     steps:
       - uses: actions/checkout@v4
+      - name: Latest history (so a second film the same day never repeats a topic)
+        run: git pull -q --ff-only origin "${GITHUB_REF_NAME:-main}" || true
       - name: Check the secrets
         run: |
           K=GEMINI_API_KEY; [ "$BRAIN" = gemini ] || K=BRAIN_KEY

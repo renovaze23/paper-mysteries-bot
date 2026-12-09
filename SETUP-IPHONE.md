@@ -70,11 +70,15 @@ Do this with the Google account that owns the YouTube channel.
 In **Settings → Secrets and variables → Actions → Variables**, add:
 - `AUTO_SCHEDULE` = `on`
 - `AUTO_TZ` = your time zone, e.g. `Asia/Bangkok`
-- `AUTO_TIME` = the publish time, e.g. `18:00`
+- `AUTO_TIME` = the publish time, e.g. `18:00`. For **two films a day**, give two times: `12:00,19:00`
+- `AUTO_DAYS` = which days to make films: `daily`, or days such as `Mon,Wed,Fri` (default `Mon,Thu`)
 - `AUTO_MODE` = `auto` (or `approve` if you still want to check each film)
 
-It then makes a film every Monday and Thursday and publishes it the next day. Change the days in
-`.github/workflows/schedule.yml`.
+Every day it checks whether today is one of your days. If it is, it makes the film(s) and publishes them the next day at
+your time(s). With two times, the two films are made one after the other and never share a topic.
+
+**Two a day needs more free minutes.** 2 films a day is about 60 films a month, and a private repository only has enough
+free minutes for about 20. Make the repository public (see Good to know) to get unlimited minutes.
 
 ## Good to know
 - **A brand-new YouTube app can only upload private videos.** YouTube locks uploads from an unverified API project as

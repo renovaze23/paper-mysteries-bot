@@ -1,25 +1,46 @@
 # Optional: make films on a timetable, fully automatic. Turned off until you set the repository variable AUTO_SCHEDULE to "on".
-# The cron below is UTC: 02:00 UTC every Monday and Thursday. Each film is published the next day at AUTO_TIME (default 18:00)
-# in AUTO_TZ (default UTC). Change the cron line here to change the days.
+# Runs at 02:00 UTC every day; it makes films only on the days in AUTO_DAYS (default Mon,Thu; "daily" = every day).
+# AUTO_TIME is the publish time, or two times for two films a day, e.g. "12:00,19:00". Films are published the next day
+# in AUTO_TZ (default UTC). The two films are made one after the other, so the second never repeats the first one's topic.
 name: Scheduled film
 on:
   schedule:
-    - cron: '0 2 * * 1,4'
+    - cron: '0 2 * * *'
 permissions: { contents: write, issues: write }
 jobs:
   when:
     if: vars.AUTO_SCHEDULE == 'on'
     runs-on: ubuntu-latest
-    outputs: { day: '${{ steps.d.outputs.day }}' }
+    outputs: { go: '${{ steps.d.outputs.go }}', day: '${{ steps.d.outputs.day }}', t1: '${{ steps.d.outputs.t1 }}', t2: '${{ steps.d.outputs.t2 }}' }
     steps:
       - id: d
-        run: echo "day=$(TZ='${{ vars.AUTO_TZ || 'UTC' }}' date -d tomorrow +%F)" >> "$GITHUB_OUTPUT"
+        env: { TZN: "${{ vars.AUTO_TZ || 'UTC' }}", DAYS: "${{ vars.AUTO_DAYS || 'Mon,Thu' }}", TIMES: "${{ vars.AUTO_TIME || '18:00' }}" }
+        run: |
+          today=$(TZ="$TZN" date +%a)
+          case ",${DAYS,,}," in *daily*|*",${today,,},"*) go=yes;; *) go=no;; esac
+          IFS=',' read -r t1 t2 _ <<< "${TIMES// /}"
+          echo "go=$go" >> "$GITHUB_OUTPUT"; echo "day=$(TZ="$TZN" date -d tomorrow +%F)" >> "$GITHUB_OUTPUT"
+          echo "t1=$t1" >> "$GITHUB_OUTPUT"; echo "t2=$t2" >> "$GITHUB_OUTPUT"
+          echo "today $today, days $DAYS: go=$go; films at: $t1 $t2"
   film:
     needs: when
+    if: needs.when.outputs.go == 'yes'
     uses: ./.github/workflows/make-film.yml
     secrets: inherit
     with:
       mode: ${{ vars.AUTO_MODE || 'auto' }}
       publish_date: ${{ needs.when.outputs.day }}
-      publish_time: ${{ vars.AUTO_TIME || '18:00' }}
+      publish_time: ${{ needs.when.outputs.t1 }}
       timezone: ${{ vars.AUTO_TZ || 'UTC' }}
+      slot: a
+  film2:
+    needs: [when, film]
+    if: always() && needs.when.outputs.go == 'yes' && needs.when.outputs.t2 != ''
+    uses: ./.github/workflows/make-film.yml
+    secrets: inherit
+    with:
+      mode: ${{ vars.AUTO_MODE || 'auto' }}
+      publish_date: ${{ needs.when.outputs.day }}
+      publish_time: ${{ needs.when.outputs.t2 }}
+      timezone: ${{ vars.AUTO_TZ || 'UTC' }}
+      slot: b
