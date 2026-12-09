@@ -117,3 +117,9 @@ about 20 films a month. Make the repository public (see Good to know) for unlimi
 GitHub stops any run after 6 hours. If a film is still rendering after about 5 hours, the bot saves the finished parts and
 starts a **continue run** by itself (you'll see a second "Make film" run appear). It carries on where the first one stopped,
 then uploads as usual. You don't need to do anything. Since the repo is public, GitHub minutes are free and unlimited.
+
+## A film was made but not uploaded?
+
+If the YouTube step failed (for example a wrong YouTube key), fix the key, then open **Actions → Upload a made film →
+Run workflow** and tap **Run**. It takes the finished film from the last Make film run (kept 7 days) and uploads it in about
+2 minutes: no re-render. The log of a failed upload says exactly which key is wrong and how to fix it.

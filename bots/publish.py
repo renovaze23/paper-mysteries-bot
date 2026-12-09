@@ -12,7 +12,16 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def token():
     body = urllib.parse.urlencode({'client_id': os.environ['YT_CLIENT_ID'], 'client_secret': os.environ['YT_CLIENT_SECRET'],
                                    'refresh_token': os.environ['YT_REFRESH_TOKEN'], 'grant_type': 'refresh_token'}).encode()
-    with urllib.request.urlopen(urllib.request.Request('https://oauth2.googleapis.com/token', data=body), timeout=60) as r: return json.loads(r.read())['access_token']
+    try:
+        with urllib.request.urlopen(urllib.request.Request('https://oauth2.googleapis.com/token', data=body), timeout=60) as r: return json.loads(r.read())['access_token']
+    except urllib.error.HTTPError as e:
+        err = e.read().decode(errors='replace')[:400]; print('::error::YouTube key refused by Google:', err, flush=True)
+        hint = {'invalid_grant': 'YT_REFRESH_TOKEN is wrong, expired or revoked. Make a new one (SETUP-IPHONE.md, "YouTube keys"), and make sure the '
+                                 'app is "In production" (in Testing, the key dies after 7 days).',
+                'invalid_client': 'YT_CLIENT_ID or YT_CLIENT_SECRET is wrong (check for spaces, and that both come from the same OAuth client).',
+                'unauthorized_client': 'the refresh token was made with a different client: in the OAuth Playground, tick "Use your own OAuth '
+                                       'credentials" and paste YOUR client ID and secret, then make a new refresh token.'}
+        raise SystemExit('YouTube key problem: ' + next((v for k, v in hint.items() if k in err), err))
 def api(method, url, tok, body=None, headers=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json', **(headers or {})})
