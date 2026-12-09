@@ -1,0 +1,194 @@
+{
+ "title": "village test",
+ "cast": {
+  "baker": {
+   "name": "Baker",
+   "kind": "dress",
+   "main": "#7a3a2e",
+   "hat": "coif",
+   "hairStyle": "bun"
+  },
+  "farmer": {
+   "name": "Farmer",
+   "kind": "jerkin",
+   "main": "#5a4a2a",
+   "hat": "flatcap",
+   "face": {
+    "beard": true
+   }
+  }
+ },
+ "lines": [
+  {
+   "id": "l1",
+   "text": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive twentysix twentyseven twentyeight twentynine thirty thirtyone thirtytwo thirtythree thirtyfour"
+  }
+ ],
+ "shots": [
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "roofs_night"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "village_dawn",
+   "from_word": "three"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "cottage_door",
+   "from_word": "five",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "prints_lane",
+   "from_word": "seven"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "fields_high",
+   "from_word": "nine"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "garden_rise",
+   "from_word": "eleven"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "wall_foot",
+   "from_word": "thirteen",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "wall_top",
+   "from_word": "fifteen"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "drain_mouth",
+   "from_word": "seventeen",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "drain_far",
+   "from_word": "nineteen"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "river_cross",
+   "from_word": "twentyone"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "lane_night",
+   "from_word": "twentythree",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    },
+    {
+     "who": "farmer",
+     "spot": "b",
+     "emo": "worried"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "door_huddle",
+   "from_word": "twentyfive",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    },
+    {
+     "who": "farmer",
+     "spot": "b",
+     "emo": "worried"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "wood_edge",
+   "from_word": "twentyseven",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    },
+    {
+     "who": "farmer",
+     "spot": "b",
+     "emo": "worried"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "thaw_lane",
+   "from_word": "twentynine"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "prints_at_lens",
+   "from_word": "thirtyone"
+  },
+  {
+   "line": "l1",
+   "set": "snow_village",
+   "view": "church",
+   "from_word": "thirtythree",
+   "cast": [
+    {
+     "who": "baker",
+     "spot": "a",
+     "emo": "shock"
+    }
+   ]
+  }
+ ]
+}

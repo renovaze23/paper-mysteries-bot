@@ -31,6 +31,10 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash,gemini-2.5-flash-lite' }}
+      BRAIN: ${{ vars.BRAIN || 'gemini' }}
+      BRAIN_URL: ${{ vars.BRAIN_URL }}
+      BRAIN_MODEL: ${{ vars.BRAIN_MODEL }}
+      BRAIN_KEY: ${{ secrets.BRAIN_KEY }}
       LIB: ${{ github.workspace }}/lemo-opuscar
       WORKERS: ${{ vars.WORKERS || '2' }}
       RENDER_Q: ${{ vars.RENDER_Q || 'ss=1.5' }}
@@ -39,7 +43,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the secrets
         run: |
-          for s in GEMINI_API_KEY YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do [ -n "${!s}" ] || { echo "::error::Missing repository secret $s (see SETUP-IPHONE.md)"; exit 1; }; done
+          K=GEMINI_API_KEY; [ "$BRAIN" = gemini ] || K=BRAIN_KEY
+          for s in $K YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do [ -n "${!s}" ] || { echo "::error::Missing repository secret $s (see SETUP-IPHONE.md)"; exit 1; }; done
       - name: Get the film toolkit (lemo-opuscar)
         run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar "$LIB"
       - uses: actions/setup-node@v4
