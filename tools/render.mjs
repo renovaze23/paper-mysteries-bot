@@ -31,7 +31,7 @@ await Promise.all([...Array(Math.min(WK, todo.length))].map(async (_, w) => {
     const closed = new Promise(r => ff.on('close', r));
     for (let f = a; f < b; f++) {
       await page.evaluate(t => window.render(t), f / FPS);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
+      const buf = await page.screenshot({ type: 'jpeg', quality: 95, timeout: 600000 });   // software 3D can take many seconds a frame
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     }
     ff.stdin.end(); if (await closed !== 0) throw new Error(`ffmpeg failed on chunk ${i}`);

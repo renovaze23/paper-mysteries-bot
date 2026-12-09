@@ -76,8 +76,8 @@ jobs:
           ec=0; python bots/run.py "$JOB" "$@" || ec=$?
           if [ $ec = 75 ]; then echo "more=yes" >> "$GITHUB_OUTPUT"; echo "::notice::Not finished in time: a continue run takes over"; exit 0; fi
           exit $ec
-      - name: Keep the work so far (for the continue run)
-        if: steps.make.outputs.more == 'yes'
+      - name: Keep the work so far (for a continue run, or a retry after a failure)
+        if: steps.make.outputs.more == 'yes' || failure()
         uses: actions/upload-artifact@v4
         with: { name: 'work-${{ env.JOB }}', path: 'engine/jobs/${{ env.JOB }}', retention-days: 2, include-hidden-files: true }
       - name: Start the continue run

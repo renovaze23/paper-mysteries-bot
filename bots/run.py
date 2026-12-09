@@ -58,7 +58,7 @@ for rnd in range(3):
     print(f'score {sc} < {PASS}: the director tries again with the judge\'s fixes')
 step('8 renderer')
 dl = os.environ.get('DEADLINE', '')   # epoch seconds: the render stops before it and the workflow starts a continue run
-r = sh('node', os.path.join(ROOT, 'tools', 'render.mjs'), LIB, ENG, JOB, '--workers', os.environ.get('WORKERS') or str(os.cpu_count() or 2),
+r = sh('node', os.path.join(ROOT, 'tools', 'render.mjs'), LIB, ENG, JOB, '--workers', os.environ.get('WORKERS') or str(max(1, (os.cpu_count() or 2) // 2)),
        '--q', os.environ.get('RENDER_Q', 'ss=2'), *(['--deadline', str(int(dl) * 1000)] if dl else []), ok=(0, 75))
 if r == 75: status(stage='continuing in the next run'); print('CONTINUE'); sys.exit(75)
 sh('ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', f'{JOB}/out/video.mp4', '-i', f'{JOB}/out/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
