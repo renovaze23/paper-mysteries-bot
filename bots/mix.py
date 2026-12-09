@@ -137,13 +137,15 @@ for e in allt('tear'):
 for e in allt('tick'):
     s = e['t'] + .05
     while s < e['t'] + (e.get('dur') or 1) - .05: add(buf, tick(.09 if inword(s, .02) else .2), s, 1, -.35); s += .5
+def padd(a, b):   # add two sounds of different lengths
+    n = max(len(a), len(b)); out = np.zeros((n,) + a.shape[1:]); out[:len(a)] += a; out[:len(b)] += b; return out
 # named sounds the director put on a word (shot "sfx": [{"type": "knock", "word": "door"}])
 NAMED = {'knock': lambda e: [add(buf, knock(.4), e['t'] + i * .2, 1, -.1) for i in range(3)], 'creak': lambda e: add(buf, clear(verb(creakdoor(.18), .8, .3), e['t'], .12), e['t'], 1, -.2),
          'doorbang': lambda e: add(buf, verb(doorbang(.5), .8, .35), e['t'], 1, -.2), 'whistle': lambda e: add(buf, clear(verb(steamwhistle(.3), 2.0, .55), e['t'], .1), e['t'], 1, .25),
          'flare': lambda e: add(buf, clear(rocket(.2), e['t'], .1), e['t'], 1, .2), 'wavecrash': lambda e: add(buf, clear(verb(wavecrash(.55), 1.5, .4), e['t'], .25), e['t'], 1, 0),
          'gate': lambda e: add(buf, verb(ironclank(.25), .7, .3), e['t'], 1, -.2), 'heartbeat': lambda e: [add(buf, heartbeat(.5), e['t'] + i * .85, 1, 0) for i in range(3)],
          'shimmer': lambda e: add(buf, shimmer(.1), e['t'] - .7, 1, 0), 'crowd': lambda e: add2(bed, fade(st(crowd(e.get('dur') or 2, .06)), .3, .4), e['t']),
-         'thunder': lambda e: add(buf, clear(thunder(.5), e['t'], .3), e['t'], 1, .1), 'bell': lambda e: None, 'gunshot': lambda e: add(buf, verb(thump(1.0, 90) + hp(noise(.3), 1500) * env_exp(.3, .02), 1.2, .4), e['t'], .8, .1)}
+         'thunder': lambda e: add(buf, clear(thunder(.5), e['t'], .3), e['t'], 1, .1), 'bell': lambda e: None, 'gunshot': lambda e: add(buf, verb(padd(thump(1.0, 90), hp(noise(.3), 1500) * env_exp(.3, .02)), 1.2, .4), e['t'], .8, .1)}
 for e in E:
     if e['type'] in NAMED and e['type'] != 'thunder': NAMED[e['type']](e)
 
