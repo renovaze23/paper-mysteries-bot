@@ -1,0 +1,12 @@
+{
+ "slug": "paper-mystery",
+ "en": "Paper Mystery Cartoon",
+ "cn": "纸片悬疑卡通",
+ "based_on": "paper-popup",
+ "borrows": ["comic-history"],
+ "size": "1080x1920",
+ "library_version": "439b98a",
+ "created": "2026-12-03",
+ "line": "Original cut-paper cartoon people act out history's mysteries in a real, lantern-lit 3D world, told by one warm storyteller.",
+ "line_cn": "原创纸片卡通人物在真实打光的 3D 世界里演绎历史悬案，由一位温暖的讲述者娓娓道来。"
+}

@@ -1,0 +1,127 @@
+[
+ {
+  "t": 0.0,
+  "check": 4,
+  "why": "hook: the prints step one by one across the roof and the camera drifts; low pixel change, but new information every .4 s"
+ },
+ {
+  "t": 35.79,
+  "check": 4,
+  "why": "vicar shot, 4.0 s: bubble pops in at 36.5, kangaroos hop, bubble fades at 38.6, face changes on 'admitted'; a change at least every 2 s"
+ },
+ {
+  "t": 11.29,
+  "check": 4,
+  "why": "map card slides up over the village shot: overlay motion, not a cut"
+ },
+ {
+  "t": 11.33,
+  "check": 4,
+  "why": "map card slides up over the village shot: overlay motion, not a cut"
+ },
+ {
+  "t": 11.38,
+  "check": 4,
+  "why": "map card slides up over the village shot: overlay motion, not a cut"
+ },
+ {
+  "t": 27.12,
+  "check": 4,
+  "why": "The Times card slides in over the cottage shot: overlay motion, not a cut"
+ },
+ {
+  "t": 27.17,
+  "check": 4,
+  "why": "The Times card slides in over the cottage shot: overlay motion, not a cut"
+ },
+ {
+  "t": 27.21,
+  "check": 4,
+  "why": "The Times card slides in over the cottage shot: overlay motion, not a cut"
+ },
+ {
+  "t": 27.25,
+  "check": 4,
+  "why": "The Times card slides in over the cottage shot: overlay motion, not a cut"
+ },
+ {
+  "t": 40.42,
+  "check": 4,
+  "why": "theory cards (rats, badgers) slap in over the wall shot: overlay motion, not a cut"
+ },
+ {
+  "t": 40.46,
+  "check": 4,
+  "why": "theory cards (rats, badgers) slap in over the wall shot: overlay motion, not a cut"
+ },
+ {
+  "t": 41.04,
+  "check": 4,
+  "why": "theory cards (rats, badgers) slap in over the wall shot: overlay motion, not a cut"
+ },
+ {
+  "t": 41.12,
+  "check": 4,
+  "why": "theory cards (rats, badgers) slap in over the wall shot: overlay motion, not a cut"
+ },
+ {
+  "t": 24.62,
+  "check": 5,
+  "why": "river shot: the camera pans off the white snow bank onto dark water; real camera motion"
+ },
+ {
+  "t": 24.67,
+  "check": 5,
+  "why": "river shot: the camera pans off the white snow bank onto dark water; real camera motion"
+ },
+ {
+  "t": 36.46,
+  "check": 5,
+  "why": "the vicar's white thought bubble pops in on 'blamed'; designed"
+ },
+ {
+  "t": 36.5,
+  "check": 5,
+  "why": "the vicar's white thought bubble pops in on 'blamed'; designed"
+ },
+ {
+  "t": 36.54,
+  "check": 5,
+  "why": "the vicar's white thought bubble pops in on 'blamed'; designed"
+ },
+ {
+  "t": 38.58,
+  "check": 5,
+  "why": "the thought bubble fades out on 'admitted'; designed"
+ },
+ {
+  "t": 38.62,
+  "check": 5,
+  "why": "the thought bubble fades out on 'admitted'; designed"
+ },
+ {
+  "t": 39.88,
+  "check": 5,
+  "why": "wall shot (11) opens on a short fade-up after the study; checked frames 956-959, no snap"
+ },
+ {
+  "t": 39.92,
+  "check": 5,
+  "why": "wall shot (11) opens on a short fade-up after the study; checked frames 956-959, no snap"
+ },
+ {
+  "t": 39.96,
+  "check": 5,
+  "why": "wall shot (11) opens on a short fade-up after the study; checked frames 956-959, no snap"
+ },
+ {
+  "t": 40.33,
+  "check": 5,
+  "why": "the RATS card slaps in (large paper card); designed, with its slap sound"
+ },
+ {
+  "t": 42.12,
+  "check": 5,
+  "why": "the BALLOON card slides in from the bottom; designed"
+ }
+]

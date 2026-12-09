@@ -1,0 +1,87 @@
+[
+ {
+  "t": 4.58,
+  "check": 4,
+  "why": "map card slides up over the island shot: overlay motion, not a cut"
+ },
+ {
+  "t": 4.62,
+  "check": 4,
+  "why": "map card slides up over the island shot: overlay motion, not a cut"
+ },
+ {
+  "t": 4.67,
+  "check": 4,
+  "why": "map card slides up over the island shot: overlay motion, not a cut"
+ },
+ {
+  "t": 4.71,
+  "check": 4,
+  "why": "map card slides up over the island shot: overlay motion, not a cut"
+ },
+ {
+  "t": 11.58,
+  "check": 4,
+  "why": "calendar card drops in over the relief-boat shot: overlay motion, not a cut"
+ },
+ {
+  "t": 47.08,
+  "check": 4,
+  "why": "MURDER? card drops onto the theory pile (now from above, clear of the caption line): overlay motion"
+ },
+ {
+  "t": 27.88,
+  "check": 4,
+  "why": "pegs shot 3.6 s: ghost coat outlines draw on at 29.3, MacArthur's coat swings in at 30.0; new information every ~1 s"
+ },
+ {
+  "t": 1.5,
+  "check": 5,
+  "why": "hook: the spray wall that wipes the keepers away (story beat, 0.3 s, eased in and out); checked frame by frame"
+ },
+ {
+  "t": 1.58,
+  "check": 5,
+  "why": "hook: the spray wall that wipes the keepers away (story beat, 0.3 s, eased in and out); checked frame by frame"
+ },
+ {
+  "t": 1.62,
+  "check": 5,
+  "why": "hook: the spray wall that wipes the keepers away (story beat, 0.3 s, eased in and out); checked frame by frame"
+ },
+ {
+  "t": 1.67,
+  "check": 5,
+  "why": "hook: the spray wall that wipes the keepers away (story beat, 0.3 s, eased in and out); checked frame by frame"
+ },
+ {
+  "t": 1.71,
+  "check": 5,
+  "why": "hook: the spray wall that wipes the keepers away (story beat, 0.3 s, eased in and out); checked frame by frame"
+ },
+ {
+  "t": 1.75,
+  "check": 5,
+  "why": "hook: the spray wall that wipes the keepers away (story beat, 0.3 s, eased in and out); checked frame by frame"
+ },
+ {
+  "t": 11.88,
+  "check": 5,
+  "why": "calendar page flips 19 to 20 to 21 to 26: white paper page turning, not a light pop"
+ },
+ {
+  "t": 12.04,
+  "check": 5,
+  "why": "calendar page flips 19 to 20 to 21 to 26: white paper page turning, not a light pop"
+ },
+ {
+  "t": 12.88,
+  "check": 5,
+  "why": "calendar page flips 19 to 20 to 21 to 26: white paper page turning, not a light pop"
+ },
+ {
+  "t": 45.12,
+  "check": 5,
+  "why": "SEA SERPENT? card drops in from above: bright paper entering frame"
+ }
+]

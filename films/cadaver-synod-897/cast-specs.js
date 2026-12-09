@@ -1,0 +1,9 @@
+// Rome, January 897: the cast of the Cadaver Synod
+export const CAST = {
+  stephen: { name: 'POPE STEPHEN VI', role: 'the accuser', kind: 'vestment', main: '#b3261e', accent: '#d9a93a', sleeve: '#efe8d6', cuff: '#d9a93a', skin: '#f0c4a0', hair: '#2a1e16', hairStyle: 'tonsure', hat: 'camelaucum', face: { beard: true, iris: '#3a2a1a' }, shoe: '#b3261e', seed: 51 },
+  formosus: { name: 'POPE FORMOSUS', role: 'the defendant (dead 9 months)', kind: 'vestment', main: '#7a4a5a', accent: '#a88a3a', sleeve: '#d8d0b8', alb: '#ddd5bc', amice: '#d8d0b8', cuff: '#a88a3a', dusty: true, cobweb: true, skin: '#bcc6a2', hair: '#e8e4da', hairStyle: 'bald', hat: 'camelaucum', hatCol: '#e2dac4', face: { corpse: true, wrinkles: true, headW: .95 }, shoe: '#6a3a3a', seed: 61 },
+  deacon: { name: 'THE DEACON', role: 'forced to speak for the corpse', kind: 'dalmatic', main: '#d6c28a', accent: '#b3261e', sleeve: '#d6c28a', cuff: '#b3261e', skin: '#f2d0ae', hair: '#7a4a28', hairStyle: 'tonsure', hat: 'none', face: { freckles: true, iris: '#4a6a8a' }, shoe: '#2e241c', seed: 71 },
+  monk: { name: 'THE MONK', role: 'pulls the body from the Tiber', kind: 'habit', main: '#6b4a30', sleeve: '#6b4a30', cuff: '#5a3e28', skin: '#e8b890', hair: '#3a2a1e', hairStyle: 'tonsure', hat: 'none', face: { stubble: true, bigNose: true }, shoe: '#3a2a1e', seed: 81 },
+  roman: { name: 'ROMANS', role: 'the crowd', kind: 'tunic', main: '#4a6a5a', skin: '#e8b890', hair: '#2a1e16', hairStyle: 'tufts', hat: 'none', face: { moustache: true }, hose: '#6a5a48', shoe: '#2e241c', seed: 91 },
+  romana: { kind: 'dress', main: '#8a5a8a', dark: '#5e3a5e', accent: '#c9a35a', apron: '#efe8d6', skin: '#f0c8a6', hair: '#3a2a1e', hairStyle: 'none', hat: 'coif', face: { lashes: true, iris: '#5a4a3a' }, hose: '#d9d0ba', shoe: '#5a3a2a', seed: 95 },
+};
