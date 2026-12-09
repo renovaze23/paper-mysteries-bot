@@ -1,0 +1,27 @@
+{
+  "title": "Test: the ghost ship",
+  "sets": { "open_sea": { "ship_name": "MARY CELESTE", "ship_port": "NEW YORK", "ghost": true, "other_name": "DEI GRATIA" }, "interiors": { "peg_names": ["DUCAT", "", "MOORE"] }, "island_lighthouse": { "ship_name": "HESPERUS" } },
+  "cast": {
+    "captain": { "name": "Benjamin Briggs", "role": "captain", "kind": "reefer", "main": "#1e2640", "trouser": "#1e2640", "hat": "captain", "hatCol": "#1a1e30", "face": { "beard": true } },
+    "sailor": { "name": "Oliver Deveau", "role": "first mate", "kind": "jersey", "main": "#8a2a22", "hat": "knit", "hatCol": "#2a3a5a", "hair": "#8a5a2a" }
+  },
+  "keywords": ["vanished", "1872", "atlantic", "nobody", "gone", "unsolved"],
+  "lines": [
+    { "id": "l1", "text": "In 1872, a ship was found drifting in the Atlantic, and everyone on board had vanished." },
+    { "id": "l2", "text": "Sailors rowed across and shouted. Nobody answered." },
+    { "id": "l3", "text": "The captain's table was set, a clock still ticking, and every coat still on its peg." },
+    { "id": "l4", "text": "Theories: a sea monster, mutiny, pirates. The case is still unsolved." }
+  ],
+  "shots": [
+    { "line": "l1", "set": "open_sea", "view": "ghost_fog", "camera": { "move": "push_in" } },
+    { "line": "l1", "from_word": "atlantic", "set": "open_sea", "view": "ship_aerial", "overlay": { "type": "map", "lat": 38.3, "lon": -17.2, "label": "MARY CELESTE" } },
+    { "line": "l1", "from_word": "everyone", "set": "open_sea", "view": "deck_aft", "cast": [ { "who": "captain", "spot": "c", "emo": "calm", "vanish_word": "vanished" }, { "who": "sailor", "spot": "h", "emo": "worried", "vanish_word": "vanished" } ] },
+    { "line": "l2", "set": "open_sea", "view": "boarding", "cast": [ { "who": "sailor", "spot": "a", "action": "hail", "emo": "curious", "look": [0.6, 0.4] } ] },
+    { "line": "l2", "from_word": "nobody", "set": "open_sea", "view": "deck", "frame": { "type": "medium", "on": "sailor" }, "cast": [ { "who": "sailor", "spot": "a", "emo": "puzzled", "action": "shrug" } ], "camera": { "move": "push_in", "shake_word": "nobody" } },
+    { "line": "l3", "set": "interiors", "view": "kitchen_table", "mood": "room" },
+    { "line": "l3", "from_word": "clock", "set": "interiors", "view": "kitchen_clock", "props": { "clock_running": true } },
+    { "line": "l3", "from_word": "every", "set": "interiors", "view": "coat_pegs" },
+    { "line": "l4", "set": "island_lighthouse", "view": "cliff_wave", "overlay": { "type": "cards", "items": [ { "icon": "serpent", "label": "Sea monster", "word": "monster" }, { "icon": "dagger", "label": "Mutiny", "word": "mutiny" }, { "icon": "skull", "label": "Pirates", "word": "pirates" } ] } },
+    { "line": "l4", "from_word": "case", "set": "island_lighthouse", "view": "island_dusk", "overlay": { "type": "stamp", "text": "UNSOLVED", "from_word": "unsolved" } }
+  ]
+}
