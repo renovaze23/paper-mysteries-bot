@@ -66,19 +66,25 @@ Do this with the Google account that owns the YouTube channel.
 5. Pin the comment: the bot posts the pinned-comment text under the video, but YouTube does not let apps pin. Open the video
    in the YouTube app → Comments → **⋮ → Pin**.
 
-## 5. Fully automatic (optional)
-In **Settings → Secrets and variables → Actions → Variables**, add:
+## 5. Several films a day, with a time for each
+**By hand, for one day:** go to **Actions → Films for a day → Run workflow** and fill in:
+- **times**: one time per film. `19:00` makes 1 film, `12:00, 19:00` makes 2, `09:00, 13:00, 19:00` makes 3 (at most 6)
+- **publish date**: leave it empty for tomorrow
+- **time zone** and **mode**, the same as in Make film
+
+**Automatic, every day or on chosen days:** go to **Settings → Secrets and variables → Actions → Variables** and add:
 - `AUTO_SCHEDULE` = `on`
+- `AUTO_TIME` = one time per film, e.g. `12:00,19:00` (2 a day) or `18:00` (1 a day)
+- `AUTO_DAYS` = `daily`, or days such as `Mon,Wed,Fri` (default `Mon,Thu`)
 - `AUTO_TZ` = your time zone, e.g. `Asia/Bangkok`
-- `AUTO_TIME` = the publish time, e.g. `18:00`. For **two films a day**, give two times: `12:00,19:00`
-- `AUTO_DAYS` = which days to make films: `daily`, or days such as `Mon,Wed,Fri` (default `Mon,Thu`)
 - `AUTO_MODE` = `auto` (or `approve` if you still want to check each film)
 
-Every day it checks whether today is one of your days. If it is, it makes the film(s) and publishes them the next day at
-your time(s). With two times, the two films are made one after the other and never share a topic.
+Every night at 02:00 UTC it checks whether today is one of your days. If it is, it makes one film per time and publishes
+each one the next day at its own time. The films are made one after the other and never share a topic. To change the
+plan, edit the variables; to stop, set `AUTO_SCHEDULE` to `off`.
 
-**Two a day needs more free minutes.** 2 films a day is about 60 films a month, and a private repository only has enough
-free minutes for about 20. Make the repository public (see Good to know) to get unlimited minutes.
+**More films need more free minutes.** Each film uses about 1 to 1.5 hours. A private repository's free minutes cover
+about 20 films a month. Make the repository public (see Good to know) for unlimited minutes.
 
 ## Good to know
 - **A brand-new YouTube app can only upload private videos.** YouTube locks uploads from an unverified API project as
