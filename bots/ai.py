@@ -139,13 +139,13 @@ def distinct(cast):
     """two people who look alike at a glance (same build, hat, hair, beard, a close coat colour) are told apart: the later one
     gets a coat colour far from everyone's, and another hat or beard when those match too"""
     people = [(k, v) for k, v in cast.items() if v.get('kind') not in CAT['cast'].get('animal_kind', [])]
-    hats = [h for h in ('bowler', 'flatcap', 'tophat', 'knit', 'feather', 'none') if h in CAT['cast']['hat']]
+    hats = [h for h in ('none', 'flatcap', 'knit', 'feather', 'bowler', 'tophat') if h in CAT['cast']['hat']]
     for i, (k, v) in enumerate(people):
         for k2, w in people[:i]:
             f1, f2 = v.get('face') or {}, w.get('face') or {}
             score = (v.get('kind') == w.get('kind')) + 2 * (v.get('hat') == w.get('hat')) + (v.get('hairStyle') == w.get('hairStyle')) \
                 + (bool(f1.get('beard')) == bool(f2.get('beard')) and bool(f1.get('moustache')) == bool(f2.get('moustache'))) + 2 * (_dist(v.get('main'), w.get('main')) < 100)
-            if score < 4 or f1.get('mask') or v.get('hat') == 'hood': continue
+            if score < 4 or (v.get('hat') != w.get('hat') and score < 5) or f1.get('mask') or v.get('hat') == 'hood': continue
             used = [x.get('main') for _, x in people if x is not v]
             v['main'] = max(COATS, key=lambda col: min([_dist(col, u) for u in used] or [999]))
             if v.get('hat') == w.get('hat') and v.get('hat') not in ('coif', 'camelaucum', 'bicorne'):

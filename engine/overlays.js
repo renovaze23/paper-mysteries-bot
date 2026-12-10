@@ -79,7 +79,7 @@ export function calendar(t, o, t0, t1) {
   const n = D.length - 1, flipEnd = t1 - .45, tt = n ? clamp((t - t0 - .15) / Math.max(.3, flipEnd - t0 - .15)) : 1, k = Math.min(n, Math.floor(tt * n + 1e-6)), f = tt * n - k;
   const page = (i, yy, rot, a) => { const P2 = D[i]; ox.save(); ox.globalAlpha = a; ox.translate(cx, yy + h * .39); ox.rotate(rot); paper(-w / 2, -h * .39, w, h * .78, '#f4efe2'); txt(String(P2.d), 0, -h * .04, w * .48, P2.sun ? '#b3261e' : INK); txt(P2.wd, 0, h * .27, w * .085, '#6a5a48'); ox.restore(); };
   page(Math.min(n, k + 1), y0 + h * .22, 0, 1);
-  if (k < n) page(k, y0 + h * .22 + f * f * SH * .5, f * .6, 1 - f * .3);
+  if (k < n) page(k, y0 + h * .22 + f * f * SH * .5, f * .6, (1 - f) ** .6);   // the falling page fades out: no pop when it is gone
   const c = ss(flipEnd, flipEnd + .25, t); if (k === n && c > 0 && o.circle !== false) { ox.strokeStyle = '#c42a1e'; ox.lineWidth = 10; ox.beginPath(); ox.ellipse(cx, y0 + h * .57, w * .34, h * .26, -.1, -1.4, -1.4 + TAU * c); ox.stroke(); }
   ox.restore();
 }

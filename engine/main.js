@@ -62,7 +62,7 @@ export async function start() {
   for (const sh of film.shots || []) for (const c of sh.cast || []) { const [act, arg] = String(c.action || '').split(':'); if (act !== 'ride') continue;
     const key = RIG[arg]?.animal ? arg : `${c.who}:${arg || 'horse'}:${c.mount_col || ''}`; if (!MOUNT[key] && !RIG[arg]?.animal) MOUNT[key] = newAnimal(ANIMALS.includes(arg) ? arg : 'horse', { col: c.mount_col }, c.who.length * 11 + 3); c._mount = key; }
   const mountOf = c => c._mount ? (MOUNT[c._mount] || RIG[c._mount]) : null;
-  const puffs = [...Array(12)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: '#b8b0a4', transparent: true, depthWrite: false, opacity: 0, toneMapped: true })); scene.add(s); s.visible = false; return s; });
+  const puffs = [...Array(12)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: '#b8b0a4', transparent: true, depthWrite: false, depthTest: false, opacity: 0, toneMapped: true })); scene.add(s); s.visible = false; return s; });
 
   // ---------- captions: 1-3 words, break on pauses and punctuation; keywords in gold ----------
   const KEY = new Set((film.keywords || []).map(norm));
@@ -176,7 +176,7 @@ export async function start() {
     list.forEach((c, i) => {
       const r = RIG[c.who], vt = c.vanish_word ? s.atW(c.vanish_word) : null, ap = c.appear_word ? s.atW(c.appear_word) : null;
       if (ap != null && t < ap) return;
-      let k = 0; if (vt != null) { k = ss(vt, vt + .12, t); if (k >= 1) { puffAt(i, null, t - vt); return; } }
+      let k = 0, gone = false; if (vt != null) { k = ss(vt, vt + .12, t); if (k >= 1) { puffAt(i, null, t - vt); gone = true; } }   // gone: still placed (the camera keeps its aim on the spot), never drawn
       let pos2, p0 = null, p1 = null; const mv2 = moving(c, view);
       if (mv2 && view.path && (c.spot == null || c.spot === 'path') && !c.to) { const p = view.path(lin), a = view.path(Math.max(0, lin - .02)), b = view.path(Math.min(1, lin + .02)); pos2 = v(p[0], p[1], p[2]); p0 = v(a[0], a[1], a[2]); p1 = v(b[0], b[1], b[2]); }
       else if (mv2 && c.to) { const a = spotPos(s, view, c.spot, i, list.length, tgt), b = spotPos(s, view, c.to, i, list.length, tgt); pos2 = a.clone().lerp(b, lin); pos2.y = a.y; p0 = a; p1 = b; }
@@ -186,6 +186,7 @@ export async function start() {
         const nth = seated.get(M) || 0; seated.set(M, nth + 1); if (!nth) place(M, c, pos2, view, obj, s);
         M.bodyG.add(r.root); r.root.visible = true; r.root.position.copy(M.saddle).add(v(-.42 * nth, -.3 + .04 * nth, .02 - .03 * nth)); r.root.rotation.set(0, 0, 0); r.root.scale.setScalar(1);
       } else place(r, c, pos2, view, obj, s);
+      if (gone) { r.root.scale.setScalar(c.scale ?? 1); r.root.visible = false; return; }
       placed.push({ r, c, i, k, vt, M: M && ACT(c)[0] === 'ride' ? M : null, p0, p1 });
     });
     // framing on a face: the camera comes in on the character's head, which sits at 40% of the frame (clear of the captions);
@@ -214,7 +215,7 @@ export async function start() {
     const unLay = () => { for (const { r, c } of placed) if (isLie(c) && r.userData0) r.root.position.copy(r.userData0); };
     turn();
     let look = tgt.clone();
-    if (fo && fo.root.visible) {
+    if (fo && foC && (fo.root.visible || foC.vanish_word)) {   // after a vanishing the camera stays where it was
       const h = headW(fo), visH = fr.type === 'closeup' ? .75 : 1.7, f2 = fr.type === 'closeup' ? 34 : 40;
       const dist = (visH / 2) / Math.tan(f2 * Math.PI / 360) * (mv === 'push_in' ? lerp(1.08, .94, lin) : mv === 'pull_out' ? lerp(.94, 1.08, lin) : lerp(1.02, .98, lin));
       const dir = camera.position.clone().sub(h); dir.y = 0; if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
@@ -341,11 +342,15 @@ export async function start() {
   const luma = () => { pc.drawImage(E0.renderer.domElement, 0, 0, 27, 48); const d = pc.getImageData(0, 0, 27, 34).data; let a = 0;
     for (let i = 0; i < d.length; i += 4) a += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; return a / (d.length / 4); };
   function exposeFor(s0) {
-    const tp = Math.min(s0.t0 + .55 * (Math.min(s0.t1, DUR) - s0.t0), DUR - .01); let g = 1;
-    for (let k = 0; k < 4; k++) { E0.renderer.toneMappingExposure = g; draw3d(tp, s0); const m = luma();
-      (window.LUMA ||= {})[s0.i] = { luma: +m.toFixed(1), gain: +g.toFixed(2) };
-      if (m >= LUMA_MIN * .93) break; g = Math.min(9, g * Math.min(4, (LUMA_MIN / Math.max(m, 2)) ** 1.8)); }
-    return g;
+    let G = 1;
+    for (const q of [.3, .8]) {
+      const tp = Math.min(s0.t0 + q * (Math.min(s0.t1, DUR) - s0.t0), DUR - .01); let g = 1;
+      for (let k = 0; k < 4; k++) { E0.renderer.toneMappingExposure = g; draw3d(tp, s0); const m = luma();
+        (window.LUMA ||= {})[s0.i + '@' + q] = { luma: +m.toFixed(1), gain: +g.toFixed(2) };
+        if (m >= LUMA_MIN * .93) break; g = Math.min(9, g * Math.min(4, (LUMA_MIN / Math.max(m, 2)) ** 1.8)); }
+      G = Math.max(G, g);
+    }
+    return G;
   }
   function render(t) {
     const s0 = SH0.find(x => t >= x.t0 && t < x.t1) || SH0[SH0.length - 1];
@@ -416,7 +421,7 @@ export async function start() {
   window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
   window.DBG = () => ({ cam: camera.position.toArray().map(x => +x.toFixed(2)), fov: camera.fov, rigs: Object.fromEntries(Object.entries(RIG).map(([k, r]) => [k, [r.root.visible, r.root.parent?.type, r.root.position.toArray().map(x => +x.toFixed(2)), r.root.scale.x]])) });
   window._near = (t, R = 9) => { render(t); const out = []; scene.traverseVisible(o => { if (!o.isMesh && !o.isSprite && !o.isPoints) return; const p = o.getWorldPosition(v(0, 0, 0)); const d = p.distanceTo(camera.position); if (d < R) out.push([o.type, o.geometry?.type, o.material?.type, +d.toFixed(2), p.toArray().map(x => +x.toFixed(2))]); }); return { cam: camera.position.toArray(), out }; };
-  window.render = render; window.DUR = DUR; window.EV = EV; window.P = P;
+  window.render = render; window.CAM = camera; window.DUR = DUR; window.EV = EV; window.P = P;
   render(+(Q.get('t0') || 0)); window.READY = true;
 }
 start().catch(e => { console.error(e.stack || e); throw e; });
