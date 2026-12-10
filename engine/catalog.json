@@ -815,6 +815,100 @@
      "rain": false
     }
    }
+  },
+  "manor": {
+   "desc": "Inside a grand old house or manor (1600s-1920s): a study with a fireplace, desk and bookshelves; the entrance hall with a staircase, chandelier and front door; a dining room with a long table and candles; a bedroom with a four-poster bed. For locked-room deaths, poisonings, ghosts, family secrets, a body found in the house.",
+   "opts": {
+    "portrait": "name on the portrait over the fireplace (optional)",
+    "wall": "wallpaper colour (default deep green)"
+   },
+   "views": {
+    "study": {
+     "desc": "The study at night: the fireplace and a portrait, the desk with papers and a candle, bookshelves. 1-3 people (spots a, b, c; someone can sit/slump at the desk on spot desk, or lie on the rug on spot floor).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "desk",
+      "floor"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "study_desk": {
+     "desc": "Close at the desk: papers, a letter, the candle; one person at it (spot a) or slumped over it.",
+     "mood": "candle",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "fireplace": {
+     "desc": "At the fireplace under the portrait: someone stands warming their hands or staring at the fire (spot a).",
+     "mood": "candle",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "hall": {
+     "desc": "The grand entrance hall: the staircase up to a landing, a chandelier, the front door, a grandfather clock. People in the hall (spots a-c), one on the stairs (spot stairs), the landing (spot landing).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "stairs",
+      "landing"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "front_door": {
+     "desc": "At the front door from inside the hall: someone at the door, opening it or arriving (spot a).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "dining": {
+     "desc": "The dining room: a long table laid for dinner with candles, chairs on both sides. Guests stand or sit round it (spots a-d); one can collapse (lie on spot floor).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "floor"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "bedroom": {
+     "desc": "A bedroom at night: a four-poster bed with curtains, a candle by the bed, a wardrobe. Someone in or by the bed (spot bed: lying), people standing (spots a, b).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b",
+      "bed"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    }
+   }
   }
  },
  "moods": [
