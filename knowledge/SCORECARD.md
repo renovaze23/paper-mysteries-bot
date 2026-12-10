@@ -22,5 +22,7 @@ Write each round in the film's `SCORE.md`.
 - −3: a hook shot that is only scenery, with no people or reveal.
 - −2 each: a shot where the main subject is cut off or blocked.
 - −2: any dead or black moment over 0.4 s before the end.
+- −3: a shot too dark to see on a phone (night must be moody but the people readable).
+- −2 each: an object the words name (a coat, a letter, a carriage) that the picture never shows; two characters who look alike.
 - −2: a payoff that is hard to read (too small, too dark, edge-on).
 - −1 each: a stiff character with no idle motion; a word masked by music or effects.

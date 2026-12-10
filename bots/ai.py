@@ -116,7 +116,9 @@ RULES:
 - A masked person gets "face": {{"mask": true}} (or a colour); a cloaked or hooded figure gets hat "hood".
 - Animals the story needs on their own (a dog, a horse with no rider) are characters too, with kind from "animal_kind". A horse
   or mule that someone rides needs no character: the director uses the action "ride:horse" and its colour.
-- Period-correct clothes; each character clearly different at a glance (colours, hats, hair, beards). Colours as hex.
+- Period-correct clothes; each character clearly different at a glance: a different coat colour for each (clear, distinct hues:
+  deep red, navy, bottle green, mustard, grey, plum, tan; not everyone in brown or black), a different hat, different hair and
+  facial hair. Famous people dressed as they are remembered (Napoleon: hat "bicorne", navy coat). Colours as hex.
 - Fill each set's options that the story needs (names painted on ships, a portrait, the era of the town...).
 JSON: {{"cast": {{"id": {{"name": "", "role": "", "kind": "", "main": "#hex", "trouser": "#hex", "hat": "", "hatCol": "#hex",
 "skin": "#hex", "hair": "#hex", "hairStyle": "", "face": {{"beard": false, "moustache": false, "mask": false}}}}}}, "sets": {{"set_name": {{"option": "value"}}}}}}''', SYS, want_json=True, temperature=.7)
@@ -125,7 +127,31 @@ JSON: {{"cast": {{"id": {{"name": "", "role": "", "kind": "", "main": "#hex", "t
         for f, vals in (('kind', kinds), ('hat', CAT['cast']['hat']), ('hairStyle', CAT['cast']['hairStyle'])):
             if v.get(f) not in vals: v[f] = vals[0]
         if isinstance(v.get('face'), dict) and v['face'].get('mask') in (False, '', None): v['face'].pop('mask', None)
+    distinct(c.get('cast', {}))
     wr(job, 'cast.json', c)
+
+COATS = ['#8a1e22', '#1f3a6a', '#2e5a34', '#b8892a', '#6a6e74', '#5a2a5a', '#a87a4a', '#2a5a6a', '#7a3a1a', '#d0c8b0']
+def _rgb(h):
+    try: h = str(h).lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError: return (80, 60, 40)
+def _dist(a, b): return sum((x - y) ** 2 for x, y in zip(_rgb(a), _rgb(b))) ** .5
+def distinct(cast):
+    """two people who look alike at a glance (same build, hat, hair, beard, a close coat colour) are told apart: the later one
+    gets a coat colour far from everyone's, and another hat or beard when those match too"""
+    people = [(k, v) for k, v in cast.items() if v.get('kind') not in CAT['cast'].get('animal_kind', [])]
+    hats = [h for h in ('bowler', 'flatcap', 'tophat', 'knit', 'feather', 'none') if h in CAT['cast']['hat']]
+    for i, (k, v) in enumerate(people):
+        for k2, w in people[:i]:
+            f1, f2 = v.get('face') or {}, w.get('face') or {}
+            score = (v.get('kind') == w.get('kind')) + 2 * (v.get('hat') == w.get('hat')) + (v.get('hairStyle') == w.get('hairStyle')) \
+                + (bool(f1.get('beard')) == bool(f2.get('beard')) and bool(f1.get('moustache')) == bool(f2.get('moustache'))) + 2 * (_dist(v.get('main'), w.get('main')) < 100)
+            if score < 4 or f1.get('mask') or v.get('hat') == 'hood': continue
+            used = [x.get('main') for _, x in people if x is not v]
+            v['main'] = max(COATS, key=lambda col: min([_dist(col, u) for u in used] or [999]))
+            if v.get('hat') == w.get('hat') and v.get('hat') not in ('coif', 'camelaucum', 'bicorne'):
+                taken = {x.get('hat') for _, x in people}; v['hat'] = next((h for h in hats if h not in taken), v['hat'])
+            elif bool(f1.get('beard')) == bool(f2.get('beard')): v.setdefault('face', {})['beard'] = not f1.get('beard')
+            print(f'  cast: {k} looked like {k2}; now coat {v["main"]}, hat {v.get("hat")}')
 
 # ---------- bot 5: the animator / director ----------
 def direct(job, notes=''):
@@ -154,6 +180,11 @@ THE PICTURE FOLLOWS THE WORDS (most important; a checker rejects shot lists that
   or giddy. A villain may be smug. Change a face on the word that causes it (emo2 + emo2_word).
 - "vanish_word" is the word where the vanishing is SAID and must come at least 2 words after the shot starts, so the viewer
   sees the person first, and never in a shot with a map, calendar, newspaper or document card (it covers them). A dead person is "emo": "dead" with action "lie".
+- Objects the words name are SHOWN on their word: "his fur coat was found" = a cards overlay item {{"icon": "coat", "label": "Fur
+  coat", "word": "coat"}} (icons: see the catalog's "icons"), or someone holding it ("hold:letter", "hold:lantern"...). A carriage,
+  a stable, a barn or an outhouse in the words = the view that has one (town/carriage, farm/stable, farm/outhouse...).
+- Cut often: a shot lasts at most 8 words (about 3 s); a long sentence gets 2-3 shots, each cut on a key word.
+- The hook (the first line) must show its strange event clearly: the person on screen, then the event happening on its word.
 - A calendar for "N days" or "N weeks" gives "days": N (from the start date). A white horse: "mount_col": "#f2efe6".
 - Use "shows": one short sentence per shot saying what the picture shows; it must match the words of that shot.
 - Choose the view whose description fits the words. Put cast on the view's named spots. Use "frame" medium/closeup on a

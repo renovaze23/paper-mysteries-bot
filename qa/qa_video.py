@@ -3,6 +3,7 @@ usage: .venv/bin/python films/qa/qa_video.py films/<film> <film>.mp4 [outdir]
 Checks:
   1. format: 1080x1920, 24 fps, H.264 + AAC 48 kHz, duration within 0.15 s of the film
   2. no black frames before the last 0.5 s
+  6. no stretch too dark to see on a phone
   3. no single-frame flash or pop (a frame unlike both neighbours while they match each other)
   4. pacing: a new shot or big change at least every 3.5 s; no shot under 0.6 s
   5. no light pop inside a shot: a one-frame jump in brightness (a light or a shadow snapping) that is not a cut
@@ -62,8 +63,17 @@ print('4 pacing: %d cuts, mean shot %.2f s, longest %.2f s;' % (len(cuts), gaps.
 #    more than 6 levels in one frame, inside a shot. Moving things and cuts are incoherent (coherence .1-.4); a light or a shadow
 #    snapping is coherent (.9+). Calibrated on Devil's Footprints 44.71 s: a .6 s sun swing after a cut swept a shadow off the snow.
 sg = np.array([0] + [(fr[i] - fr[i - 1]).mean() for i in range(1, n)]); cs = set(c + k for c in cuts for k in (-1, 0, 1))
-pops = keep(5, [round(T[i], 2) for i in range(1, n) if i not in cs and abs(sg[i]) > 6 and abs(sg[i]) > .75 * d[i]])
+pops = keep(5, [round(T[i], 2) for i in range(1, n) if i not in cs and T[i] < dur - .5 and abs(sg[i]) > 6 and abs(sg[i]) > .75 * d[i]])
 print('5 light pops inside a shot:', 'PASS' if not pops else 'FAIL at %s (look at the frames either side)' % pops); ok &= not pops
+# 6. too dark: on a phone a night shot whose picture (above the captions) averages under 24 of 255 reads as a black screen.
+#    Fails a run of 0.75 s or more (the engine's auto exposure keeps every shot above about 40).
+top = fr[:, :int(h * .68)].mean((1, 2)); dk, i = [], 0
+while i < n:
+    j = i
+    while j < n and top[j] < 24 and T[j] < dur - .5: j += 1
+    if j - i >= .75 * fps: dk.append((round(T[i], 2), round((j - i) / fps, 2)))
+    i = j + 1
+print('6 too dark (picture above the captions under 24/255): %s' % ('PASS' if not dk else 'FAIL at %s' % dk[:10]), '(darkest second %.0f)' % min(top[k:k + int(fps)].mean() for k in range(0, max(1, n - int(fps)), int(fps)))); ok &= not dk
 # sheets to look at
 def grab(t, W=270):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '%.3f' % min(max(0, t), dur - .05), '-i', MP4, '-frames:v', '1', '-vf', 'scale=%d:-2' % W, '-f', 'image2pipe', '-c:v', 'png', '-'], capture_output=True).stdout

@@ -58,7 +58,9 @@ It starts at 02:00 UTC on those days; the films are in Releases a few hours late
 - **Without Claude.** None of this needs a Claude subscription. To use another free AI, add the variables `BRAIN` = `openai`,
   `BRAIN_URL`, `BRAIN_MODEL`, and the secret `BRAIN_KEY` (any OpenAI-compatible service, such as Groq or OpenRouter).
 - **Sets.** The bots can only film what the engine can draw: island lighthouse, period interiors, open sea with ships and
-  boats, snowy village, old Rome, an old town (streets, alleys, square, road, forest) and a manor house (study, hall, dining
-  room, bedroom). People can ride horses and mules, carry or drag a body, fight, row, dig and pray, and wear masks and hoods.
+  boats, snowy village, old Rome, an old town (streets, a carriage, alleys, square, road, forest), a manor house (study, hall, dining
+  room, bedroom) and a farm (stable, a dug-up stable floor, barn, outhouse, farmyard). Named objects (a coat, a letter, a gun,
+  a rope, bones...) appear on paper cards on their word. Night shots are lifted automatically so they are never too dark
+  to see on a phone, and the picture check fails a film that is. People can ride horses and mules, carry or drag a body, fight, row, dig and pray, and wear masks and hoods.
   Topics are picked to fit.
 - **Render settings.** The variable `RENDER_Q` sets the picture quality: `ss=1.5` (default) or `ss=2` (sharper, slower).
