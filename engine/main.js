@@ -172,7 +172,7 @@ export async function start() {
     camSet(pos, tgt, fov);
     // the cast on their spots
     const list = (s.cast || []).filter(c => RIG[c.who]);
-    const placed = [];
+    const placed = [], seated = new Map();   // a mount carries up to two riders: the second sits behind the first
     list.forEach((c, i) => {
       const r = RIG[c.who], vt = c.vanish_word ? s.atW(c.vanish_word) : null, ap = c.appear_word ? s.atW(c.appear_word) : null;
       if (ap != null && t < ap) return;
@@ -183,7 +183,8 @@ export async function start() {
       else pos2 = spotPos(s, view, c.spot, i, list.length, tgt);
       const M = mountOf(c);
       if (M && ACT(c)[0] === 'ride') {   // the mount stands on the spot, the rider sits in its saddle
-        place(M, c, pos2, view, obj, s); M.bodyG.add(r.root); r.root.visible = true; r.root.position.copy(M.saddle).add(v(0, -.3, .02)); r.root.rotation.set(0, 0, 0); r.root.scale.setScalar(1);
+        const nth = seated.get(M) || 0; seated.set(M, nth + 1); if (!nth) place(M, c, pos2, view, obj, s);
+        M.bodyG.add(r.root); r.root.visible = true; r.root.position.copy(M.saddle).add(v(-.42 * nth, -.3 + .04 * nth, .02 - .03 * nth)); r.root.rotation.set(0, 0, 0); r.root.scale.setScalar(1);
       } else place(r, c, pos2, view, obj, s);
       placed.push({ r, c, i, k, vt, M: M && ACT(c)[0] === 'ride' ? M : null, p0, p1 });
     });

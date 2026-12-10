@@ -8,18 +8,24 @@ const { browser, page } = await openDemo(path.resolve(eng), { w: 270, h: 480, q:
 const cat = await page.evaluate(() => window.CATALOG); await browser.close(); closeServer();
 cat.cast = {
   kind: ['suit', 'oilskin', 'shirt', 'reefer', 'dress', 'gown', 'habit', 'jerkin', 'jersey', 'jockey', 'flapper', 'robe', 'vestment', 'dalmatic'],
-  hat: ['none', 'boater', 'bowler', 'camelaucum', 'captain', 'cloche', 'coif', 'doctor', 'feather', 'firehelmet', 'flatcap', 'jockeycap', 'knit', 'sailor', 'souwester', 'tophat'],
+  animal_kind: ['horse', 'mule', 'dog'],   // a cast entry with one of these kinds is an animal: it can walk/trot/run/stand/lie and be ridden (ride:<its id>)
+  hat: ['none', 'boater', 'bowler', 'camelaucum', 'captain', 'cloche', 'coif', 'doctor', 'feather', 'firehelmet', 'flatcap', 'jockeycap', 'knit', 'sailor', 'souwester', 'tophat', 'hood'],
   hairStyle: ['tufts', 'bald', 'bob', 'bun', 'fringe', 'long', 'slick', 'tonsure'],
-  face: { beard: 'bool', moustache: 'bool', bigNose: 'bool', iris: 'colour' },
+  face: { beard: 'bool', moustache: 'bool', bigNose: 'bool', iris: 'colour', mask: 'bool or colour: an eye-mask (robbers, the masked man)' },
   colours: ['main', 'trouser', 'hatCol', 'skin', 'hair', 'accent'],
   emo: ['calm', 'proud', 'happy', 'giddy', 'curious', 'puzzled', 'worried', 'scared', 'shock', 'dazed', 'exhausted', 'idea', 'deadpan', 'smug', 'sad', 'angry', 'fume', 'dead'],
-  action: ['stand', 'walk', 'run', 'point', 'wave', 'hail', 'hands_up', 'shrug', 'think', 'cower', 'lie', 'hold:flag', 'hold:bowler', 'hold:pitchfork', 'hold:umbrella', 'hold:hatoff', 'hold:binoculars', 'hold:whip', 'hold:shovel'],
+  action: ['stand', 'walk', 'trot', 'run', 'point', 'wave', 'hail', 'hands_up', 'shrug', 'think', 'cower', 'kneel', 'pray', 'lie',
+    'ride:horse', 'ride:mule', 'ride:<animal cast id>', 'stab', 'fight', 'fight:sword', 'row', 'dig', 'carry:<cast id>', 'drag:<cast id>',
+    'hold:flag', 'hold:bowler', 'hold:pitchfork', 'hold:umbrella', 'hold:hatoff', 'hold:binoculars', 'hold:whip', 'hold:shovel', 'hold:drum', 'hold:stick', 'hold:pipe',
+    'hold:book', 'hold:torch', 'hold:shoe', 'hold:dagger', 'hold:sword', 'hold:lantern', 'hold:letter', 'hold:purse', 'hold:cup'],
+  shot_fields: { mount_col: 'colour of the horse/mule made for ride:horse|mule', pace: 'stand|walk|trot|run for a mount', facing: 'left|right: which way a side-on figure or animal faces',
+    note: 'carry:/drag: name a person who is in the same shot; that person is shown lying/carried. lie = dead or asleep on the ground.' },
 };
 cat.overlays = {
   map: { lat: 'number', lon: 'number', span: 'degrees across (default 9)', label: 'pin tag', sea: 'optional sea name' },
-  calendar: { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD' },
+  calendar: { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', days: 'optional: number of days after from (use this when the line says N days)' },
   newspaper: { masthead: 'paper name', date: 'text', headline: 'short', subhead: 'optional' },
-  cards: { items: '1-4 of {icon, label, word}: each card drops on its word' },
+  cards: { items: '1-4 of {icon, label, word} or {who: cast id, label, word} (a person card shows their face): each card drops on its word' },
   stamp: { text: 'GONE / UNSOLVED / CASE CLOSED...' },
   counter: { value: 'number', unit: 'text', prefix: 'optional', label: 'optional' },
   portraits: { who: '1-3 cast ids', words: 'optional: the word each portrait drops on' },

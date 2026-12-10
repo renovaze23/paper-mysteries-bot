@@ -98,13 +98,25 @@ SCRIPT: {json.dumps(s["lines"], ensure_ascii=False)}
 PEOPLE: {json.dumps(r.get("people", []), ensure_ascii=False)}
 SETS WE HAVE: {json.dumps({k: {"desc": v["desc"], "opts": v["opts"]} for k, v in CAT["sets"].items()}, ensure_ascii=False)}
 CHARACTER VOCABULARY (use only these values): {json.dumps(CAT["cast"])}
-Make 1 to 4 characters (only people the script needs on screen), period-correct, each clearly different at a glance (colours,
-hats, hair, beards). Colours as hex. Fill each set's options that the story needs (names painted on ships, names on coat pegs...).
+RULES:
+- The viewer must SEE everyone the narration shows. Read every line and make a character for every person or group it puts in
+  the picture, named or not: "his valet", "fishermen", "a witness", "a rider", "five men", "the guards", "a masked stranger".
+  A group is played by one or two characters (fisherman_1, fisherman_2). 2 to 7 characters in all.
+- Each character is ONE person for the whole film: never plan one character to play two people.
+- An unnamed character's "name" and "role" say what they are ("A Fisherman" / "fisherman who found the body"), so the
+  director can match them to the words.
+- A masked person gets "face": {{"mask": true}} (or a colour); a cloaked or hooded figure gets hat "hood".
+- Animals the story needs on their own (a dog, a horse with no rider) are characters too, with kind from "animal_kind". A horse
+  or mule that someone rides needs no character: the director uses the action "ride:horse" and its colour.
+- Period-correct clothes; each character clearly different at a glance (colours, hats, hair, beards). Colours as hex.
+- Fill each set's options that the story needs (names painted on ships, a portrait, the era of the town...).
 JSON: {{"cast": {{"id": {{"name": "", "role": "", "kind": "", "main": "#hex", "trouser": "#hex", "hat": "", "hatCol": "#hex",
-"skin": "#hex", "hair": "#hex", "hairStyle": "", "face": {{"beard": false, "moustache": false}}}}}}, "sets": {{"set_name": {{"option": "value"}}}}}}''', SYS, want_json=True, temperature=.7)
+"skin": "#hex", "hair": "#hex", "hairStyle": "", "face": {{"beard": false, "moustache": false, "mask": false}}}}}}, "sets": {{"set_name": {{"option": "value"}}}}}}''', SYS, want_json=True, temperature=.7)
+    kinds = CAT['cast']['kind'] + CAT['cast'].get('animal_kind', [])
     for k, v in list(c.get('cast', {}).items()):
-        for f, vals in (('kind', CAT['cast']['kind']), ('hat', CAT['cast']['hat']), ('hairStyle', CAT['cast']['hairStyle'])):
+        for f, vals in (('kind', kinds), ('hat', CAT['cast']['hat']), ('hairStyle', CAT['cast']['hairStyle'])):
             if v.get(f) not in vals: v[f] = vals[0]
+        if isinstance(v.get('face'), dict) and v['face'].get('mask') in (False, '', None): v['face'].pop('mask', None)
     wr(job, 'cast.json', c)
 
 # ---------- bot 5: the animator / director ----------
@@ -121,8 +133,23 @@ RULES:
   the line's first word; write "word#2" for the second time a word is said). The first shot has no from_word.
 - A new shot every 1.5 to 3 s of speech (about 4 to 8 spoken words); 16 to 26 shots. Cut on key words.
 - Frame 0 shows the mystery itself with people in it and movement: never empty scenery first.
+THE PICTURE FOLLOWS THE WORDS (most important; a checker rejects shot lists that break these):
+- Under every phrase, show exactly who and what it names, doing what it says: "rode into the dark on his mule" = that person
+  with action "ride:mule" on a road or street at night; "carrying a masked stranger on his mule" = an animal character of kind
+  "mule" and both people with action "ride:<mule id>" (two can share one mount), or "carry:<id>" for a body;
+  "fishermen dragged Giovanni from the river" = fisherman characters with "drag:giovanni" and giovanni with action "lie" on a
+  riverbank; "stabbed" = "stab" or the body lying; "a witness saw" = the witness character watching. Named people are in the
+  shot when their name is said (or as a portrait). Each character plays only themselves.
+- The place is the place the words say: an alley is town/alley_night, a street a town street, a river a riverbank or bridge,
+  a church a nave, a study the manor study. Never put a scene in a place that contradicts the words (no graveyard for an alley).
+- Faces match the story: in a murder or a disappearance, faces are worried, scared, shock, sad, dazed, angry or calm, not happy
+  or giddy. A villain may be smug. Change a face on the word that causes it (emo2 + emo2_word).
+- "vanish_word" is the word where the vanishing is SAID and must come at least 2 words after the shot starts, so the viewer
+  sees the person first, and never in a shot with a map, calendar, newspaper or document card (it covers them). A dead person is "emo": "dead" with action "lie".
+- A calendar for "N days" or "N weeks" gives "days": N (from the start date). A white horse: "mount_col": "#f2efe6".
+- Use "shows": one short sentence per shot saying what the picture shows; it must match the words of that shot.
 - Choose the view whose description fits the words. Put cast on the view's named spots. Use "frame" medium/closeup on a
-  character for reactions (faces change on key words with "emo2" and "emo2_word"). Use "vanish_word" for people vanishing.
+  character for reactions. Mix wide shots (who, where) with medium and closeup (faces).
 - Overlays: a map on the place and date line, a calendar for date spans, cards for theories (each on its word), a counter for
   a big number, portraits to introduce people, a stamp at the end (UNSOLVED). At most one overlay per shot; at least 4 in all.
 - Camera: push_in on reveals, handheld for tension, shake_word on a shock word. Moods from the catalog; keep a scene's mood
@@ -130,9 +157,10 @@ RULES:
 - The last shot ends the film on the question: a push_in on the key image.
 LESSONS FROM EARLIER FILMS:\n{lessons}
 {("DIRECTOR NOTES TO FIX THIS TIME:" + chr(10) + notes) if notes else ""}
-JSON: {{"shots": [{{"line": "l1", "from_word": "word", "set": "", "view": "", "mood": "", "cast": [{{"who": "", "spot": "", "emo": "",
-"look": [0, 0], "action": "stand", "emo2": "", "emo2_word": "", "vanish_word": ""}}], "camera": {{"move": "push_in", "handheld": 1,
-"shake_word": ""}}, "frame": {{"type": "medium", "on": ""}}, "overlay": {{"type": "map", "...": "..."}}, "fx": [], "sfx": [{{"type": "", "word": ""}}]}}]}}'''
+JSON: {{"shots": [{{"line": "l1", "from_word": "word", "shows": "", "set": "", "view": "", "mood": "", "cast": [{{"who": "", "spot": "", "emo": "",
+"look": [0, 0], "action": "stand", "mount_col": "", "emo2": "", "emo2_word": "", "vanish_word": ""}}], "camera": {{"move": "push_in", "handheld": 1,
+"shake_word": ""}}, "frame": {{"type": "medium", "on": ""}}, "overlay": {{"type": "map", "...": "..."}}, "fx": [], "sfx": [{{"type": "", "word": ""}}]}}],
+"add_cast": {{"id": {{"...": "only if the words show someone the cast lacks: same fields as the cast"}}}}}}'''
     best = None; errs = []
     def shots_of(out):
         """the shot list, whatever shape a smaller model wraps it in"""
@@ -143,17 +171,29 @@ JSON: {{"shots": [{{"line": "l1", "from_word": "word", "set": "", "view": "", "m
                 got = shots_of(v)
                 if got and isinstance(got[0], dict) and 'line' in got[0]: return got
         return None
-    for k in range(4):
-        try: out = ask(prompt + (f'\n\nYOUR LAST ANSWER HAD THESE ERRORS, FIX THEM ALL:\n' + '\n'.join(errs) if errs else ''), SYS, want_json=True, temperature=.7 if k == 0 else .4)
+    prev = rd(job, 'film.json') if notes else None   # a re-direct after the judge or inspector revises the last film, not a blank page
+    last = prev['shots'] if prev else None; kinds = CAT['cast']['kind'] + CAT['cast'].get('animal_kind', [])
+    for k in range(5):
+        ask_now = prompt
+        if last: ask_now += '\n\nYOUR LAST SHOT LIST (revise it: keep what works, change what the errors and notes say):\n' + json.dumps({'shots': last}, ensure_ascii=False)
+        if errs: ask_now += '\n\nTHE CHECKER FOUND THESE ERRORS IN IT, FIX THEM ALL:\n' + '\n'.join(errs[:40])
+        try: out = ask(ask_now, SYS, want_json=True, temperature=.7 if k == 0 and not last else .35)
         except Exception as e: print(f'director round {k + 1}: no answer ({str(e)[:200]})'); out = None
         shots = shots_of(out)
         if not shots: errs = ['Your answer had no "shots" list. Answer with JSON {"shots": [...]} exactly as shown.']; print(f'director round {k + 1}: no shot list'); continue
+        # the director may add a character the cast bot forgot ("add_cast": {id: {...}}), never replace one
+        for cid, cv in ((out.get('add_cast') if isinstance(out, dict) else None) or {}).items():
+            if isinstance(cv, dict) and cid not in c['cast']:
+                for f, vals in (('kind', kinds), ('hat', CAT['cast']['hat']), ('hairStyle', CAT['cast']['hairStyle'])):
+                    if cv.get(f) not in vals: cv[f] = vals[0]
+                c['cast'][cid] = cv; print('  director added', cid); wr(job, 'cast.json', c)
         film = {'title': s.get('title_idea', r['topic']), 'voice': 'en-US-AndrewMultilingualNeural', 'music': {'key': s.get('music_key', 'D minor')},
                 'sets': c.get('sets', {}), 'cast': c['cast'], 'keywords': s.get('keywords', []), 'lines': s['lines'], 'shots': shots}
         try: film = validate.clean(film, CAT); errs = validate.check(film, CAT)
         except Exception as e: errs = [f'the shot list could not be read: {e}']; print(f'director round {k + 1}:', errs[0]); continue
         print(f'director round {k + 1}: {len(film["shots"])} shots, {len(errs)} errors')
-        if best is None or len(errs) < len(best[1]): best = (film, errs)
+        if best is None or len(errs) < len(best[1]): best = (json.loads(json.dumps(film)), errs)
+        last = film['shots']
         if not errs: break
         for e in errs[:8]: print('  ', e)
     if best is None:
@@ -166,40 +206,55 @@ JSON: {{"shots": [{{"line": "l1", "from_word": "word", "set": "", "view": "", "m
 
 # ---------- bot 6: the inspector ----------
 def inspect(job, sheet):
-    film = rd(job, 'film.json')
-    shots = [{'n': i, 'line': next((l['text'] for l in film['lines'] if l['id'] == s['line']), ''), 'from_word': s.get('from_word'), 'set': s['set'], 'view': s['view'],
-              'cast': [c.get('who') for c in s.get('cast', [])], 'frame': s.get('frame'), 'overlay': (s.get('overlay') or {}).get('type')} for i, s in enumerate(film['shots'])]
+    film = rd(job, 'film.json'); said = validate.spans(film)
+    shots = [{'n': i, 'words': said[i], 'shows': s.get('shows', ''), 'set': s['set'], 'view': s['view'],
+              'cast': [{k: c.get(k) for k in ('who', 'spot', 'action', 'emo') if c.get(k)} for c in s.get('cast', [])], 'frame': s.get('frame'),
+              'overlay': (s.get('overlay') or {}).get('type')} for i, s in enumerate(film['shots'])]
+    people = {k: f"{v.get('name', k)} ({v.get('role', '')})" for k, v in film['cast'].items()}
     rep = ask(f'''You are the picture inspector. The image is a contact sheet: one still from the middle of every shot, numbered in
-reading order (left to right, top to bottom), starting at 0. The shot list: {json.dumps(shots, ensure_ascii=False)}
-Check each still against the audit (only what you can see): is the subject whole, in frame, readable on a phone, lit, not
-blocked by a foreground object? Are characters cut off, too small, edge-on or missing when the shot lists them? Is a frame
-mostly black or blank? Does the picture fit the words? Captions at the bottom are expected; ignore them.
-AUDIT RULES:\n{knowledge("SKILL.md")[:6000]}
-For each problem, give a fix using ONLY the catalog's views and options (change "view", "frame", "mood", "camera", spots).
-CATALOG: {json.dumps({k: list(v["views"]) for k, v in CAT["sets"].items()})}
-JSON: {{"problems": [{{"shot": 0, "what": "", "fix": {{"view": "", "frame": {{"type": "wide"}}, "mood": ""}}}}], "ok_shots": [0]}}''', SYS, want_json=True, images=[sheet], temperature=.2)
-    fixed = 0
+reading order (left to right, top to bottom), starting at 0. Each shot plays under its "words".
+SHOTS: {json.dumps(shots, ensure_ascii=False)}
+CAST: {json.dumps(people, ensure_ascii=False)}
+For EVERY still ask two things, and report each failure:
+1. Does the picture show what its words say? The people named or described are visible and recognisable; they DO what the
+   words say (ride, carry, drag, lie dead, stab, point...); the place matches (an alley looks like an alley, a river like a
+   river); the faces fit the moment (no smiles in a murder). A viewer with the sound off should follow the story.
+2. Is it a good picture? Subject whole and in frame, readable on a phone, lit, not blocked by a foreground object; characters
+   not cut off, tiny, edge-on or missing; not mostly black or blank. Captions at the bottom are expected; ignore them.
+AUDIT RULES:\n{knowledge("SKILL.md")[:5000]}
+For each problem give a fix in the shot's own fields, using ONLY catalog values: "set" + "view", "frame", "mood", "camera",
+"cast" (the whole new cast list for that shot: who, spot, action, emo). If no field can fix it, leave "fix" empty and say what the
+director must change in "what".
+CATALOG VIEWS: {json.dumps({k: {v: d["desc"][:90] for v, d in st["views"].items()} for k, st in CAT["sets"].items()}, ensure_ascii=False)}
+ACTIONS: {json.dumps(CAT["cast"]["action"])}  FACES: {json.dumps(CAT["cast"]["emo"])}
+JSON: {{"problems": [{{"shot": 0, "what": "", "fix": {{"view": "", "cast": [{{"who": "", "spot": "", "action": "", "emo": ""}}]}}}}], "ok_shots": [0]}}''', SYS, want_json=True, images=[sheet], temperature=.2)
+    base = len(validate.check(validate.clean(json.loads(json.dumps(film)), CAT), CAT)); fixed, unfixed = 0, []
     for p in rep.get('problems', []):
-        i, fx = p.get('shot'), p.get('fix') or {}
+        i, fx = p.get('shot'), {k: v for k, v in (p.get('fix') or {}).items() if v not in ('', None, {}, [])}
         if not isinstance(i, int) or not (0 <= i < len(film['shots'])): continue
-        s = film['shots'][i]
+        if not fx: unfixed.append(f"shot {i}: {p.get('what', '')}"); continue
+        trial = json.loads(json.dumps(film)); s = trial['shots'][i]
+        if fx.get('set') in CAT['sets'] and fx.get('view') in CAT['sets'][fx['set']]['views']: s['set'] = fx['set']
         for k2, v2 in fx.items():
-            if k2 == 'view' and v2 not in CAT['sets'][s['set']]['views']: continue
-            if v2 in ('', None, {}): continue
-            s[k2] = v2; fixed += 1
-    film = validate.clean(film, CAT)
-    if not validate.check(film, CAT): wr(job, 'film.json', film)
-    rep['fixed'] = fixed; wr(job, 'inspect.json', rep)
+            if k2 in ('view', 'frame', 'mood', 'camera', 'cast', 'set'): s[k2] = v2
+        try: trial = validate.clean(trial, CAT); n = len(validate.check(trial, CAT))
+        except Exception: n = base + 1
+        if n <= base and len(trial['shots']) == len(film['shots']): film, base = trial, n; fixed += 1   # keep a fix only if it adds no new error
+        else: unfixed.append(f"shot {i}: {p.get('what', '')}")
+    wr(job, 'film.json', film)
+    rep['fixed'] = fixed; rep['unfixed'] = unfixed; wr(job, 'inspect.json', rep)
 
 # ---------- bot 9: the judge ----------
 def judge(job, sheet):
     film, qa = rd(job, 'film.json'), rd(job, 'qa_audio.json', {})
     sc = ask(f'''Score this Short on the scorecard, strictly, like an expert YouTube Shorts producer. The image is a contact sheet of
 one still per shot in order. Script: {json.dumps([l["text"] for l in film["lines"]], ensure_ascii=False)}
+The words each still plays under, in order (check that every picture shows its words): {json.dumps(validate.spans(film), ensure_ascii=False)}
+Checker findings still open: {json.dumps(validate.check(film, CAT)[:20], ensure_ascii=False)}
 Shots: {len(film["shots"])}; overlays: {[s["overlay"]["type"] for s in film["shots"] if s.get("overlay")]}
 Sound check: {json.dumps(qa)}. Picture gate: {json.dumps(rd(job, "qa_video.json", {}))}
 SCORECARD:\n{knowledge("SCORECARD.md")}
-JSON: {{"areas": [{{"area": "", "points": 0, "max": 0, "why": ""}}], "total": 0, "fixes": ["the most valuable concrete fixes, for the director"]}}''', SYS, want_json=True, images=[sheet], temperature=.2)
+JSON: {{"areas": [{{"area": "", "points": 0, "max": 0, "why": ""}}], "total": 0, "fixes": ["the most valuable concrete fixes, for the director: name the shot number and what to change"]}}''', SYS, want_json=True, images=[sheet], temperature=.2)
     sc['total'] = sum(int(a.get('points', 0)) for a in sc.get('areas', [])) or sc.get('total', 0)
     print('score:', sc['total']); wr(job, 'score.json', sc)
 

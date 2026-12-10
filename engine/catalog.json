@@ -967,6 +967,11 @@
    "vestment",
    "dalmatic"
   ],
+  "animal_kind": [
+   "horse",
+   "mule",
+   "dog"
+  ],
   "hat": [
    "none",
    "boater",
@@ -983,7 +988,8 @@
    "knit",
    "sailor",
    "souwester",
-   "tophat"
+   "tophat",
+   "hood"
   ],
   "hairStyle": [
    "tufts",
@@ -999,7 +1005,8 @@
    "beard": "bool",
    "moustache": "bool",
    "bigNose": "bool",
-   "iris": "colour"
+   "iris": "colour",
+   "mask": "bool or colour: an eye-mask (robbers, the masked man)"
   },
   "colours": [
    "main",
@@ -1032,6 +1039,7 @@
   "action": [
    "stand",
    "walk",
+   "trot",
    "run",
    "point",
    "wave",
@@ -1040,7 +1048,19 @@
    "shrug",
    "think",
    "cower",
+   "kneel",
+   "pray",
    "lie",
+   "ride:horse",
+   "ride:mule",
+   "ride:<animal cast id>",
+   "stab",
+   "fight",
+   "fight:sword",
+   "row",
+   "dig",
+   "carry:<cast id>",
+   "drag:<cast id>",
    "hold:flag",
    "hold:bowler",
    "hold:pitchfork",
@@ -1048,8 +1068,26 @@
    "hold:hatoff",
    "hold:binoculars",
    "hold:whip",
-   "hold:shovel"
-  ]
+   "hold:shovel",
+   "hold:drum",
+   "hold:stick",
+   "hold:pipe",
+   "hold:book",
+   "hold:torch",
+   "hold:shoe",
+   "hold:dagger",
+   "hold:sword",
+   "hold:lantern",
+   "hold:letter",
+   "hold:purse",
+   "hold:cup"
+  ],
+  "shot_fields": {
+   "mount_col": "colour of the horse/mule made for ride:horse|mule",
+   "pace": "stand|walk|trot|run for a mount",
+   "facing": "left|right: which way a side-on figure or animal faces",
+   "note": "carry:/drag: name a person who is in the same shot; that person is shown lying/carried. lie = dead or asleep on the ground."
+  }
  },
  "overlays": {
   "map": {
@@ -1061,7 +1099,8 @@
   },
   "calendar": {
    "from": "YYYY-MM-DD",
-   "to": "YYYY-MM-DD"
+   "to": "YYYY-MM-DD",
+   "days": "optional: number of days after from (use this when the line says N days)"
   },
   "newspaper": {
    "masthead": "paper name",
@@ -1070,7 +1109,7 @@
    "subhead": "optional"
   },
   "cards": {
-   "items": "1-4 of {icon, label, word}: each card drops on its word"
+   "items": "1-4 of {icon, label, word} or {who: cast id, label, word} (a person card shows their face): each card drops on its word"
   },
   "stamp": {
    "text": "GONE / UNSOLVED / CASE CLOSED..."

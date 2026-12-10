@@ -42,7 +42,7 @@ step('4 set builder'); has('cast.json') or sh(PY, f'{HERE}/ai.py', 'cast', JOB)
 for rnd in range(3):
     step(f'5 director (round {rnd + 1})')
     if not has('film.json') or (rnd and rd('score.json', {}).get('total', 0) < PASS):
-        notes = '\n'.join(rd('score.json', {}).get('fixes', [])) if rnd else (opt('--notes') or '')
+        notes = '\n'.join(rd('score.json', {}).get('fixes', []) + [f'inspector: {u}' for u in rd('inspect.json', {}).get('unfixed', [])]) if rnd else (opt('--notes') or '')
         sh(PY, f'{HERE}/ai.py', 'direct', JOB, notes)
         for f in ('events.json', 'out/mix.wav', 'inspect.json', 'score.json'):
             if has(f): os.remove(os.path.join(JOB, f))
