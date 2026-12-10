@@ -4,3 +4,4 @@ out/
 *.wav
 __pycache__/
 engine/jobs/
+studio/

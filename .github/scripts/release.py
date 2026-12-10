@@ -7,6 +7,14 @@ rd = lambda n, d=None: json.load(open(os.path.join(J, n))) if os.path.exists(os.
 up, sc, st, rs = rd('upload.json', {}), rd('score.json', {}), rd('status.json', {}), rd('research.json', {})
 if not os.path.exists(os.path.join(J, 'final.mp4')): sys.exit('no final.mp4')
 tags = ', '.join(up.get('tags', []))
+def _src(s):   # a source can arrive as the text of a dict ("{'title': ..., 'url': ...}"): read it back
+    if isinstance(s, str) and s.strip().startswith('{'):
+        try:
+            import ast; d = ast.literal_eval(s.strip())
+            if isinstance(d, dict): return d
+        except Exception: pass
+    return s
+rs['sources'] = [_src(x) for x in (rs.get('sources') or [])]
 srcs = '\n'.join(f"- [{s.get('title') or s.get('url')}]({s.get('url')})" if isinstance(s, dict) else f'- {s}' for s in (rs.get('sources') or [])[:6])
 why = st.get('not_ready_why') or []
 ready = st.get('ready', not why) and not why
