@@ -387,7 +387,7 @@ export async function start() {
     if (fx.includes('mist_wipe')) O.mistWipe(t, s.t0 - .1);
     const ov = s.overlay;
     if (ov && O[ov.type === 'document' ? 'document_' : ov.type]) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word && s.atW(ov.to_word) < s.t1 - .35 ? s.atW(ov.to_word) : s.t1 + 1;   // a card that lasts to the end of the shot stays through the cut (no slide-out flash)
-      if (t >= o0 - .1) O[ov.type === 'document' ? 'document_' : ov.type](t, ov, o0, o1, s.atW, CAST); }
+      if (t >= o0 - .1) O[ov.type === 'document' ? 'document_' : ov.type](t, ov.type === 'cards' && s.frame && s.frame.type !== 'wide' ? { ...ov, _close: 1 } : ov, o0, o1, s.atW, CAST); }
     if (t < OUT) { const c = CH.find(c => t >= c.t0 && t < c.end); if (c) caption(c.words, c.key, SH * .74, c.times, t, SW / 2, .72, false); }
   }
   function puffAt(i, p, age) { const pf = puffs[i % puffs.length], q = age / .45; if (q < 0 || q > 1) return; if (p) pf.userData.p = p.clone(); if (!pf.userData.p) return; pf.visible = true; pf.position.copy(pf.userData.p); const e = 1 - (1 - q) ** 3; pf.scale.setScalar(.35 + e * .85); pf.material.rotation = q * .6 + i; pf.material.color.set('#b8b0a4').multiplyScalar(1 / Math.max(1, E0.renderer.toneMappingExposure)); pf.material.opacity = q < .55 ? 1 : 1 - (q - .55) / .45; }

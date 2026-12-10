@@ -182,19 +182,21 @@ ICONS.plane = (x, y, w) => { poly([[-.34, .0], [.3, -.04], [.34, .02], [.3, .06]
 ICONS.map = (x, y, w) => { poly([[-.32, -.22], [-.1, -.26], [.1, -.22], [.32, -.26], [.32, .24], [.1, .28], [-.1, .24], [-.32, .28]], x, y, w, '#efe2c0'); ox.setLineDash([6, 6]); ox.beginPath(); ox.moveTo(x - w * .24, y + w * .14); ox.quadraticCurveTo(x - w * .04, y - w * .14, x + w * .16, y + w * .02); ox.stroke(); ox.setLineDash([]);
   ox.strokeStyle = '#b3261e'; ox.lineWidth = 7; ox.beginPath(); ox.moveTo(x + w * .12, y - w * .04); ox.lineTo(x + w * .22, y + w * .08); ox.moveTo(x + w * .22, y - w * .04); ox.lineTo(x + w * .12, y + w * .08); ox.stroke(); };
 export const ICON_NAMES = Object.keys(ICONS);
-function card1(t, t0, x, y, rot, label, icon, t1, face) {
-  const [u, b] = bounceIn(t, t0); if (u <= 0) return; const out = outK(t, t1), w = SW * .4, h = SW * .46;
+function card1(t, t0, x, y, rot, label, icon, t1, face, sc = 1) {
+  const [u, b] = bounceIn(t, t0); if (u <= 0) return; const out = outK(t, t1), w = SW * .4 * sc, h = SW * .46 * sc;
   ox.save(); ox.translate(x, y - (1 - u) * SH * .6 - out * SH * .7); ox.rotate(rot + (1 - u) * .25); ox.scale(b, b); paper(-w / 2, -h / 2, w, h, '#f4ecd8');
   if (face) { const fw = w * .84, fh = h * .6; ox.fillStyle = '#c8b898'; ox.fillRect(-fw / 2, -h * .44, fw, fh); ox.save(); ox.beginPath(); ox.rect(-fw / 2, -h * .44, fw, fh); ox.clip(); const hw = fw * .95, hh = hw * 440 / 520; ox.drawImage(face, -hw / 2, -h * .44 + fh - hh * .98, hw, hh); ox.restore(); ox.strokeStyle = INK; ox.lineWidth = 4; ox.strokeRect(-fw / 2, -h * .44, fw, fh); }
   else (ICONS[icon] || ICONS.question)(0, -h * .1, w); if (label) fitTxt(String(label).toUpperCase(), 0, h * .36, SW * (String(label).length > 10 ? .044 : .052), w * .9); ox.restore();
 }
 // the pile: positions for 1..4 cards, every card's bottom edge above 68% and each label left readable by the next
+// on a medium or close shot the face fills the top half: the cards sit smaller, lower, over the chest (still above 68%)
+const PILES_LOW = { 1: [[.5, .575, -.04]], 2: [[.27, .57, -.07], [.73, .58, .06]], 3: [[.2, .55, -.07], [.5, .565, .05], [.8, .55, -.06]], 4: [[.2, .5, -.07], [.5, .56, .05], [.8, .5, -.06], [.5, .44, .03]] };
 const PILES = { 1: [[.5, .3, -.04]], 2: [[.3, .24, -.07], [.7, .3, .06]], 3: [[.3, .2, -.07], [.7, .27, .06], [.4, .5, -.04]], 4: [[.29, .19, -.07], [.71, .2, .06], [.29, .47, .04], [.71, .48, -.05]] };
 export function cards(t, o, t0, t1, at, cast) {
-  const items = (o.items || []).slice(0, 4), pos = PILES[items.length] || PILES[1];
+  const items = (o.items || []).slice(0, 4), low = !!o._close, P2 = low ? PILES_LOW : PILES, pos = P2[items.length] || P2[1], sc = low ? (items.length > 2 ? .62 : .78) : 1;
   tint('rgba(6,8,14,A)', .5 * scrimK(t, t0, t1));
   items.forEach((it, i) => { const tt = it.word && at ? at(it.word) - .06 : t0 + i * .5; const [px, py, rot] = pos[i]; const who = it.who && cast?.[it.who] && !cast[it.who].animal ? cast[it.who] : null;
-    card1(t, tt, SW * px, SH * py, rot, it.label || who?.name, it.icon, t1, who ? headCanvas(it.who, who) : null); });
+    card1(t, tt, SW * px, SH * py, rot, it.label || who?.name, it.icon, t1, who ? headCanvas(it.who, who) : null, sc); });
 }
 
 // ---------- stamp: a red rubber stamp slams onto the frame (GONE, UNSOLVED, CASE CLOSED) ----------
