@@ -255,7 +255,7 @@ export function drawHead(x, o = {}) {
   // mouth
   const mx = 262 + shake, my = 344;
   const inside = (pathFn, teeth = true, tongue = true) => {
-    x.save(); pathFn(); x.fillStyle = '#4a1716'; x.fill(); x.clip();
+    x.save(); pathFn(); x.fillStyle = '#2a0f0d'; x.fill(); x.clip();
     if (tongue) { x.beginPath(); x.ellipse(mx, my + 40, 40, 24, 0, 0, TAU); x.fillStyle = '#d0605a'; x.fill(); }
     if (teeth) { x.fillStyle = '#fbf8f1'; x.fillRect(mx - 80, my - 60, 160, 12 + (emo === 'grimace' ? 0 : 0) + 60 - 44); }
     x.restore(); pathFn(); x.lineWidth = 5; x.strokeStyle = INK; x.stroke();
@@ -267,7 +267,7 @@ export function drawHead(x, o = {}) {
   else if (E.mouth === 'grimace') inside(() => { x.beginPath(); x.roundRect(mx - 56, my - 18, 112, 40, 14); }, true, false);
   else if (E.mouth === 'pucker') { x.beginPath(); x.ellipse(mx + 6, my + 4, 13, 15, 0, 0, TAU); x.fillStyle = '#4a1716'; x.fill(); x.lineWidth = 9; x.strokeStyle = '#c2645a'; x.stroke(); x.lineWidth = 4; x.strokeStyle = INK; x.stroke(); }
   else if (E.mouth === 'hmm') { x.beginPath(); x.moveTo(mx - 10, my + 6); x.quadraticCurveTo(mx + 20, my - 2, mx + 46, my - 12); x.lineWidth = 6; x.strokeStyle = INK; x.stroke(); }
-  else if (E.mouth === 'gape') inside(() => { x.beginPath(); x.ellipse(mx, my + 14, 36, 50, 0, 0, TAU); });
+  else if (E.mouth === 'gape') inside(() => { x.beginPath(); x.ellipse(mx, my + 18, 32, 40, 0, 0, TAU); }, true, false);
   if (E.mouth === 'grimace') { x.beginPath(); for (let i = 1; i < 5; i++) { x.moveTo(mx - 56 + i * 22.4, my - 18); x.lineTo(mx - 56 + i * 22.4, my + 22); } x.moveTo(mx - 56, my + 2); x.lineTo(mx + 56, my + 2); x.lineWidth = 3; x.strokeStyle = INK; x.stroke(); }
   // sweat drops
   const sp = [[452, 150, 1], [70, 170, .8], [470, 260, .7]];

@@ -62,7 +62,7 @@ export async function start() {
   for (const sh of film.shots || []) for (const c of sh.cast || []) { const [act, arg] = String(c.action || '').split(':'); if (act !== 'ride') continue;
     const key = RIG[arg]?.animal ? arg : `${c.who}:${arg || 'horse'}:${c.mount_col || ''}`; if (!MOUNT[key] && !RIG[arg]?.animal) MOUNT[key] = newAnimal(ANIMALS.includes(arg) ? arg : 'horse', { col: c.mount_col }, c.who.length * 11 + 3); c._mount = key; }
   const mountOf = c => c._mount ? (MOUNT[c._mount] || RIG[c._mount]) : null;
-  const puffs = [...Array(12)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: '#f4f0e8', transparent: true, depthWrite: false, opacity: 0 })); scene.add(s); s.visible = false; return s; });
+  const puffs = [...Array(12)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: '#b8b0a4', transparent: true, depthWrite: false, opacity: 0, toneMapped: true })); scene.add(s); s.visible = false; return s; });
 
   // ---------- captions: 1-3 words, break on pauses and punctuation; keywords in gold ----------
   const KEY = new Set((film.keywords || []).map(norm));
@@ -334,9 +334,29 @@ export async function start() {
   }
 
   // ---------- render one frame ----------
+  // auto exposure: a night shot stays dark and moody, but never so dark that a phone shows a black screen. Each shot is
+  // measured once, in its middle (the same in every render worker), and lifted until its picture reaches LUMA_MIN.
+  const LUMA_MIN = film.luma_min ?? 42, probeC = document.createElement('canvas'); probeC.width = 27; probeC.height = 48;
+  const pc = probeC.getContext('2d', { willReadFrequently: true });
+  const luma = () => { pc.drawImage(E0.renderer.domElement, 0, 0, 27, 48); const d = pc.getImageData(0, 0, 27, 34).data; let a = 0;
+    for (let i = 0; i < d.length; i += 4) a += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; return a / (d.length / 4); };
+  function exposeFor(s0) {
+    const tp = Math.min(s0.t0 + .55 * (Math.min(s0.t1, DUR) - s0.t0), DUR - .01); let g = 1;
+    for (let k = 0; k < 4; k++) { E0.renderer.toneMappingExposure = g; draw3d(tp, s0); const m = luma();
+      (window.LUMA ||= {})[s0.i] = { luma: +m.toFixed(1), gain: +g.toFixed(2) };
+      if (m >= LUMA_MIN * .93) break; g = Math.min(9, g * Math.min(4, (LUMA_MIN / Math.max(m, 2)) ** 1.8)); }
+    return g;
+  }
   function render(t) {
     const s0 = SH0.find(x => t >= x.t0 && t < x.t1) || SH0[SH0.length - 1];
     if (!s0.fix) { s0.fix = computeFix(s0); (window.FIXES ||= {})[s0.i] = { k: +s0.fix.k.toFixed(2), fov: s0.fix.fov, hide: s0.fix.hide.length }; }
+    if (s0.gain == null) s0.gain = exposeFor(s0);
+    E0.renderer.toneMappingExposure = s0.gain;
+    const s = draw3d(t, s0), view = s.view0;
+    if (t >= OUT) { ox.clearRect(0, 0, SW, SH); return; }
+    drawOverlay(t, s, view);
+  }
+  function draw3d(t, s0) {
     const { s, view, S, lin, fo, focus } = stage(t, s0.fix);
     // light: the mood, keyed from the camera's side onto the subject
     mood(s.mood || view.mood || 'grey', s.mood_to || s.mood || view.mood || 'grey', s.mood_to ? ss(.2, .9, lin) : 0, focus);
@@ -348,9 +368,11 @@ export async function start() {
     const fade = t >= OUT ? 0 : 1;
     post.vig.uniforms.fade.value = fade;
     scene.updateMatrixWorld(true); post.composer.render();
+    return s;
+  }
+  function drawOverlay(t, s, view) {
     // the overlay canvas: weather, the overlay, then the caption on top
     ox.clearRect(0, 0, SW, SH);
-    if (fade <= 0) return;
     const fx = (s.fx || []).map(String);
     const rainK = fx.includes('rain') ? 1 : (view.rain || 0), snowK = fx.includes('snow') ? 1 : (view.snow || 0);
     if (rainK) O.rain(t, rainK, view.wind ?? .35);
@@ -363,7 +385,7 @@ export async function start() {
       if (t >= o0 - .1) O[ov.type === 'document' ? 'document_' : ov.type](t, ov, o0, o1, s.atW, CAST); }
     if (t < OUT) { const c = CH.find(c => t >= c.t0 && t < c.end); if (c) caption(c.words, c.key, SH * .74, c.times, t, SW / 2, .72, false); }
   }
-  function puffAt(i, p, age) { const pf = puffs[i % puffs.length], q = age / .45; if (q < 0 || q > 1) return; if (p) pf.userData.p = p.clone(); if (!pf.userData.p) return; pf.visible = true; pf.position.copy(pf.userData.p); pf.scale.setScalar(.4 + q * 1.4); pf.material.opacity = (1 - q) * .9; }
+  function puffAt(i, p, age) { const pf = puffs[i % puffs.length], q = age / .45; if (q < 0 || q > 1) return; if (p) pf.userData.p = p.clone(); if (!pf.userData.p) return; pf.visible = true; pf.position.copy(pf.userData.p); const e = 1 - (1 - q) ** 3; pf.scale.setScalar(.35 + e * 1.15); pf.material.rotation = q * .6 + i; pf.material.color.set('#b8b0a4').multiplyScalar(1 / Math.max(1, E0.renderer.toneMappingExposure)); pf.material.opacity = q < .55 ? 1 : 1 - (q - .55) / .45; }
 
   // ---------- sound cues for the mix bot ----------
   const EV = [];

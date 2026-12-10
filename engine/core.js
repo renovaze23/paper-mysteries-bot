@@ -180,7 +180,14 @@ export function spar(a, b, r0, r1, parent, m = mastM) { const d = b.clone().sub(
 export const stoneStepM = new THREE.MeshStandardMaterial({ map: tex(noiseCanvas(256, 21, '#6a6660', ['#4a4640', '#8a8478', '#3a3632'], .4, 900, 14)), roughness: .95 });
 export const gravelM = new THREE.MeshStandardMaterial({ map: tex(gravelC(8), [1, 12]), roughness: 1 });
 export const smokeT = (() => { const c = P.cv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.6, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-export const puffT = (() => { const c = P.cv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.55, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+// the vanishing puff: a cut-paper cloud (cream card, ink outline, a few swirl lines), not a soft glow that blooms into a white ball
+export const puffT = (() => { const c = P.cv(256, 256), x = c.getContext('2d'), R = [[128, 150, 62], [78, 140, 44], [178, 138, 46], [104, 96, 46], [160, 94, 44], [128, 70, 34], [58, 178, 30], [200, 178, 30], [128, 196, 40]];
+  const blob = () => { x.beginPath(); for (const [a, b, r] of R) { x.moveTo(a + r, b); x.arc(a, b, r, 0, Math.PI * 2); } };
+  x.lineJoin = 'round'; blob(); x.lineWidth = 14; x.strokeStyle = '#2a2018'; x.stroke(); blob(); x.fillStyle = '#efe6d2'; x.fill();
+  x.fillStyle = 'rgba(120,100,80,.22)'; for (const [a, b, r] of R) { x.beginPath(); x.arc(a + r * .25, b + r * .3, r * .6, 0, Math.PI * 2); x.fill(); }
+  x.strokeStyle = 'rgba(60,45,30,.55)'; x.lineWidth = 5; x.lineCap = 'round';
+  for (const [a, b, r] of [[110, 130, 20], [158, 118, 18], [130, 170, 16]]) { x.beginPath(); x.arc(a, b, r, .4, 4.2); x.stroke(); }
+  return new THREE.CanvasTexture(c); })();
 // window glass shared by every building: warm lamplight from inside, or dead grey
 export const winM = new THREE.MeshStandardMaterial({ color: '#2a2a2a', emissive: '#ffb860', emissiveIntensity: 0, roughness: .25, metalness: .2 });
 export function windowsGlow(k) { winM.emissiveIntensity = 1.5 * k; winM.color.set(k > .1 ? '#3a2a1a' : '#4a525a'); }
