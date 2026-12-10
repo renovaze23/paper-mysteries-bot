@@ -680,6 +680,141 @@
      "rain": false
     }
    }
+  },
+  "town": {
+   "desc": "A town or village street of any age before cars (medieval to 1900s): cobbled street between rows of houses, a dark narrow alley, a house front door, a lit upstairs window, a market square with a well, rooftops; outside town a dirt road through fields to the edge of a dark forest and a path into the trees. For murders in streets and alleys, chases, riders on the road, searches in the woods.",
+   "opts": {
+    "era": "\"medieval\" (half-timbered, default) or \"victorian\" (brick, gas lamps)",
+    "sign": "text on an inn sign (optional)"
+   },
+   "views": {
+    "street_night": {
+     "desc": "Night in a cobbled street between old houses, lanterns lit, windows glowing. People stand in the street (spots a-c); someone can walk or run down it (spot path, or spot a with \"to\": \"c\").",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "far"
+     ],
+     "path": true,
+     "lit": true,
+     "rain": false
+    },
+    "street_day": {
+     "desc": "Daytime in the same cobbled street: people going about (spots a-c), a crowd can gather.",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "far"
+     ],
+     "path": true,
+     "lit": false,
+     "rain": false
+    },
+    "alley_night": {
+     "desc": "A dark narrow alley at night, one lantern on the wall, crates: the place for an ambush or a body found at dawn. People at spots a, b (a victim can lie on spot a).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": true,
+     "lit": true,
+     "rain": false
+    },
+    "doorway": {
+     "desc": "At a house front door on the street: one or two people at the door (knocking, arriving, leaving). Day or night.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "window_night": {
+     "desc": "Night: looking up at a lit upstairs window from the street; someone watches from below (spot a). Good for \"a light in the window\" or \"seen through the window\".",
+     "mood": "night",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "rooftops": {
+     "desc": "High over the rooftops and chimneys of the town at dusk: the establishing shot for a town or a city.",
+     "mood": "dusk",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "square_day": {
+     "desc": "The market square by day: a stone well, market stalls, people gathered (spots a-d). For crowds, rumours, public announcements.",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "square_night": {
+     "desc": "The same square at night, lanterns lit, empty or with a few figures (spots a-c).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "road_out": {
+     "desc": "A dirt road out of town between fences and fields, the wood ahead. A rider gallops or a traveller walks along it (spot path), or people stand by the road (spots a, b).",
+     "mood": "dusk",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": true,
+     "lit": false,
+     "rain": false
+    },
+    "forest_edge": {
+     "desc": "Night at the edge of a dark wood, one lantern on a post: searchers with lanterns (spots a, b), or something waiting in the trees.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "forest_path": {
+     "desc": "A path deep in the wood among tall dark trees, fog between the trunks: someone walks or runs along it (spot path) or stands on it (spot a).",
+     "mood": "fog",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": true,
+     "lit": false,
+     "rain": false
+    }
+   }
   }
  },
  "moods": [

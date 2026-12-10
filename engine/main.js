@@ -239,6 +239,7 @@ export async function start() {
     // the camera operator's fix for this shot: step back (or widen) until everyone who must be seen is in frame, and lift out
     // small things (a tombstone, a column, a tree) that stand between the camera and them
     if (fix) {
+      if (fix.aim) look.add(fix.aim);
       if (fix.k !== 1) { const off = camera.position.clone().sub(look); camera.position.copy(look).addScaledVector(off, fix.k); }
       if (fix.fov) { camera.fov = fix.fov; camera.updateProjectionMatrix(); }
       for (const m of fix.hide) { if (m.visible) { m.visible = false; HIDDEN.push(m); } }
@@ -258,7 +259,7 @@ export async function start() {
   for (const r of Object.values(RIG)) r.root.userData.isRig = true;
   // the parts of a character that must be in frame: the head with its hat (always), the whole body in a wide shot
   function needBoxes(ctx, samp) {
-    const out = [], { placed, fo, fr } = ctx;
+    const out = [], { placed, fo, fr } = ctx; scene.updateMatrixWorld(true);
     const who = fo && fo.root.visible ? placed.filter(p => p.r === fo) : placed.filter(p => p.r.root.visible && !(p.vt != null) && !(moving(p.c, ctx.view) && samp !== 1));
     for (const { r, c } of who) {
       r.root.updateMatrixWorld(true);
@@ -289,15 +290,23 @@ export async function start() {
         for (const h of cast_(objs)) { const o = h.object; if (!o.visible || isRig(o) || !o.isMesh) continue;
           if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
           const rad = o.geometry.boundingSphere.radius * Math.max(...o.getWorldScale(v(0, 0, 0)).toArray());
-          if (rad < 4.5) hits.add(o); break; } } }
+          const lampy = [o.parent, o.parent?.parent].some(g => g && g.children.some(k => k.isLight || k.isSprite)) || (o.material?.emissiveIntensity > 0 && o.material?.emissive?.getHex());
+          if (rad < 4.5 && !lampy) hits.add(o); break; } } }
     return [...hits];
   }
+  window._fitDbg = t => { const s = SH0.find(x => t >= x.t0 && t < x.t1); const ctx = stage(t, null), bx = needBoxes(ctx, 1); camera.updateMatrixWorld();
+    return bx.map(({ b, head }) => { const out = []; for (let k = 0; k < 8; k++) { ndc.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).project(camera); out.push(ndc.toArray().map(x => +x.toFixed(2))); } return { head, min: b.min.toArray().map(x => +x.toFixed(2)), max: b.max.toArray().map(x => +x.toFixed(2)), out }; }); };
   function computeFix(s) {
     const fix = { k: 1, fov: null, hide: [] }, ends = [s.t0 + .04, (s.t0 + Math.min(s.t1, DUR)) / 2, Math.min(s.t1, DUR) - .04];
     if (!(s.cast || []).some(c => RIG[c.who])) return fix;
     let kMax = 1, fovMax = 0;
+    // aim: turn the camera (sideways only) so the people who must be seen are centred, when the view was set up for another spot
+    { const ctx = stage(ends[1], null), boxes = needBoxes(ctx, 1);
+      if (boxes.length && !(ctx.fo && ctx.fo.root.visible)) { const cen = v(0, 0, 0); boxes.forEach(({ b }) => cen.add(b.getCenter(v(0, 0, 0)))); cen.multiplyScalar(1 / boxes.length);
+        camera.updateMatrixWorld(); const m = camera.matrixWorld.elements, right = v(m[0], 0, m[2]).normalize(); const d = right.dot(cen.clone().sub(ctx.look));
+        if (Math.abs(d) > .25) fix.aim = right.multiplyScalar(d); } }
     ends.forEach((ts, samp) => {
-      const ctx = stage(ts, null), boxes = needBoxes(ctx, samp); if (!boxes.length) return;
+      const ctx = stage(ts, fix.aim ? { k: 1, fov: null, hide: [], aim: fix.aim } : null), boxes = needBoxes(ctx, samp); if (!boxes.length) return;
       const p0 = camera.position.clone(), L = ctx.look.clone(), f0 = camera.fov;
       // how far back the camera may go before something big is behind it (a wall)
       const back = p0.clone().sub(L).normalize(); ray.set(p0, back); ray.near = .05; ray.far = 40;
@@ -377,6 +386,7 @@ export async function start() {
     return m.filter(x => x < DUR).map(x => +x.toFixed(3)); };
   window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
   window.DBG = () => ({ cam: camera.position.toArray().map(x => +x.toFixed(2)), fov: camera.fov, rigs: Object.fromEntries(Object.entries(RIG).map(([k, r]) => [k, [r.root.visible, r.root.parent?.type, r.root.position.toArray().map(x => +x.toFixed(2)), r.root.scale.x]])) });
+  window._near = (t, R = 9) => { render(t); const out = []; scene.traverseVisible(o => { if (!o.isMesh && !o.isSprite && !o.isPoints) return; const p = o.getWorldPosition(v(0, 0, 0)); const d = p.distanceTo(camera.position); if (d < R) out.push([o.type, o.geometry?.type, o.material?.type, +d.toFixed(2), p.toArray().map(x => +x.toFixed(2))]); }); return { cam: camera.position.toArray(), out }; };
   window.render = render; window.DUR = DUR; window.EV = EV; window.P = P;
   render(+(Q.get('t0') || 0)); window.READY = true;
 }

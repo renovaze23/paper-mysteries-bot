@@ -337,7 +337,7 @@ export function makeBoat(o = {}) {
 }
 
 // ---------- the distress flare ----------
-export const FLARE = (() => { const g = new THREE.Group(); scene.add(g);
+export const FLARE = (() => { const g = new THREE.Group(); g.visible = false; scene.add(g);   // hidden until a shot fires it
   const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: '#ff3a1e', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); g.add(star);
   const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: '#ffd0b0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); g.add(core);
   const trail = [...Array(22)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: '#d8d0cc', transparent: true, depthWrite: false })); g.add(s); return s; });
