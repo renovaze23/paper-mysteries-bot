@@ -1,0 +1,69 @@
+{
+ "topic": "The Disappearance of Benjamin Bathurst",
+ "year": 1809,
+ "date": "1809-11-25",
+ "place": "Perleberg, Prussia",
+ "lat": 53.0768,
+ "lon": 11.8623,
+ "people": [
+  {
+   "id": "benjamin_bathurst",
+   "name": "Benjamin Bathurst",
+   "role": "British diplomat travelling undercover as 'Baron de Koch'",
+   "look": "25-year-old gentleman in a heavy travelling coat, high cravat, top hat, clean-shaven with disheveled hair and an anxious face"
+  },
+  {
+   "id": "herr_krause",
+   "name": "Herr Krause",
+   "role": "Bathurst's courier travelling under the alias 'Fischer'",
+   "look": "Dressed in a rugged woollen courier coat, leather boots, and a low-crowned hat"
+  },
+  {
+   "id": "august_schmidt",
+   "name": "August Schmidt",
+   "role": "Hostler at the White Swan inn",
+   "look": "Rough stable boy clothes, stained leather apron, woolen cap, and unkempt stubble"
+  },
+  {
+   "id": "phillida_bathurst",
+   "name": "Phillida Bathurst",
+   "role": "Bathurst's wife who led an international search",
+   "look": "Regency-era dark mourning dress, heavy pelisse coat, and a bonnet"
+  },
+  {
+   "id": "napoleon_bonaparte",
+   "name": "Napoleon Bonaparte",
+   "role": "French Emperor who granted safe passage to Phillida",
+   "look": "Dark green colonel's uniform, white waistcoat, and iconic sideways bicorne hat"
+  }
+ ],
+ "facts": [
+  "At 9:00 PM on 25 November 1809, Bathurst stepped outside the White Swan inn toward his waiting carriage; his courier followed moments later to find Bathurst gone without a trace.",
+  "Bathurst was secretly carrying sensitive diplomatic dispatches from Vienna while disguised as a merchant named 'Baron de Koch'.",
+  "Two days after the disappearance, Bathurst's valuable fur coat, worth up to 300 Prussian thalers, was discovered hidden inside an outhouse owned by the family of hostler August Schmidt.",
+  "Three weeks later, two elderly women foraging in the Quitzow woods three miles north found Bathurst's trousers, containing an unsent letter addressed to his wife.",
+  "Bathurst's wife Phillida obtained wartime safe conduct to confront Napoleon Bonaparte face-to-face in Paris, where the Emperor swore he had nothing to do with it.",
+  "In 1852, a skeleton with a fractured skull was found under a stable threshold 300 paces from the inn, in a house once owned by a White Swan server, but Bathurst's sister could not definitively identify it."
+ ],
+ "theories": [
+  "Robbery and murder by local inn employees or deserters",
+  "Kidnapping or assassination by French military intelligence",
+  "Suicide brought on by paranoid delirium",
+  "Staged disappearance to walk away from diplomatic service"
+ ],
+ "legend": [
+  "Bathurst stepped around his carriage horses and dissolved instantaneously into thin air",
+  "Bathurst slipped through a rift into a parallel dimension"
+ ],
+ "unexplained": "Who intercepted Benjamin Bathurst in the dark inn courtyard, and where his body was ultimately hidden.",
+ "sources": [
+  {
+   "title": "Benjamin Bathurst (diplomat)",
+   "url": "https://en.wikipedia.org/wiki/Benjamin_Bathurst_%28diplomat%29"
+  },
+  {
+   "title": "Earl Bathurst",
+   "url": "https://en.wikipedia.org/wiki/Earl_Bathurst"
+  }
+ ]
+}

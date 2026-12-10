@@ -1,0 +1,889 @@
+{
+ "title": "The Man Who Vanished into Thin Air 🎩 #shorts",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "music": {
+  "key": "D minor"
+ },
+ "sets": {
+  "town": {
+   "era": "victorian",
+   "sign": "The White Swan"
+  },
+  "snow_village": {
+   "prints": "boot"
+  },
+  "manor": {
+   "wall": "deep burgundy"
+  }
+ },
+ "cast": {
+  "benjamin_bathurst": {
+   "name": "Benjamin Bathurst",
+   "role": "British diplomat travelling undercover as 'Baron de Koch'",
+   "kind": "suit",
+   "main": "#1b263b",
+   "trouser": "#e0d8c3",
+   "hat": "tophat",
+   "hatCol": "#111111",
+   "skin": "#f4d0b5",
+   "hair": "#3b2314",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "herr_krause": {
+   "name": "Herr Krause",
+   "role": "Bathurst's courier travelling under the alias 'Fischer'",
+   "kind": "jerkin",
+   "main": "#5c3d2e",
+   "trouser": "#2c2c2c",
+   "hat": "flatcap",
+   "hatCol": "#3d281d",
+   "skin": "#ebd0be",
+   "hair": "#4a3525",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false
+   }
+  },
+  "august_schmidt": {
+   "name": "August Schmidt",
+   "role": "Hostler at the White Swan inn",
+   "kind": "shirt",
+   "main": "#7a6248",
+   "trouser": "#4a3b2c",
+   "hat": "knit",
+   "hatCol": "#2b2016",
+   "skin": "#e2bca4",
+   "hair": "#231810",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true
+   }
+  },
+  "phillida_bathurst": {
+   "name": "Phillida Bathurst",
+   "role": "Bathurst's wife who led an international search",
+   "kind": "gown",
+   "main": "#22222b",
+   "trouser": "#22222b",
+   "hat": "coif",
+   "hatCol": "#1c1c1c",
+   "skin": "#fce4d6",
+   "hair": "#2b1b10",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "napoleon_bonaparte": {
+   "name": "Napoleon Bonaparte",
+   "role": "French Emperor who granted safe passage to Phillida",
+   "kind": "suit",
+   "main": "#1b4332",
+   "trouser": "#f5f5f0",
+   "hat": "feather",
+   "hatCol": "#0f0f0f",
+   "skin": "#ebd0be",
+   "hair": "#221810",
+   "hairStyle": "fringe",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "local_thief": {
+   "name": "Local Thief",
+   "role": "local thieves who ambushed travellers",
+   "kind": "jerkin",
+   "main": "#3d2b1f",
+   "trouser": "#221a14",
+   "hat": "knit",
+   "hatCol": "#1a1410",
+   "skin": "#d8b090",
+   "hair": "#2b1e17",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true
+   }
+  },
+  "french_agent": {
+   "name": "French Agent",
+   "role": "French secret agents hunting British dispatches",
+   "kind": "suit",
+   "main": "#1b263b",
+   "trouser": "#0d1b2a",
+   "hat": "tophat",
+   "hatCol": "#0d1b2a",
+   "skin": "#e0afa0",
+   "hair": "#1b1b1e",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false
+   }
+  }
+ },
+ "keywords": [
+  "Vanished",
+  "Secret",
+  "Empty",
+  "Outhouse",
+  "Trousers",
+  "Dimension",
+  "Napoleon",
+  "Skeleton",
+  "Spies"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "text": "A man walked around his carriage and simply ceased to exist.",
+   "say": "A man walked around his carriage and simply ceased to exist."
+  },
+  {
+   "id": "l2",
+   "text": "In November 1809, diplomat Benjamin Bathurst stopped at a Prussian inn.",
+   "say": "In November eighteen oh nine, diplomat Benjamin Bathurst stopped at a Prussian inn."
+  },
+  {
+   "id": "l3",
+   "text": "He was undercover, carrying secret war dispatches for the British.",
+   "say": "He was undercover, carrying secret war dispatches for the British."
+  },
+  {
+   "id": "l4",
+   "text": "At 9:00 PM, he stepped into the courtyard and vanished instantly.",
+   "say": "At nine PM, he stepped into the courtyard and vanished instantly."
+  },
+  {
+   "id": "l5",
+   "text": "His courier followed seconds later, but the yard was empty.",
+   "say": "His courier followed seconds later, but the yard was empty."
+  },
+  {
+   "id": "l6",
+   "text": "Days later, his expensive fur coat was found in a nearby outhouse.",
+   "say": "Days later, his expensive fur coat was found in a nearby outhouse."
+  },
+  {
+   "id": "l7",
+   "text": "Then, his trousers were found in the woods with an unsent letter.",
+   "say": "Then, his trousers were found in the woods with an unsent letter."
+  },
+  {
+   "id": "l8",
+   "text": "One story says he slipped into a parallel dimension.",
+   "say": "One story says he slipped into a parallel dimension."
+  },
+  {
+   "id": "l9",
+   "text": "His wife even confronted Napoleon, who swore he wasn't involved.",
+   "say": "His wife even confronted Napoleon, who swore he wasn't involved."
+  },
+  {
+   "id": "l10",
+   "text": "A skeleton with a broken skull was later found under a stable.",
+   "say": "A skeleton with a broken skull was later found under a stable."
+  },
+  {
+   "id": "l11",
+   "text": "Was he killed by local thieves or French secret agents?",
+   "say": "Was he killed by local thieves or French secret agents?"
+  },
+  {
+   "id": "l12",
+   "text": "What really happened in that dark courtyard?",
+   "say": "What really happened in that dark courtyard?"
+  }
+ ],
+ "shots": [
+  {
+   "line": "l1",
+   "shows": "Benjamin Bathurst walks past a carriage into the shadows of the Prussian night.",
+   "set": "town",
+   "view": "street_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "benjamin_bathurst"
+   }
+  },
+  {
+   "line": "l1",
+   "from_word": "and",
+   "shows": "Bathurst rounds the corner into the dark courtyard and completely vanishes into thin air.",
+   "set": "town",
+   "view": "alley_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "b",
+     "emo": "scared",
+     "look": [
+      0,
+      1
+     ],
+     "action": "walk",
+     "vanish_word": "exist"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2,
+    "shake_word": "exist"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "exist"
+    }
+   ]
+  },
+  {
+   "line": "l2",
+   "shows": "A map pins Perleberg, Prussia in late autumn 1809.",
+   "set": "town",
+   "view": "rooftops",
+   "mood": "dusk",
+   "camera": {
+    "move": "drift",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "map",
+    "lat": 53.0768,
+    "lon": 11.8623,
+    "span": 6,
+    "label": "Perleberg, Prussia"
+   }
+  },
+  {
+   "line": "l2",
+   "from_word": "diplomat",
+   "shows": "Bathurst meets hostler August Schmidt outside the inn while Phillida's portrait appears.",
+   "set": "town",
+   "view": "doorway",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "stand"
+    },
+    {
+     "who": "august_schmidt",
+     "spot": "b",
+     "emo": "curious",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "benjamin_bathurst"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "phillida_bathurst"
+    ]
+   },
+   "sfx": [
+    {
+     "type": "doorbang",
+     "word": "inn"
+    }
+   ]
+  },
+  {
+   "line": "l3",
+   "shows": "Bathurst inspects his classified dispatches by candlelight.",
+   "set": "manor",
+   "view": "study_desk",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "hold:letter"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "benjamin_bathurst"
+   },
+   "overlay": {
+    "type": "document",
+    "title": "WAR OFFICE DISPATCH",
+    "text": "Top Secret Vienna Mission / Safe Passage to London via Hamburg",
+    "signature": "Foreign Office"
+   }
+  },
+  {
+   "line": "l3",
+   "from_word": "carrying",
+   "shows": "Bathurst gallops across the countryside carrying secret war dispatches.",
+   "set": "town",
+   "view": "road_out",
+   "mood": "dusk",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "ride:horse",
+     "mount_col": "#3b2314"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l4",
+   "shows": "The inn clock nears nine o'clock as the horses are prepared.",
+   "set": "interiors",
+   "view": "kitchen_clock",
+   "mood": "room",
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l4",
+   "from_word": "he",
+   "shows": "Bathurst walks out into the dark courtyard and disappears instantaneously.",
+   "set": "town",
+   "view": "alley_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "a",
+     "emo": "shock",
+     "look": [
+      1,
+      0
+     ],
+     "action": "walk",
+     "vanish_word": "vanished"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2,
+    "shake_word": "instantly"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "benjamin_bathurst"
+   },
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "vanished"
+    }
+   ]
+  },
+  {
+   "line": "l5",
+   "shows": "Courier Krause hurries out into the courtyard searching for his master.",
+   "set": "town",
+   "view": "doorway",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "herr_krause",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "run"
+    }
+   ],
+   "camera": {
+    "move": "pan_left",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "herr_krause"
+   }
+  },
+  {
+   "line": "l5",
+   "from_word": "but",
+   "shows": "Krause throws up his hands in panic at the empty yard.",
+   "set": "town",
+   "view": "alley_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "herr_krause",
+     "spot": "a",
+     "emo": "shock",
+     "look": [
+      0,
+      0
+     ],
+     "action": "hands_up"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "herr_krause"
+   }
+  },
+  {
+   "line": "l6",
+   "shows": "Days pass on the calendar as the frantic search yields nothing.",
+   "set": "town",
+   "view": "street_day",
+   "mood": "day",
+   "cast": [
+    {
+     "who": "herr_krause",
+     "spot": "b",
+     "action": "stand",
+     "emo": "exhausted"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "calendar",
+    "from": "1809-11-25",
+    "to": "1809-11-28",
+    "days": 3
+   }
+  },
+  {
+   "line": "l6",
+   "from_word": "his",
+   "shows": "Hostler Schmidt points in horror at Bathurst's fur coat discarded in a latrine.",
+   "set": "town",
+   "view": "alley_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "august_schmidt",
+     "spot": "b",
+     "emo": "shock",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "august_schmidt"
+   }
+  },
+  {
+   "line": "l7",
+   "shows": "Searchers in the dark woods discover Bathurst's abandoned trousers.",
+   "set": "town",
+   "view": "forest_edge",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "herr_krause",
+     "spot": "a",
+     "emo": "shock",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l7",
+   "from_word": "with",
+   "shows": "A chilling unsent letter to his wife is found inside the pocket.",
+   "set": "manor",
+   "view": "study_desk",
+   "mood": "candle",
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "document",
+    "title": "UNSENT LETTER",
+    "text": "My dearest Phillida... I fear I am beset by enemies and shall never reach England.",
+    "signature": "Benjamin Bathurst"
+   }
+  },
+  {
+   "line": "l8",
+   "shows": "Folklore suggests Bathurst stepped through a portal into another dimension.",
+   "set": "town",
+   "view": "forest_path",
+   "mood": "fog",
+   "cast": [
+    {
+     "who": "benjamin_bathurst",
+     "spot": "a",
+     "emo": "dazed",
+     "look": [
+      0,
+      0
+     ],
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "ghost",
+      "label": "Folklore",
+      "word": "dimension"
+     }
+    ]
+   },
+   "fx": [
+    "mist_wipe"
+   ],
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "dimension"
+    }
+   ]
+  },
+  {
+   "line": "l9",
+   "shows": "Phillida Bathurst confronts Emperor Napoleon face to face.",
+   "set": "manor",
+   "view": "hall",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "phillida_bathurst",
+     "spot": "a",
+     "emo": "angry",
+     "look": [
+      1,
+      0
+     ],
+     "action": "point"
+    },
+    {
+     "who": "napoleon_bonaparte",
+     "spot": "b",
+     "emo": "calm",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l9",
+   "from_word": "who",
+   "shows": "Napoleon solemnly swears that France had nothing to do with it.",
+   "set": "manor",
+   "view": "study",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "napoleon_bonaparte",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "hands_up"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "napoleon_bonaparte"
+   }
+  },
+  {
+   "line": "l10",
+   "shows": "Years later, labourers excavating a stable floor unearth a buried skeleton.",
+   "set": "old_rome",
+   "view": "grave_open",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "august_schmidt",
+     "spot": "a",
+     "emo": "shock",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "dig"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l10",
+   "from_word": "under",
+   "shows": "The fractured skull reveals signs of deadly blunt force trauma.",
+   "set": "old_rome",
+   "view": "grave_open",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "august_schmidt",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "august_schmidt"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "skull",
+      "label": "Broken Skull",
+      "word": "stable"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l11",
+   "shows": "A local bandit lurks in the alley clutching a hidden dagger.",
+   "set": "town",
+   "view": "alley_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "local_thief",
+     "spot": "a",
+     "emo": "smug",
+     "look": [
+      1,
+      0
+     ],
+     "action": "hold:dagger"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "local_thief"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "dagger",
+      "label": "Local Thieves",
+      "word": "thieves"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l11",
+   "from_word": "or",
+   "shows": "A French secret agent keeps watch from the shadowed street.",
+   "set": "town",
+   "view": "street_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "french_agent",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "french_agent"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "eye",
+      "label": "Secret Agents",
+      "word": "agents"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l12",
+   "shows": "The deserted Prussian courtyard keeps its chilling secret to this day.",
+   "set": "town",
+   "view": "alley_night",
+   "mood": "night",
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "stamp",
+    "text": "UNSOLVED"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "word": "courtyard"
+    }
+   ]
+  }
+ ]
+}

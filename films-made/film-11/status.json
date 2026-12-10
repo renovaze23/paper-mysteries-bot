@@ -1,0 +1,13 @@
+{
+ "topic": "The Disappearance of Benjamin Bathurst",
+ "stage": "rendered",
+ "score": 80,
+ "audio_pass": true,
+ "picture_pass": false,
+ "ready": false,
+ "not_ready_why": [
+  "the judge could not score it",
+  "the picture check failed"
+ ],
+ "checker_left": []
+}

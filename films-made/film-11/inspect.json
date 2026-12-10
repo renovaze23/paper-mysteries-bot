@@ -1,0 +1,86 @@
+{
+ "problems": [
+  {
+   "shot": 3,
+   "what": "The 'PHILLIDA BATHURST' portrait overlay appears prematurely while the line introduces Benjamin stopping at the inn, cluttering the frame before Phillida is introduced.",
+   "fix": {
+    "overlay": null
+   }
+  },
+  {
+   "shot": 4,
+   "what": "The document overlay is blocking Bathurst's face and torso almost entirely in a closeup shot.",
+   "fix": {
+    "overlay": null
+   }
+  },
+  {
+   "shot": 7,
+   "what": "A solid white circular sprite or graphic artifact covers Bathurst's face and torso mid-shot instead of a clean vanishing effect.",
+   "fix": {}
+  },
+  {
+   "shot": 10,
+   "what": "Herr Krause at spot 'a' is completely obscured behind the large calendar overlay in the center.",
+   "fix": {
+    "cast": [
+     {
+      "who": "herr_krause",
+      "spot": "b",
+      "action": "stand",
+      "emo": "exhausted"
+     }
+    ]
+   }
+  },
+  {
+   "shot": 15,
+   "what": "The medium frame on Phillida completely cuts Napoleon out of frame, so the viewer cannot see the confrontation described in the words.",
+   "fix": {
+    "frame": {
+     "type": "wide"
+    }
+   }
+  },
+  {
+   "shot": 16,
+   "what": "Napoleon Bonaparte is wearing a Tyrolean cap with a feather and a green hunting coat instead of his iconic bicorne hat and imperial uniform, making him unrecognizable.",
+   "fix": {}
+  },
+  {
+   "shot": 18,
+   "what": "The scene is set in an open graveyard with headstones and cypress trees ('old_rome:grave_open'), which directly contradicts the line 'under a stable'.",
+   "fix": {}
+  },
+  {
+   "shot": 20,
+   "what": "The French secret agent uses the exact character rig, top hat, mustache, and suit as protagonist Benjamin Bathurst, confusing viewers into thinking Bathurst is the agent.",
+   "fix": {}
+  }
+ ],
+ "ok_shots": [
+  0,
+  1,
+  2,
+  5,
+  6,
+  8,
+  9,
+  11,
+  12,
+  13,
+  14,
+  17,
+  19,
+  21
+ ],
+ "fixed": 2,
+ "unfixed": [
+  "shot 3: The 'PHILLIDA BATHURST' portrait overlay appears prematurely while the line introduces Benjamin stopping at the inn, cluttering the frame before Phillida is introduced.",
+  "shot 4: The document overlay is blocking Bathurst's face and torso almost entirely in a closeup shot.",
+  "shot 7: A solid white circular sprite or graphic artifact covers Bathurst's face and torso mid-shot instead of a clean vanishing effect.",
+  "shot 16: Napoleon Bonaparte is wearing a Tyrolean cap with a feather and a green hunting coat instead of his iconic bicorne hat and imperial uniform, making him unrecognizable.",
+  "shot 18: The scene is set in an open graveyard with headstones and cypress trees ('old_rome:grave_open'), which directly contradicts the line 'under a stable'.",
+  "shot 20: The French secret agent uses the exact character rig, top hat, mustache, and suit as protagonist Benjamin Bathurst, confusing viewers into thinking Bathurst is the agent."
+ ]
+}

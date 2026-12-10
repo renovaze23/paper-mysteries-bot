@@ -1,0 +1,135 @@
+{
+ "cast": {
+  "benjamin_bathurst": {
+   "name": "Benjamin Bathurst",
+   "role": "British diplomat travelling undercover as 'Baron de Koch'",
+   "kind": "suit",
+   "main": "#1b263b",
+   "trouser": "#e0d8c3",
+   "hat": "tophat",
+   "hatCol": "#111111",
+   "skin": "#f4d0b5",
+   "hair": "#3b2314",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "herr_krause": {
+   "name": "Herr Krause",
+   "role": "Bathurst's courier travelling under the alias 'Fischer'",
+   "kind": "jerkin",
+   "main": "#5c3d2e",
+   "trouser": "#2c2c2c",
+   "hat": "flatcap",
+   "hatCol": "#3d281d",
+   "skin": "#ebd0be",
+   "hair": "#4a3525",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false
+   }
+  },
+  "august_schmidt": {
+   "name": "August Schmidt",
+   "role": "Hostler at the White Swan inn",
+   "kind": "shirt",
+   "main": "#7a6248",
+   "trouser": "#4a3b2c",
+   "hat": "knit",
+   "hatCol": "#2b2016",
+   "skin": "#e2bca4",
+   "hair": "#231810",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true
+   }
+  },
+  "phillida_bathurst": {
+   "name": "Phillida Bathurst",
+   "role": "Bathurst's wife who led an international search",
+   "kind": "gown",
+   "main": "#22222b",
+   "trouser": "#22222b",
+   "hat": "coif",
+   "hatCol": "#1c1c1c",
+   "skin": "#fce4d6",
+   "hair": "#2b1b10",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "napoleon_bonaparte": {
+   "name": "Napoleon Bonaparte",
+   "role": "French Emperor who granted safe passage to Phillida",
+   "kind": "suit",
+   "main": "#1b4332",
+   "trouser": "#f5f5f0",
+   "hat": "feather",
+   "hatCol": "#0f0f0f",
+   "skin": "#ebd0be",
+   "hair": "#221810",
+   "hairStyle": "fringe",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "local_thief": {
+   "name": "Local Thief",
+   "role": "local thieves who ambushed travellers",
+   "kind": "jerkin",
+   "main": "#3d2b1f",
+   "trouser": "#221a14",
+   "hat": "knit",
+   "hatCol": "#1a1410",
+   "skin": "#d8b090",
+   "hair": "#2b1e17",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true
+   }
+  },
+  "french_agent": {
+   "name": "French Agent",
+   "role": "French secret agents hunting British dispatches",
+   "kind": "suit",
+   "main": "#1b263b",
+   "trouser": "#0d1b2a",
+   "hat": "tophat",
+   "hatCol": "#0d1b2a",
+   "skin": "#e0afa0",
+   "hair": "#1b1b1e",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false
+   }
+  }
+ },
+ "sets": {
+  "town": {
+   "era": "victorian",
+   "sign": "The White Swan"
+  },
+  "snow_village": {
+   "prints": "boot"
+  },
+  "manor": {
+   "wall": "deep burgundy"
+  }
+ }
+}
