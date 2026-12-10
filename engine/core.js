@@ -37,8 +37,8 @@ export function cardMesh(c, info, ppm = P.PPM, ppmY = ppm) {
 export const card2 = (w, h, draw, res, ppm, ppmY) => { const c = P.cvHi(w, h, res); return cardMesh(c, draw(c.getContext('2d')), ppm, ppmY); };
 
 // ---------- the character rig (paper cards on pivots) ----------
-const PROPS = { flag: [200, 360], bowler: [300, 200], pitchfork: [110, 420], umbrella: [420, 800], hatoff: [300, 150], binoculars: [180, 120], whip: [40, 300], shovel: [80, 400] };
-const PROP_POSE = { flag: [0, .02, .02, 0], bowler: [0, -.05, .03, 0], pitchfork: [0, .05, .02, .35], umbrella: [0, .05, .03, 0], hatoff: [0, .02, .02, 0], binoculars: [0, 0, .02, 0], whip: [0, .02, .02, .3], shovel: [0, .06, .02, .5] };
+const PROPS = C.PROP_SIZE;
+const PROP_POSE = { dagger: [0, 0, .02, 0], sword: [0, 0, .02, 0], lantern: [0, -.02, .03, 0], letter: [0, .02, .03, 0], purse: [0, -.02, .03, 0], cup: [0, .02, .03, 0], book: [0, .02, .03, 0], torch: [0, .02, .02, 0], stick: [0, .02, .02, 0], pipe: [0, .02, .02, 0], shoe: [0, .02, .03, 0], drum: [0, .02, .03, 0], flag: [0, .02, .02, 0], bowler: [0, -.05, .03, 0], pitchfork: [0, .05, .02, .35], umbrella: [0, .05, .03, 0], hatoff: [0, .02, .02, 0], binoculars: [0, 0, .02, 0], whip: [0, .02, .02, .3], shovel: [0, .06, .02, .5] };
 export function makeChar(who, res = 2) {
   const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG);
   const body = card2(420, 720, x => C.drawBody(x, who), res);

@@ -642,8 +642,10 @@ export function drawHead(x, who, o = {}) {
 }
 
 // ---------- props held in the hand ----------
+export const PROP_SIZE = { flag: [200, 360], bowler: [300, 200], pitchfork: [110, 420], umbrella: [420, 800], hatoff: [300, 150], binoculars: [180, 120], whip: [40, 300], shovel: [80, 400], drum: [220, 200], stick: [60, 180], pipe: [40, 240], book: [200, 150], torch: [80, 300], shoe: [140, 90],
+  dagger: [60, 240], sword: [80, 520], lantern: [140, 240], letter: [200, 150], purse: [150, 150], cup: [110, 130] };
 export function drawProp(x, kind) {
-  const D = { flag: [200, 360], bowler: [300, 200], pitchfork: [110, 420], umbrella: [420, 800], hatoff: [300, 150], binoculars: [180, 120], whip: [40, 300], shovel: [80, 400], drum: [220, 200], stick: [60, 180], pipe: [40, 240], book: [200, 150], torch: [80, 300], shoe: [140, 90] }[kind];
+  const D = PROP_SIZE[kind];
   const [W, H] = D; begin(x, W, H);
   if (kind === 'drum') {   // tabor: wood shell with rope tension, skin head seen from the side
     card(x, cutPoly([[20, 40], [200, 40], [200, 180], [20, 180]], 1, 4, 2), '#9b5b30', { lw: 4 });
@@ -669,5 +671,47 @@ export function drawProp(x, kind) {
   if (kind === 'pipe') { card(x, cutPoly([[12, 10], [28, 10], [30, 230], [10, 230]], 6, 3, .6), '#b88a52', { lw: 3 }); for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(20, 70 + i * 30, 4, 0, TAU); x.fillStyle = INK; x.fill(); } return { W, H, ax: 20, ay: 40 }; }
   if (kind === 'book') { card(x, cutPoly([[10, 20], [190, 20], [190, 140], [10, 140]], 7, 3, 1.5), '#5a2a22', { lw: 4 }); card(x, cutPoly([[20, 26], [96, 22], [96, 134], [20, 136]], 8, 3, 1), '#efe4c8', { lw: 3 }); card(x, cutPoly([[104, 22], [180, 26], [180, 136], [104, 134]], 9, 3, 1), '#efe4c8', { lw: 3 }); x.strokeStyle = 'rgba(60,40,20,.55)'; x.lineWidth = 2; for (let i = 0; i < 8; i++) for (const bx of [28, 112]) { x.beginPath(); x.moveTo(bx, 40 + i * 11); x.lineTo(bx + 60 - (i % 3) * 8, 40 + i * 11); x.stroke(); } return { W, H, ax: 100, ay: 20 }; }
   if (kind === 'torch') { card(x, cutPoly([[32, 70], [48, 70], [46, 296], [34, 296]], 10, 3, 1), '#6b4a30', { lw: 3 }); card(x, cutPoly([[22, 60], [58, 60], [54, 100], [26, 100]], 11, 2, 1.5), '#3a2a1a', { lw: 3 }); return { W, H, ax: 40, ay: 200 }; }
+  if (kind === 'dagger') {   // a short blade pointing up out of the fist
+    card(x, cutPoly([[30, 6], [42, 40], [40, 150], [20, 150], [18, 40]], 51, 2, .5), '#c8ccd2', { lw: 3 });
+    x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 3; x.beginPath(); x.moveTo(30, 20); x.lineTo(30, 140); x.stroke();
+    card(x, cutPoly([[4, 150], [56, 150], [56, 166], [4, 166]], 52, 2, .5), '#c9a35a', { lw: 3 });
+    card(x, cutPoly([[22, 166], [38, 166], [38, 226], [22, 226]], 53, 2, .5), '#4a2a1a', { lw: 3 });
+    card(x, cutEllipse(30, 230, 10, 10, 54, 10), '#c9a35a', { lw: 3 });
+    return { W, H, ax: 30, ay: 196 };
+  }
+  if (kind === 'sword') {
+    card(x, cutPoly([[40, 6], [52, 30], [50, 400], [30, 400], [28, 30]], 55, 3, .5), '#c8ccd2', { lw: 3 });
+    x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 3; x.beginPath(); x.moveTo(40, 24); x.lineTo(40, 390); x.stroke();
+    card(x, cutPoly([[6, 400], [74, 400], [74, 418], [6, 418]], 56, 2, .5), '#c9a35a', { lw: 3 });
+    card(x, cutPoly([[32, 418], [48, 418], [48, 494], [32, 494]], 57, 2, .5), '#3a2418', { lw: 3 });
+    card(x, cutEllipse(40, 500, 12, 12, 58, 10), '#c9a35a', { lw: 3 });
+    return { W, H, ax: 40, ay: 456 };
+  }
+  if (kind === 'lantern') {   // hangs from the hand by its ring: iron frame, glowing glass
+    x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.arc(70, 22, 16, 0, TAU); x.stroke();
+    card(x, cutPoly([[40, 40], [100, 40], [112, 70], [28, 70]], 61, 2, .5), '#2a2a2e', { lw: 3 });
+    const gl = cutPoly([[36, 70], [104, 70], [104, 190], [36, 190]], 62, 2, .5); card(x, gl, '#ffd27a', { lw: 4 });
+    x.save(); path(x, gl); x.clip(); const g = x.createRadialGradient(70, 130, 4, 70, 130, 70); g.addColorStop(0, '#fff6d0'); g.addColorStop(1, 'rgba(255,170,60,.4)'); x.fillStyle = g; x.fillRect(30, 66, 80, 130); x.restore();
+    x.strokeStyle = '#2a2a2e'; x.lineWidth = 6; for (const lx of [36, 70, 104]) { x.beginPath(); x.moveTo(lx, 70); x.lineTo(lx, 190); x.stroke(); }
+    card(x, cutPoly([[28, 190], [112, 190], [104, 214], [36, 214]], 63, 2, .5), '#2a2a2e', { lw: 3 });
+    return { W, H, ax: 70, ay: 24 };
+  }
+  if (kind === 'letter') {   // a folded letter with a red wax seal
+    card(x, cutPoly([[10, 20], [190, 14], [194, 130], [12, 136]], 64, 3, 1), '#f2e8cc', { lw: 4 });
+    x.strokeStyle = 'rgba(60,40,30,.55)'; x.lineWidth = 3; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(30, 40 + i * 18); x.lineTo(170 - (i % 2) * 30, 38 + i * 18); x.stroke(); }
+    card(x, cutEllipse(150, 110, 16, 16, 65, 14), '#b3261e', { lw: 3 });
+    return { W, H, ax: 30, ay: 110 };
+  }
+  if (kind === 'purse') {   // a leather coin purse tied at the neck, coins peeking
+    card(x, cutPoly([[30, 50], [120, 50], [140, 110], [118, 144], [32, 144], [10, 110]], 66, 4, 2), '#7a4a2a', { lw: 4 });
+    card(x, cutPoly([[50, 30], [100, 30], [96, 54], [54, 54]], 67, 2, 1), '#6a3a1e', { lw: 3 });
+    for (const [cx, cy] of [[60, 70], [84, 64], [104, 74]]) card(x, cutEllipse(cx, cy, 14, 8, cx, 12), '#e8c45a', { lw: 3 });
+    return { W, H, ax: 75, ay: 40 };
+  }
+  if (kind === 'cup') {   // a goblet (poison...)
+    card(x, cutPoly([[10, 10], [100, 10], [86, 60], [62, 76], [62, 104], [84, 124], [26, 124], [48, 104], [48, 76], [24, 60]], 68, 3, 1), '#c9a35a', { lw: 4 });
+    x.fillStyle = '#5a1a2a'; x.fillRect(16, 14, 78, 12);
+    return { W, H, ax: 55, ay: 90 };
+  }
   if (kind === 'shoe') { card(x, cutPoly([[20, 30], [100, 30], [130, 50], [128, 80], [8, 80], [6, 50]], 12, 3, 1.5), '#b3261e', { lw: 4 }); x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 2.4; for (const fx of [36, 56, 76, 96]) { x.beginPath(); x.moveTo(fx, 42); x.lineTo(fx + 2, 70); x.stroke(); } card(x, cutPoly([[6, 76], [130, 76], [130, 86], [6, 86]], 13, 4, .8), '#120f0c', { lw: 2.5, rim: false }); return { W, H, ax: 70, ay: 86 }; }
 }

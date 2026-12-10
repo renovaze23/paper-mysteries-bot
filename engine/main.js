@@ -6,6 +6,7 @@
 import * as E0 from './core.js';
 import * as O from './overlays.js';
 import { SEA, seaSet } from './sets/sea_kit.js';
+import { makeAnimal, ANIMALS } from './animals.js';
 const { THREE, scene, camera, post, W: SW, H: SH, ox, v, mulberry, makeChar, walk: walk0, run: run0, mood, caption, shadowBox, Q, puffT } = E0;
 
 // ---------- defaults for a character spec (the director writes only what matters) ----------
@@ -52,7 +53,15 @@ export async function start() {
 
   // ---------- the cast ----------
   const CAST = {}, RIG = {};
-  for (const [id, sp] of Object.entries(film.cast || {})) { const who = { ...SPEC0, ...sp, face: { ...(sp.face || {}) }, seed: sp.seed ?? (id.length * 17 + 3) }; CAST[id] = who; RIG[id] = makeChar(who); scene.add(RIG[id].root); RIG[id].root.visible = false; }
+  const newAnimal = (kind, sp = {}, seed = 5) => { const r = makeAnimal(THREE, E0.cardMesh, E0.P, { ...sp, kind, seed }); r.root.userData.isRig = true; scene.add(r.root); r.root.visible = false; return r; };
+  for (const [id, sp] of Object.entries(film.cast || {})) {
+    if (ANIMALS.includes(sp.kind)) { CAST[id] = { ...sp, animal: true, name: sp.name || id }; RIG[id] = newAnimal(sp.kind, { col: sp.main || sp.col, mane: sp.hair || sp.mane, saddle: sp.saddle }, id.length * 13 + 5); continue; }
+    const who = { ...SPEC0, ...sp, face: { ...(sp.face || {}) }, seed: sp.seed ?? (id.length * 17 + 3) }; CAST[id] = who; RIG[id] = makeChar(who); scene.add(RIG[id].root); RIG[id].root.visible = false; }
+  // a rider's mount: "ride:horse" / "ride:mule" makes one for that rider (colour from mount_col); "ride:<animal cast id>" uses that animal
+  const MOUNT = {};
+  for (const sh of film.shots || []) for (const c of sh.cast || []) { const [act, arg] = String(c.action || '').split(':'); if (act !== 'ride') continue;
+    const key = RIG[arg]?.animal ? arg : `${c.who}:${arg || 'horse'}:${c.mount_col || ''}`; if (!MOUNT[key] && !RIG[arg]?.animal) MOUNT[key] = newAnimal(ANIMALS.includes(arg) ? arg : 'horse', { col: c.mount_col }, c.who.length * 11 + 3); c._mount = key; }
+  const mountOf = c => c._mount ? (MOUNT[c._mount] || RIG[c._mount]) : null;
   const puffs = [...Array(12)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: '#f4f0e8', transparent: true, depthWrite: false, opacity: 0 })); scene.add(s); s.visible = false; return s; });
 
   // ---------- captions: 1-3 words, break on pauses and punctuation; keywords in gold ----------
@@ -98,7 +107,17 @@ export async function start() {
   // a pose for each action, on twos
   function pose(r, c, s, t, tc, ph) {
     const a = String(c.action || 'stand'), [act, arg] = a.split(':');
-    if (act === 'walk') walk(r, ph * 7.5); else if (act === 'run') run(r, ph * 11); else r.rest();
+    if (r.animal) { r.rest(); r.gait(ph * 7, act === 'run' ? 3 : act === 'trot' ? 2 : act === 'walk' ? 1 : 0, tc); return; }
+    if (act === 'walk' || act === 'drag') walk(r, ph * (act === 'drag' ? 5 : 7.5)); else if (act === 'run') run(r, ph * 11); else r.rest();
+    if (act === 'ride') { r.hipL.rotation.z = -.55; r.hipR.rotation.z = .55; r.shR.rotation.z = .55; r.shL.rotation.z = -.55; r.bodyG.rotation.z = Math.sin(tc * 9) * .02; }
+    if (act === 'stab') { r.hold('dagger', 1); const k = Math.max(0, Math.sin(tc * 7)); r.shR.rotation.z = 1.0 + k * 1.2; r.bodyG.rotation.z = -.05 - k * .06; }
+    if (act === 'fight') { r.hold(arg === 'sword' ? 'sword' : 'dagger', 1); r.shR.rotation.z = 1.5 + Math.sin(tc * 8) * .8; r.shL.rotation.z = -1.3 - Math.sin(tc * 8 + 2) * .6; r.bodyG.rotation.z = Math.sin(tc * 4) * .07; }
+    if (act === 'row') { const k = Math.sin(tc * 3.2); r.shR.rotation.z = 1.0 + k * .45; r.shL.rotation.z = -1.0 - k * .45; r.bodyG.rotation.x = k * .12; }
+    if (act === 'dig') { r.hold('shovel', 1); const k = Math.sin(tc * 4); r.shR.rotation.z = .6 + k * .5; r.bodyG.rotation.x = .1 + k * .08; }
+    if (act === 'carry') { r.shR.rotation.z = 1.25; r.shL.rotation.z = -1.25; r.bodyG.rotation.x = -.05; }
+    if (act === 'drag') { r.shR.rotation.z = .35; r.shL.rotation.z = -.35; r.bodyG.rotation.z = .1; }
+    if (act === 'kneel') { r.bodyG.position.y = -.16; r.hipL.rotation.z = -1.1; r.hipR.rotation.z = 1.1; }
+    if (act === 'pray') { r.bodyG.position.y = -.16; r.hipL.rotation.z = -1.1; r.hipR.rotation.z = 1.1; r.shR.rotation.z = .9; r.shL.rotation.z = -.9; r.headG.rotation.x = .1; }
     if (act === 'point') r.shR.rotation.z = 1.45 + Math.sin(tc * 3) * .04;
     if (act === 'wave') r.shR.rotation.z = 2.4 + Math.sin(tc * 9) * .35;
     if (act === 'hail') { r.shR.rotation.z = 2.4; r.shL.rotation.z = -2.4; }
@@ -106,11 +125,11 @@ export async function start() {
     if (act === 'shrug') { r.shR.rotation.z = .7; r.shL.rotation.z = -.7; r.headG.rotation.z = .12; }
     if (act === 'think') { r.shR.rotation.z = 2.6; r.headG.rotation.z = -.1; }
     if (act === 'cower') { r.bodyG.rotation.x = .15; r.shR.rotation.z = 2.0; r.shL.rotation.z = -2.0; r.bodyG.scale.y = .94; }
-    if (act === 'hold' && arg) { r.hold(arg, 1); if (arg === 'binoculars') { r.shR.rotation.z = 2.05; r.shL.rotation.z = -2.05; } else r.shR.rotation.z = .5; }
+    if (act === 'hold' && arg) { r.hold(arg, 1); if (arg === 'binoculars') { r.shR.rotation.z = 2.05; r.shL.rotation.z = -2.05; } else if (arg === 'lantern' || arg === 'torch') r.shR.rotation.z = 1.1; else if (arg === 'dagger' || arg === 'sword') r.shR.rotation.z = .9; else r.shR.rotation.z = .5; }
     // breathing: everyone sways a little (never stock-still)
     const b = tc * 2.2 + (c.who.length * 1.7); r.headG.rotation.z += Math.sin(b) * .02; r.shL.rotation.z += Math.sin(b * .9) * .035; r.shR.rotation.z -= Math.sin(b * .8 + 1) * .035;
   }
-  function hideAll() { for (const r of Object.values(RIG)) { r.rest(); r.root.visible = false; for (const k in r.props) r.drop(k); } puffs.forEach(p => p.visible = false); for (const S of Object.values(SETS)) S.group.visible = false; }
+  function hideAll() { for (const r of [...Object.values(RIG), ...Object.values(MOUNT)]) { r.rest(); r.root.visible = false; for (const k in r.props) r.drop(k); } puffs.forEach(p => p.visible = false); for (const S of Object.values(SETS)) S.group.visible = false; }
 
   // ---------- stage one frame: the set, the camera, the cast posed and placed (no drawing yet) ----------
   const isLie = c => String(c.action || '').split(':')[0] === 'lie';
@@ -121,6 +140,15 @@ export async function start() {
     r.root.quaternion.copy(qA.setFromAxisAngle(Y1, yaw)).multiply(qB.setFromAxisAngle(X1, -1.2)).multiply(qC.setFromAxisAngle(Z1, Math.PI / 2));
     // centre the body on its spot (the feet are the pivot) and lift it off the ground
     r.root.position.add(v(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(.75 * sc)); r.root.position.y += .06 * sc;
+  }
+  const ACT = c => String(c.action || 'stand').split(':');
+  // moving along the view's path (or from spot to spot): walkers, runners, draggers, and riders given somewhere to go
+  const moving = (c, view) => { const [a] = ACT(c); return ['walk', 'run', 'trot', 'drag'].includes(a) || (a === 'ride' && (!!c.to || (!!view.path && c.spot === 'path'))); };
+  // an animal (or a mount) shows its side to the camera, turned to the way it goes on screen (or c.facing)
+  function profile(r, c, sc, p0, p1) {
+    faceCam(r); let left = c.facing === 'left';
+    if (p0 && p1) { const a = p0.clone().project(camera), b = p1.clone().project(camera); if (Math.abs(b.x - a.x) > 1e-4) left = b.x < a.x; }
+    r.root.scale.set(left ? -sc : sc, sc, sc);
   }
   let HIDDEN = [];
   function stage(t, fix) {
@@ -149,24 +177,38 @@ export async function start() {
       const r = RIG[c.who], vt = c.vanish_word ? s.atW(c.vanish_word) : null, ap = c.appear_word ? s.atW(c.appear_word) : null;
       if (ap != null && t < ap) return;
       let k = 0; if (vt != null) { k = ss(vt, vt + .12, t); if (k >= 1) { puffAt(i, null, t - vt); return; } }
-      let pos2;
-      if ((c.action === 'walk' || c.action === 'run') && view.path && (c.spot == null || c.spot === 'path')) { const p = view.path(lin); pos2 = v(p[0], p[1], p[2]); }
-      else if ((c.action === 'walk' || c.action === 'run') && c.to) { const a = spotPos(s, view, c.spot, i, list.length, tgt), b = spotPos(s, view, c.to, i, list.length, tgt); pos2 = a.clone().lerp(b, lin); pos2.y = a.y; }
+      let pos2, p0 = null, p1 = null; const mv2 = moving(c, view);
+      if (mv2 && view.path && (c.spot == null || c.spot === 'path') && !c.to) { const p = view.path(lin), a = view.path(Math.max(0, lin - .02)), b = view.path(Math.min(1, lin + .02)); pos2 = v(p[0], p[1], p[2]); p0 = v(a[0], a[1], a[2]); p1 = v(b[0], b[1], b[2]); }
+      else if (mv2 && c.to) { const a = spotPos(s, view, c.spot, i, list.length, tgt), b = spotPos(s, view, c.to, i, list.length, tgt); pos2 = a.clone().lerp(b, lin); pos2.y = a.y; p0 = a; p1 = b; }
       else pos2 = spotPos(s, view, c.spot, i, list.length, tgt);
-      place(r, c, pos2, view, obj, s);
-      placed.push({ r, c, i, k, vt });
+      const M = mountOf(c);
+      if (M && ACT(c)[0] === 'ride') {   // the mount stands on the spot, the rider sits in its saddle
+        place(M, c, pos2, view, obj, s); M.bodyG.add(r.root); r.root.visible = true; r.root.position.copy(M.saddle).add(v(0, -.3, .02)); r.root.rotation.set(0, 0, 0); r.root.scale.setScalar(1);
+      } else place(r, c, pos2, view, obj, s);
+      placed.push({ r, c, i, k, vt, M: M && ACT(c)[0] === 'ride' ? M : null, p0, p1 });
     });
     // framing on a face: the camera comes in on the character's head, which sits at 40% of the frame (clear of the captions);
     // someone lying down is filmed from above
     const fr = s.frame, fo = fr && fr.type !== 'wide' && RIG[fr.on], foC = fo && list.find(c => c.who === fr.on), foLie = foC && isLie(foC);
     // pose everyone first (rest() clears the turn and scale), so the head is where it will be drawn
-    for (const { r, c } of placed) { pose(r, c, s, t, tc, t - s.t0); r.root.scale.setScalar(c.scale ?? 1); }
-    const turn = () => { for (const { r, c, i } of placed) {
+    for (const { r, c, M } of placed) { pose(r, c, s, t, tc, t - s.t0); if (M) { const pace = c.pace || (moving(c, view) ? 'run' : 'stand'); pose(M, { ...c, action: pace === 'gallop' ? 'run' : pace }, s, t, tc, t - s.t0); M.root.scale.setScalar(c.scale ?? 1); } else r.root.scale.setScalar(c.scale ?? 1); }
+    const turn = () => { for (const { r, c, i, M, p0, p1 } of placed) {
       const yaw = c.turn ?? 0;
+      if (M) { profile(M, c, c.scale ?? 1, p0, p1); continue; }
+      if (r.animal) { profile(r, c, c.scale ?? 1, p0, p1); continue; }
       if ((c.action === 'walk' || c.action === 'run') && view.path) { const p0 = view.path(Math.max(0, lin - .02)), p1 = view.path(Math.min(1, lin + .02)); r.root.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + yaw, 0); }
       else if ((c.action === 'walk' || c.action === 'run') && c.to) { const a = r.root.position, b = spotPos(s, view, c.to, i, list.length, tgt); r.root.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z) + yaw, 0); }
       else faceCam(r, yaw);
-      if (isLie(c)) { const p0 = r.userData0 || (r.userData0 = v(0, 0, 0)); p0.copy(r.root.position); layDown(r, c); }
+      if (isLie(c)) { const q0 = r.userData0 || (r.userData0 = v(0, 0, 0)); q0.copy(r.root.position); layDown(r, c); }
+    }
+    // carrying someone (held across the arms) or dragging them (laid on the ground behind, pulled along)
+    for (const { r, c, p0, p1 } of placed) { const [act, arg] = ACT(c); if ((act !== 'carry' && act !== 'drag') || !arg) continue;
+      const tp = placed.find(p => p.c.who === arg); if (!tp) continue; const T = tp.r, sc = c.scale ?? 1;
+      if (act === 'carry') { T.root.position.copy(r.root.position).add(v(0, .92 * sc, 0)); faceCam(T); const yw = T.root.rotation.y;
+        T.root.quaternion.copy(qA.setFromAxisAngle(Y1, yw)).multiply(qC.setFromAxisAngle(Z1, Math.PI / 2)); T.root.position.add(v(Math.sin(yw), 0, Math.cos(yw)).multiplyScalar(.22)).add(v(Math.cos(yw), 0, -Math.sin(yw)).multiplyScalar(.7 * sc)); }
+      else { camera.updateMatrixWorld(); const m = camera.matrixWorld.elements, right = v(m[0], 0, m[2]).normalize();
+        let sgn = 1; if (p0 && p1) { const a = p0.clone().project(camera), b = p1.clone().project(camera); sgn = b.x >= a.x ? 1 : -1; }
+        T.root.position.copy(r.root.position).addScaledVector(right, -sgn * .55 * sc); T.root.position.y = r.root.position.y; faceCam(T); layDown(T, tp.c); T.userData0 = null; }
     } };
     const unLay = () => { for (const { r, c } of placed) if (isLie(c) && r.userData0) r.root.position.copy(r.userData0); };
     turn();
@@ -217,11 +259,12 @@ export async function start() {
   // the parts of a character that must be in frame: the head with its hat (always), the whole body in a wide shot
   function needBoxes(ctx, samp) {
     const out = [], { placed, fo, fr } = ctx;
-    const who = fo && fo.root.visible ? placed.filter(p => p.r === fo) : placed.filter(p => p.r.root.visible && !(p.vt != null) && !((p.c.action === 'walk' || p.c.action === 'run') && samp !== 1));
+    const who = fo && fo.root.visible ? placed.filter(p => p.r === fo) : placed.filter(p => p.r.root.visible && !(p.vt != null) && !(moving(p.c, ctx.view) && samp !== 1));
     for (const { r, c } of who) {
       r.root.updateMatrixWorld(true);
-      out.push({ b: box3.clone().setFromObject(r.headG), head: true });
+      out.push({ b: box3.clone().setFromObject(r.headG), head: !r.animal });
       if (!fo && !isLie(c)) out.push({ b: box3.clone().setFromObject(r.bodyG), head: false });
+      const M = mountOf(c); if (!fo && M && M.root.visible) out.push({ b: box3.clone().setFromObject(M.bodyG), head: false });
     }
     return out;
   }

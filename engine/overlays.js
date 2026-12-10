@@ -161,7 +161,7 @@ const PILES = { 1: [[.5, .3, -.04]], 2: [[.3, .24, -.07], [.7, .3, .06]], 3: [[.
 export function cards(t, o, t0, t1, at, cast) {
   const items = (o.items || []).slice(0, 4), pos = PILES[items.length] || PILES[1];
   tint('rgba(6,8,14,A)', .5 * scrimK(t, t0, t1));
-  items.forEach((it, i) => { const tt = it.word && at ? at(it.word) - .06 : t0 + i * .5; const [px, py, rot] = pos[i]; const who = it.who && cast?.[it.who];
+  items.forEach((it, i) => { const tt = it.word && at ? at(it.word) - .06 : t0 + i * .5; const [px, py, rot] = pos[i]; const who = it.who && cast?.[it.who] && !cast[it.who].animal ? cast[it.who] : null;
     card1(t, tt, SW * px, SH * py, rot, it.label || who?.name, it.icon, t1, who ? headCanvas(it.who, who) : null); });
 }
 
@@ -196,7 +196,7 @@ export function portraits(t, o, t0, t1, at, cast) {
   const ids = (o.who || []).slice(0, 3), n = ids.length; if (!n) return; const out = outK(t, t1);
   tint('rgba(6,8,14,A)', .45 * scrimK(t, t0, t1));
   const w = n === 1 ? SW * .5 : n === 2 ? SW * .4 : SW * .3, gap = SW * .03, tot = n * w + (n - 1) * gap;
-  ids.forEach((id, i) => { const who = cast[id]; if (!who) return; const tt = (o.words?.[i] && at) ? at(o.words[i]) - .06 : t0 + i * .3; const [u, b] = bounceIn(t, tt); if (u <= 0) return;
+  ids.forEach((id, i) => { const who = cast[id]; if (!who || who.animal) return; const tt = (o.words?.[i] && at) ? at(o.words[i]) - .06 : t0 + i * .3; const [u, b] = bounceIn(t, tt); if (u <= 0) return;
     const cx = SW / 2 - tot / 2 + w / 2 + i * (w + gap), cy = SH * (n === 1 ? .3 : .28) + (i % 2 ? SH * .03 : 0), h = w * 1.3;
     ox.save(); ox.translate(cx, cy - (1 - u) * SH * .6 - out * SH * .7); ox.rotate((i - (n - 1) / 2) * .05 + (1 - u) * .2); ox.scale(b, b);
     paper(-w / 2, -h / 2, w, h, '#f4ecd8'); ox.fillStyle = '#c8b898'; ox.fillRect(-w * .42, -h * .44, w * .84, h * .64); ox.strokeStyle = INK; ox.lineWidth = 4; ox.strokeRect(-w * .42, -h * .44, w * .84, h * .64);
