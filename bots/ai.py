@@ -53,7 +53,7 @@ def research(job, topic=None):
 - Not one we already made: {json.dumps(done)}.
 - Prefer stories with people who vanish, impossible clues, objects left behind, a date and a place.
 Answer JSON: {{"topic": "short name with year", "why": "one line", "candidates": ["two other options"]}}''', SYS, want_json=True, temperature=1.0)
-        topic = pick['topic']; print('topic:', topic, '-', pick.get('why'))
+        topic = re.split(r'\s+[-–—:]\s+', pick['topic'])[0][:80]; print('topic:', topic, '-', pick.get('why'))
     q = f'''Research this history mystery for a 50-second Short: {topic}.
 Find: what happened (date, place with latitude/longitude, the people with names and roles), the strangest verifiable details
 (objects left behind, times, numbers, quotes), what investigators found, the main theories, what is legend versus fact,
@@ -79,7 +79,9 @@ JSON shape: {{"topic": "", "year": 0, "date": "YYYY-MM-DD or empty", "place": ""
 # ---------- bot 2: the writer ----------
 def write(job):
     r = rd(job, 'research.json')
-    s = ask(f'''Write the narration for a Paper Mysteries Short about: {r["topic"]}.
+    fix = ''
+    for k in range(3):
+        s = ask(f'''Write the narration for a Paper Mysteries Short about: {r["topic"]}.
 RESEARCH: {json.dumps(r, ensure_ascii=False)}
 CHANNEL RULES:\n{knowledge("RETENTION.md", "SKILL.md")}
 Write 11 to 14 lines, 115 to 140 words in total (45-55 s spoken). Line 1 is the strangest fact, NO date or place in it; the date
@@ -87,7 +89,11 @@ and place come in line 2. Each line a short spoken sentence (5-14 words); each b
 loop by the middle; theories near the end; the LAST line is a direct question to the viewer. Only facts from the research;
 mark legend as "one story says". Write numbers as digits in "text" and spelled out in "say" (e.g. text "In 1872," say "In
 eighteen seventy-two,"). Pick 6-10 caption keywords (single words that appear in the lines: names, numbers, shocking words).
-JSON: {{"title_idea": "", "lines": [{{"id": "l1", "text": "", "say": ""}}], "keywords": [], "music_key": "D minor"}}''', SYS, want_json=True, temperature=.9)
+JSON: {{"title_idea": "", "lines": [{{"id": "l1", "text": "", "say": ""}}], "keywords": [], "music_key": "D minor"}}''' + fix, SYS, want_json=True, temperature=.9)
+        n = sum(len(l.get('text', '').split()) for l in s.get('lines', []))
+        bad = ([f'it has {n} words: it must have 115 to 140'] if not 115 <= n <= 140 else []) + ([] if s.get('lines') and s['lines'][-1].get('text', '').strip().endswith('?') else ['the last line must be a question to the viewer'])
+        if not bad: break
+        print('writer: ' + '; '.join(bad)); fix = '\nYOUR LAST SCRIPT WAS WRONG: ' + '; '.join(bad) + '. Write it again, fixing that.\nLAST SCRIPT: ' + json.dumps(s.get('lines', []), ensure_ascii=False)
     for i, l in enumerate(s['lines']): l['id'] = f'l{i + 1}'; l.setdefault('say', l['text'])
     n = sum(len(l['text'].split()) for l in s['lines']); print('words:', n)
     wr(job, 'script.json', s)
@@ -162,7 +168,8 @@ LESSONS FROM EARLIER FILMS:\n{lessons}
 JSON: {{"shots": [{{"line": "l1", "from_word": "word", "shows": "", "set": "", "view": "", "mood": "", "cast": [{{"who": "", "spot": "", "emo": "",
 "look": [0, 0], "action": "stand", "mount_col": "", "emo2": "", "emo2_word": "", "vanish_word": ""}}], "camera": {{"move": "push_in", "handheld": 1,
 "shake_word": ""}}, "frame": {{"type": "medium", "on": ""}}, "overlay": {{"type": "map", "...": "..."}}, "fx": [], "sfx": [{{"type": "", "word": ""}}]}}],
-"add_cast": {{"id": {{"...": "only if the words show someone the cast lacks: same fields as the cast"}}}}}}'''
+"add_cast": {{"new_id": {{"...": "only if the words show someone the cast lacks: same fields as the cast"}},
+ "existing_id": {{"role": "only to say what an existing character also is, e.g. farmer, witness"}}}}}}'''
     best = None; errs = []
     def shots_of(out):
         """the shot list, whatever shape a smaller model wraps it in"""
@@ -180,11 +187,13 @@ JSON: {{"shots": [{{"line": "l1", "from_word": "word", "shows": "", "set": "", "
         if last: ask_now += '\n\nYOUR LAST SHOT LIST (revise it: keep what works, change what the errors and notes say):\n' + json.dumps({'shots': last}, ensure_ascii=False)
         if errs: ask_now += '\n\nTHE CHECKER FOUND THESE ERRORS IN IT, FIX THEM ALL:\n' + '\n'.join(errs[:40])
         try: out = ask(ask_now, SYS, want_json=True, temperature=.7 if k == 0 and not last else .35)
-        except Exception as e: print(f'director round {k + 1}: no answer ({str(e)[:200]})'); out = None
+        except (Exception, SystemExit) as e: print(f'director round {k + 1}: no answer ({str(e)[:200]})'); continue   # keep the best plan and its errors
         shots = shots_of(out)
         if not shots: errs = ['Your answer had no "shots" list. Answer with JSON {"shots": [...]} exactly as shown.']; print(f'director round {k + 1}: no shot list'); continue
         # the director may add a character the cast bot forgot ("add_cast": {id: {...}}), never replace one
         for cid, cv in ((out.get('add_cast') if isinstance(out, dict) else None) or {}).items():
+            if isinstance(cv, dict) and cid in c['cast'] and cv.get('role') and set(cv) <= {'role', 'name'}:   # say what an existing character is
+                c['cast'][cid]['role'] = f"{c['cast'][cid].get('role', '')}; {cv['role']}".strip('; '); print('  director set role of', cid); wr(job, 'cast.json', c); continue
             if isinstance(cv, dict) and cid not in c['cast']:
                 for f, vals in (('kind', kinds), ('hat', CAT['cast']['hat']), ('hairStyle', CAT['cast']['hairStyle'])):
                     if cv.get(f) not in vals: cv[f] = vals[0]

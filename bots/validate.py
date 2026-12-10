@@ -205,7 +205,7 @@ def follow_words(film, cat):
         for trig, need in ROLES:
             m = re.search(r'\b(' + trig + r')\b', said)
             if m and not any(re.search(need, who_text(x)) or re.search(need, view_text(x)) for x in pair):
-                E.append(f'shot {i}: the words mention "{m.group(1)}": show them: a cast member whose name or role says so (add one to the cast if needed), in this shot')
+                E.append(f'shot {i}: the words mention "{m.group(1)}": show them in this shot: a cast member whose name or role says so. If an existing character is one, say so with "add_cast": {{"their_id": {{"role": "{m.group(1)}"}}}}; otherwise add a new character')
         for trig, kind in ANIMALS:
             m = re.search(r'\b(' + trig + r')\b', said)
             if m and not any(kind in kinds(x) or re.search(kind if kind != 'dog' else 'dog|hound', view_text(x)) for x in pair):

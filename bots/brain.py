@@ -9,6 +9,8 @@ BRAIN = os.environ.get('BRAIN', 'gemini')
 PREFER = [m.strip() for m in os.environ.get('GEMINI_MODEL', '').split(',') if m.strip()]
 _models = None
 BAD = set()   # models that answered 404 in this run
+NOCAP = set()   # models that refuse a maxOutputTokens setting
+PARSE = {}   # model -> unreadable answers in a row
 ALLOW_LITE = os.environ.get('ALLOW_LITE', '') == '1'   # 1 = creative steps may fall back to Lite models (lower quality)
 
 class QuotaOut(BaseException):
@@ -35,7 +37,7 @@ def models():
             for m in ms:
                 n = m['name'].split('/')[-1]
                 if 'generateContent' not in m.get('supportedGenerationMethods', []) or not re.search(r'flash|pro', n): continue
-                if re.search(r'image|tts|audio|live|embed|thinking|exp', n): continue
+                if not n.startswith('gemini-') or re.search(r'image|tts|audio|live|embed|thinking|exp|customtools|robotics|computer', n): continue
                 found.append(n)
             # newest version first; within a version the full Flash before Lite, stable names before previews and dated ones
             found.sort(key=lambda n: ('pro' in n, -_ver(n), 'lite' in n, 'preview' in n, len(n)))   # Flash first: Pro is only for strong asks
@@ -110,7 +112,8 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
             if BRAIN == 'gemini': out = _gemini(model, prompt, system, want_json and not search, search, images, temperature)
             else: out = _openai(prompt, system, want_json, images, temperature)
             if search: return out
-            return parse_json(out) if want_json else out
+            res = parse_json(out) if want_json else out
+            PARSE[model] = 0; print(f'  brain: answered by {model}'); return res
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf8', 'replace'); last = f'{model}: {e.code} {body[:600]}'
             if BRAIN == 'gemini' and e.code in (400, 403, 404) and ('not found' in body.lower() or 'no longer available' in body or e.code == 404 or 'not supported' in body.lower()):
@@ -129,8 +132,10 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
                 print(f'  brain: {model} out of quota, resting {"for this run" if rest > 3000 else f"{rest:.0f} s"}; next model'); continue
             fails += 1; wait = min(60, 10 * fails)
         except (json.JSONDecodeError, KeyError, IndexError, urllib.error.URLError, TimeoutError) as e:
-            last = repr(e)[:600]; fails += 1; wait = 5
-        if fails > 6: break
+            last = f'{model}: ' + repr(e)[:600]; fails += 1; wait = 5
+            PARSE[model] = PARSE.get(model, 0) + 1
+            if PARSE[model] >= 2 and BRAIN == 'gemini': COOL[model] = time.time() + 600; print(f'  brain: {model} gave {PARSE[model]} unreadable answers; trying another model'); PARSE[model] = 0
+        if fails > 8: break
         print(f'  brain retry {fails}: {last}'); time.sleep(wait)
     raise SystemExit(f'the brain did not answer: {last}\nIf this says quota: the free Gemini quota is used up for now; run again later (it resets daily), or see SETUP-IPHONE.md for another free AI.')
 
@@ -141,11 +146,18 @@ def _gemini(model, prompt, system, want_json, search, images, temperature):
     key = os.environ['GEMINI_API_KEY']
     parts = [{'inline_data': _img(p)} for p in images] + [{'text': prompt}]
     body = {'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'temperature': temperature}}
+    if model not in NOCAP: body['generationConfig']['maxOutputTokens'] = 32768   # shot lists are long: never cut them off
     if system: body['system_instruction'] = {'parts': [{'text': system}]}
     if want_json: body['generationConfig']['responseMimeType'] = 'application/json'
     if search: body['tools'] = [{'google_search': {}}]
-    r = _post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', body, {'x-goog-api-key': key})
-    cand = r['candidates'][0]; text = ''.join(p.get('text', '') for p in cand['content']['parts'])
+    try: r = _post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', body, {'x-goog-api-key': key})
+    except urllib.error.HTTPError as e:
+        if e.code != 400 or 'maxOutputTokens' not in body['generationConfig']: raise
+        NOCAP.add(model); body['generationConfig'].pop('maxOutputTokens')
+        r = _post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', body, {'x-goog-api-key': key})
+    cand = r['candidates'][0]
+    if cand.get('finishReason') == 'MAX_TOKENS': print(f'  brain: {model} hit its answer length limit')
+    text = ''.join(p.get('text', '') for p in cand['content']['parts'])
     if search:
         meta = cand.get('groundingMetadata', {})
         src = [{'title': c['web'].get('title', ''), 'url': c['web'].get('uri', '')} for c in meta.get('groundingChunks', []) if 'web' in c]
