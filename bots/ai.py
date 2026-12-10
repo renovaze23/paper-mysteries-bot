@@ -9,7 +9,9 @@
 #   python bots/ai.py teach    <job>           bot 12: writes what went wrong into knowledge/LESSONS-auto.md
 import json, os, sys, re, datetime, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brain import ask, knowledge, SearchUnavailable
+from brain import ask as _ask, knowledge, SearchUnavailable, QuotaOut
+# writing, directing, inspecting and judging need a strong model; only the packager and the teacher may use a light one
+def ask(*a, **k): return _ask(*a, strong=k.pop('strong', True), **k)
 import validate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -203,6 +205,7 @@ JSON: {{"shots": [{{"line": "l1", "from_word": "word", "shows": "", "set": "", "
     film, errs = best
     wr(job, 'film.json', film)
     if errs: wr(job, 'film_errors.json', errs)
+    elif os.path.exists(os.path.join(job, 'film_errors.json')): os.remove(os.path.join(job, 'film_errors.json'))
 
 # ---------- bot 6: the inspector ----------
 def inspect(job, sheet):
@@ -269,7 +272,7 @@ Topic: {r["topic"]}. Sources: {json.dumps(r.get("sources", [])[:5])}
 - tags: 12-18 tags; start with: history, mystery, unsolved mysteries, history mysteries, paper mysteries, animated history,
   history shorts, true story; then topic tags (names, place, year).
 - pinned: a pinned comment that adds one extra surprising fact and asks viewers for their theory, with one emoji.
-JSON: {{"title": "", "description": "", "tags": [], "pinned": ""}}''', SYS, want_json=True, temperature=.8)
+JSON: {{"title": "", "description": "", "tags": [], "pinned": ""}}''', SYS, want_json=True, temperature=.8, strong=False)
     p['title'] = p['title'][:95]; p['category'] = '27'   # Education
     wr(job, 'upload.json', p)
 
@@ -280,7 +283,7 @@ def teach(job):
     t = ask(f'''You keep the studio's lessons. From this film's checks, write 1 to 5 short, general, reusable lessons for the
 director (what to do differently next time), only ones not already in the existing lessons. Notes: {json.dumps(notes, ensure_ascii=False)[:12000]}
 EXISTING LESSONS:\n{knowledge("LESSONS-auto.md")[-5000:]}
-JSON: {{"lessons": ["..."]}}''', SYS, want_json=True, temperature=.3)
+JSON: {{"lessons": ["..."]}}''', SYS, want_json=True, temperature=.3, strong=False)
     ls = [l for l in t.get('lessons', []) if l.strip()]
     if ls:
         p = os.path.join(ROOT, 'knowledge', 'LESSONS-auto.md'); new = not os.path.exists(p)
@@ -289,7 +292,7 @@ JSON: {{"lessons": ["..."]}}''', SYS, want_json=True, temperature=.3)
             f.write(f'\n## {datetime.date.today()} {rd(job, "research.json", {}).get("topic", "")}\n' + ''.join(f'- {l}\n' for l in ls))
     print('lessons:', ls)
 
-if __name__ == '__main__':
+def main():
     cmd, job = sys.argv[1], sys.argv[2]; rest = sys.argv[3:]
     if cmd == 'research': research(job, ' '.join(rest) or None)
     elif cmd == 'write': write(job)
@@ -300,3 +303,8 @@ if __name__ == '__main__':
     elif cmd == 'package': package(job)
     elif cmd == 'teach': teach(job)
     else: raise SystemExit('unknown step ' + cmd)
+
+if __name__ == '__main__':
+    try: main()
+    except QuotaOut as e:
+        print(f'\nWAITING FOR THE AI: {e}\nThe film is not made with a weaker model: it continues when the free quota resets.'); sys.exit(76)

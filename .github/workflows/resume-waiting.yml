@@ -1,0 +1,33 @@
+# Runs by itself every day just after Google resets the free AI quota (midnight Pacific time = 07:00-08:00 UTC).
+# A film that stopped because the strong AI models were out of quota is on data/waiting.json; this starts each one again
+# from where it stopped. Nothing to do by hand (you can also run it from the Actions tab).
+name: Continue waiting films
+on:
+  schedule:
+    - cron: '37 8 * * *'
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+concurrency: { group: resume-waiting, cancel-in-progress: false }
+jobs:
+  resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start every waiting film again
+        run: |
+          [ -s data/waiting.json ] || { echo "no film is waiting"; exit 0; }
+          python3 - <<'PY'
+          import json, subprocess, os, time
+          w = json.load(open('data/waiting.json')); repo = os.environ['GITHUB_REPOSITORY']
+          for x in w:
+              if time.time() - x.get('since', 0) > 3.5 * 86400:   # its saved work has expired: it cannot be continued
+                  print(f"::warning::{x['job']} waited too long and its saved work expired; make it again"); continue
+              body = {'event_type': 'make-film-continue', 'client_payload': {'resume': x['job'], 'resume_run': x['run'], 'topic': x.get('topic', ''), 'notes': x.get('notes', '')}}
+              subprocess.run(['gh', 'api', '-X', 'POST', f'repos/{repo}/dispatches', '--input', '-'], input=json.dumps(body).encode(), check=True)
+              print('continuing', x['job'])
+          json.dump([], open('data/waiting.json', 'w'))
+          PY
+          git config user.name "paper-mysteries-bot" && git config user.email "bot@users.noreply.github.com"
+          git add data/waiting.json && git commit -qm "Continue waiting films" && git push -q || true

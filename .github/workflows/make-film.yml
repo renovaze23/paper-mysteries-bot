@@ -27,6 +27,7 @@ jobs:
       BRAIN_URL: ${{ vars.BRAIN_URL }}
       BRAIN_MODEL: ${{ vars.BRAIN_MODEL }}
       BRAIN_KEY: ${{ secrets.BRAIN_KEY }}
+      ALLOW_LITE: ${{ vars.ALLOW_LITE }}
       LIB: ${{ github.workspace }}/lemo-opuscar
       WORKERS: ${{ vars.WORKERS }}
       RENDER_Q: ${{ vars.RENDER_Q || 'ss=1.5' }}
@@ -66,7 +67,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           mkdir -p "engine/jobs/$JOB" && gh run download "$RESUME_RUN" -R "$GITHUB_REPOSITORY" -n "work-$JOB" -D "engine/jobs/$JOB"
-          ls "engine/jobs/$JOB/out/chunks" | wc -l
+          echo "chunks so far: $(ls "engine/jobs/$JOB/out/chunks" 2>/dev/null | wc -l)"
       - name: Make the film (all bots)
         id: make
         run: |
@@ -75,11 +76,25 @@ jobs:
           [ -n "$NOTES" ] && set -- "$@" --notes "$NOTES"
           ec=0; python bots/run.py "$JOB" "$@" || ec=$?
           if [ $ec = 75 ]; then echo "more=yes" >> "$GITHUB_OUTPUT"; echo "::notice::Not finished in time: a continue run takes over"; exit 0; fi
+          if [ $ec = 76 ]; then echo "wait=yes" >> "$GITHUB_OUTPUT"; echo "::notice::The free AI quota is used up for today. The film is NOT made with a weaker AI: it continues automatically after the quota resets (about 08:30 UTC)."; exit 0; fi
           exit $ec
       - name: Keep the work so far (for a continue run, or a retry after a failure)
-        if: steps.make.outputs.more == 'yes' || failure()
+        if: steps.make.outputs.more == 'yes' || steps.make.outputs.wait == 'yes' || failure()
         uses: actions/upload-artifact@v4
-        with: { name: 'work-${{ env.JOB }}', path: 'engine/jobs/${{ env.JOB }}', retention-days: 2, include-hidden-files: true }
+        with: { name: 'work-${{ env.JOB }}', path: 'engine/jobs/${{ env.JOB }}', retention-days: 4, include-hidden-files: true }
+      - name: Put the film on the waiting list (it continues after the AI quota resets)
+        if: steps.make.outputs.wait == 'yes'
+        run: |
+          python3 - <<'PY'
+          import json, os, time
+          p = 'data/waiting.json'; os.makedirs('data', exist_ok=True)
+          w = json.load(open(p)) if os.path.exists(p) else []
+          w = [x for x in w if x['job'] != os.environ['JOB']] + [{'job': os.environ['JOB'], 'run': os.environ['GITHUB_RUN_ID'],
+               'topic': os.environ.get('TOPIC', ''), 'notes': os.environ.get('NOTES', ''), 'since': int(time.time())}]
+          json.dump(w, open(p, 'w'), indent=1)
+          PY
+          git config user.name "paper-mysteries-bot" && git config user.email "bot@users.noreply.github.com"
+          git add data/waiting.json && git commit -qm "Film $JOB waits for the AI quota" && (git pull -q --rebase && git push -q || (sleep 5; git pull -q --rebase && git push -q))
       - name: Start the continue run
         if: steps.make.outputs.more == 'yes'
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -88,7 +103,7 @@ jobs:
             '{event_type: "make-film-continue", client_payload: {resume: $r, resume_run: $rr, topic: $t, notes: $n}}' \
             | gh api -X POST "repos/$GITHUB_REPOSITORY/dispatches" --input -
       - name: Keep the film and the check sheets (7 days)
-        if: always() && steps.make.outputs.more != 'yes'
+        if: always() && steps.make.outputs.more != 'yes' && steps.make.outputs.wait != 'yes'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.JOB }}
@@ -100,7 +115,7 @@ jobs:
             engine/jobs/${{ env.JOB }}/out/qa/*.jpg
             engine/jobs/${{ env.JOB }}/out/qa/*.png
       - name: Save the film's plan, history and lessons to the repo
-        if: always() && steps.make.outputs.more != 'yes'
+        if: always() && steps.make.outputs.more != 'yes' && steps.make.outputs.wait != 'yes'
         run: |
           mkdir -p films-made/$JOB && cp engine/jobs/$JOB/*.json films-made/$JOB/ 2>/dev/null || true
           cp engine/jobs/$JOB/sheet_*.jpg films-made/$JOB/ 2>/dev/null || true
@@ -108,6 +123,6 @@ jobs:
           git add films-made data knowledge/LESSONS-auto.md 2>/dev/null || true
           git commit -qm "Film $JOB: plan, history, lessons" && git pull -q --rebase && git push -q || echo "nothing to save"
       - name: Put the film in Releases (save it on your phone from there)
-        if: success() && steps.make.outputs.more != 'yes'
+        if: success() && steps.make.outputs.more != 'yes' && steps.make.outputs.wait != 'yes'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python .github/scripts/release.py "$JOB"

@@ -8,7 +8,12 @@ up, sc, st, rs = rd('upload.json', {}), rd('score.json', {}), rd('status.json', 
 if not os.path.exists(os.path.join(J, 'final.mp4')): sys.exit('no final.mp4')
 tags = ', '.join(up.get('tags', []))
 srcs = '\n'.join(f"- [{s.get('title') or s.get('url')}]({s.get('url')})" if isinstance(s, dict) else f'- {s}' for s in (rs.get('sources') or [])[:6])
-body = f"""## {up.get('title', job)}
+why = st.get('not_ready_why') or []
+ready = st.get('ready', not why) and not why
+warn = '' if ready else ("> [!WARNING]\n> **NOT READY: watch it before posting.** " + '; '.join(why or ['a check failed']) + '.\n'
+       "> To try again: Actions > **1. Make a film** > Run workflow, with the same topic.\n"
+       + ''.join(f"> - {e}\n" for e in (st.get('checker_left') or [])[:8]) + '\n')
+body = f"""{warn}## {up.get('title', job)}
 
 **Save the video:** tap **final.mp4** below, then the share button, then **Save Video** (or Save to Files).
 
@@ -38,7 +43,7 @@ YouTube settings: Shorts, category **Education**, not made for kids, altered con
 </details>
 """
 nf = os.path.join(J, 'release.md'); open(nf, 'w').write(body)
-title = f"{job}: {up.get('title', '')}"[:120]
+title = (('' if ready else 'NOT READY · ') + f"{job}: {up.get('title', '')}")[:120]
 subprocess.run(['gh', 'release', 'delete', job, '-y', '-R', os.environ['GITHUB_REPOSITORY']], capture_output=True)
 subprocess.run(['gh', 'release', 'create', job, os.path.join(J, 'final.mp4'), '--draft', '--title', title, '--notes-file', nf,
                 '-R', os.environ['GITHUB_REPOSITORY']], check=True)

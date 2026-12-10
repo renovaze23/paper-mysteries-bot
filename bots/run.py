@@ -16,6 +16,8 @@ rd = lambda n, d=None: json.load(open(os.path.join(JOB, n))) if has(n) else d
 def sh(*cmd, env=None, ok=(0,)):
     print('$', ' '.join(str(c) for c in cmd), flush=True)
     r = subprocess.run([str(c) for c in cmd], env={**os.environ, 'LIB': LIB, **(env or {})})
+    if r.returncode == 76:   # the strong AI models are out of free quota: stop here; the workflow continues the film tomorrow
+        status(stage='waiting for the AI quota (continues automatically)'); print('WAITING'); sys.exit(76)
     if r.returncode not in ok: raise SystemExit(f'step failed ({r.returncode}): {cmd[1] if len(cmd) > 1 else cmd[0]}')
     return r.returncode
 def step(name): print(f'\n===== {name} =====', flush=True)
@@ -73,8 +75,13 @@ if not has('upload.json'):   # no AI answer: a plain title and description from 
                'tags': ['history', 'mystery', 'unsolved mysteries', 'paper mysteries', 'animated history', 'history shorts', topic], 'pinned': ''},
               open(os.path.join(JOB, 'upload.json'), 'w'), indent=1)
 sc = rd('score.json', {}).get('total', 0); audio_ok = rd('qa_audio.json', {}).get('pass', False)
-ready = sc >= PASS and audio_ok and gate == 0
-status(score=sc, audio_pass=audio_ok, picture_pass=gate == 0, ready=ready, stage='rendered')
+sys.path.insert(0, HERE); import validate   # what the checker still finds in the film as rendered
+left = validate.check(rd('film.json'), json.load(open(os.path.join(ENG, 'catalog.json'))))
+why = ([f'score {sc}/100 is under {PASS}'] if sc < PASS else []) + (['the judge could not score it'] if rd('score.json', {}).get('unjudged') else []) \
+    + ([] if audio_ok else ['the sound check failed']) + ([] if gate == 0 else ['the picture check failed']) \
+    + ([f'{len(left)} shot-list problems were left unfixed'] if len(left) > 3 else [])
+ready = not why
+status(score=sc, audio_pass=audio_ok, picture_pass=gate == 0, ready=ready, not_ready_why=why, checker_left=left[:12], stage='rendered')
 step('11 history')   # remember the topic, so a later film never repeats it (the film goes to a draft Release; you post it yourself)
 hp = os.path.join(ROOT, 'data', 'history.json'); os.makedirs(os.path.dirname(hp), exist_ok=True)
 hist = json.load(open(hp)) if os.path.exists(hp) else []

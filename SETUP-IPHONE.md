@@ -24,8 +24,9 @@ Never paste a key into a chat: keys go only into GitHub **secrets**, which nobod
    Films are **drafts**, visible only to you when signed in.
 2. Open the newest draft → tap **final.mp4** → **Share** → **Save Video**. It goes to Photos.
 3. The same page has the **Title, Description, Tags** and the **Comment to pin**, ready to copy into the YouTube app.
-   Also shown: the score (pass mark 80) and the sound and picture checks. If the picture check says FAIL, watch the film
-   before posting.
+   Also shown: the score (pass mark 80) and the sound and picture checks.
+   A film whose title starts with **NOT READY** missed a check (score under 80, sound or picture check failed, or the picture
+   doesn't follow the words). The page says why in a yellow box. Watch it before posting, or make it again with the same topic.
 4. YouTube settings when you post: Shorts, category **Education**, not made for kids, altered content **No**.
 
 ## 4. Several films at once, or on a timetable
@@ -46,12 +47,18 @@ It starts at 02:00 UTC on those days; the films are in Releases a few hours late
 ## Good to know
 - **Free.** The repository is public, so GitHub minutes are unlimited. Your secrets stay secret. Gemini's free tier is
   limited per minute and per day: the bots wait, retry and switch models by themselves.
+- **Out of free AI for today?** Writing, directing and judging only use Gemini's strong models, never the weak "Lite" ones
+  (those made the poor films). If the strong models are used up, the run ends green with the note *"The free AI quota is used
+  up for today"* and the film waits. The **Continue waiting films** workflow starts it again by itself the next morning
+  (08:37 UTC), from where it stopped. Nothing to do. To allow the Lite models anyway, add the variable `ALLOW_LITE` = `1`.
 - **Long films.** GitHub stops any run after 6 hours. If a film is still rendering after about 5 hours, the bot saves the
   finished parts and starts a **continue run** by itself (a second "1. Make a film" run appears). Nothing to do.
 - **A film that didn't reach Releases?** **Actions → 3. Find a missing film → Run workflow** puts the latest made film there
   (films are kept 7 days).
 - **Without Claude.** None of this needs a Claude subscription. To use another free AI, add the variables `BRAIN` = `openai`,
   `BRAIN_URL`, `BRAIN_MODEL`, and the secret `BRAIN_KEY` (any OpenAI-compatible service, such as Groq or OpenRouter).
-- **Sets.** The bots can only film what the engine can draw: island lighthouse, period interiors, open sea with ships,
-  snowy village, old Rome. Topics are picked to fit.
+- **Sets.** The bots can only film what the engine can draw: island lighthouse, period interiors, open sea with ships and
+  boats, snowy village, old Rome, an old town (streets, alleys, square, road, forest) and a manor house (study, hall, dining
+  room, bedroom). People can ride horses and mules, carry or drag a body, fight, row, dig and pray, and wear masks and hoods.
+  Topics are picked to fit.
 - **Render settings.** The variable `RENDER_Q` sets the picture quality: `ss=1.5` (default) or `ss=2` (sharper, slower).

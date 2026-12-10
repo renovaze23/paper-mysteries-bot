@@ -9,6 +9,18 @@ BRAIN = os.environ.get('BRAIN', 'gemini')
 PREFER = [m.strip() for m in os.environ.get('GEMINI_MODEL', '').split(',') if m.strip()]
 _models = None
 BAD = set()   # models that answered 404 in this run
+ALLOW_LITE = os.environ.get('ALLOW_LITE', '') == '1'   # 1 = creative steps may fall back to Lite models (lower quality)
+
+class QuotaOut(BaseException):
+    """every strong model is out of its daily free quota: the film waits for tomorrow's quota instead of being planned by a weak
+    model. A BaseException so no bot's `except Exception` swallows it; ai.py exits with code 76 and the workflow resumes later."""
+
+def strong_models():
+    """the models good enough to write, direct, inspect and judge: Pro (newest first), then full Flash; never Lite"""
+    ms = models(); weak = lambda n: 'lite' in n or 'gemma' in n or 0 < _ver(n) < 2.5
+    pro = [m for m in ms if 'pro' in m and not weak(m)]; flash = [m for m in ms if 'pro' not in m and not weak(m)]
+    pro.sort(key=lambda n: (-_ver(n), 'preview' in n, len(n)))
+    return list(dict.fromkeys([m for m in PREFER if not weak(m)] + pro + flash)) or ms
 
 def _ver(name):
     m = re.search(r'gemini-(\d+(?:\.\d+)?)', name); return float(m.group(1)) if m else 0
@@ -22,11 +34,11 @@ def models():
             with urllib.request.urlopen(req, timeout=60) as r: ms = json.loads(r.read()).get('models', [])
             for m in ms:
                 n = m['name'].split('/')[-1]
-                if 'generateContent' not in m.get('supportedGenerationMethods', []) or 'flash' not in n: continue
+                if 'generateContent' not in m.get('supportedGenerationMethods', []) or not re.search(r'flash|pro', n): continue
                 if re.search(r'image|tts|audio|live|embed|thinking|exp', n): continue
                 found.append(n)
             # newest version first; within a version the full Flash before Lite, stable names before previews and dated ones
-            found.sort(key=lambda n: (-_ver(n), 'lite' in n, 'preview' in n, len(n)))
+            found.sort(key=lambda n: ('pro' in n, -_ver(n), 'lite' in n, 'preview' in n, len(n)))   # Flash first: Pro is only for strong asks
         except Exception as e: print('  (could not list the models:', e, ')')
         _models = list(dict.fromkeys(PREFER + found + ['gemini-flash-latest', 'gemini-flash-lite-latest']))
         print('  brain models:', ', '.join(_models[:6]))
@@ -71,16 +83,20 @@ def _pace():   # the free tier allows about 10 requests a minute: keep 7 s betwe
 def _retry_after(body):
     m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', body); return float(m.group(1)) if m else None
 
-def ask(prompt, system=None, want_json=False, search=False, images=(), temperature=0.8, budget=900):
+def ask(prompt, system=None, want_json=False, search=False, images=(), temperature=0.8, budget=900, strong=False):
     """ask the brain; returns text, or parsed JSON with want_json. search=True lets Gemini look things up on Google
     (grounding) and returns (text, sources). images: paths of JPEG/PNG files to look at.
     Out of quota (429): that model rests for the delay Google asks (a whole run if its daily or free quota is used up) and
-    the next model is tried; when every model rests, it waits for the first to come back. Gives up after `budget` seconds."""
+    the next model is tried; when every model rests, it waits for the first to come back. Gives up after `budget` seconds.
+    strong=True: only Pro and full Flash models (see strong_models); when they are all out for the day, raises QuotaOut."""
+    strong = strong and BRAIN == 'gemini' and not ALLOW_LITE
     t_end, last, fails, search_429 = time.time() + budget, None, 0, set()
     while time.time() < t_end:
         if BRAIN == 'gemini':
-            ms = [m for m in models() if m not in BAD]
+            ms = [m for m in (strong_models() if strong else models()) if m not in BAD]
             if not ms: break
+            if strong and all(COOL.get(m, 0) - time.time() > 3 * 3600 for m in ms):
+                raise QuotaOut('the strong AI models are out of free quota for today: ' + ', '.join(ms[:4]))
             ready = [m for m in ms if COOL.get(m, 0) <= time.time() and m not in search_429]
             if not ready and search and search_429: raise SearchUnavailable('every model refused the search')
             if not ready:
