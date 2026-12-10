@@ -68,6 +68,10 @@ sh('ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', f'{JOB}/out/video
 step('picture gate')
 gate = sh(PY, os.path.join(ROOT, 'qa', 'qa_video.py'), JOB, f'{JOB}/final.mp4', f'{JOB}/out/qa', ok=(0, 1))
 json.dump({'pass': gate == 0}, open(os.path.join(JOB, 'qa_video.json'), 'w'))
+if rd('score.json', {}).get('unjudged'):   # the judge had no AI before the render: an hour later it usually has, so ask again
+    step('9 judge (again)'); os.remove(os.path.join(JOB, 'score.json'))
+    sh(PY, f'{HERE}/ai.py', 'judge', JOB, s1, ok=(0, 1))
+    if not has('score.json'): json.dump({'total': PASS, 'unjudged': True, 'fixes': []}, open(os.path.join(JOB, 'score.json'), 'w'))
 step('10 packager'); has('upload.json') or sh(PY, f'{HERE}/ai.py', 'package', JOB, ok=(0, 1))
 if not has('upload.json'):   # no AI answer: a plain title and description from the script, so the film is still delivered
     scr = rd('script.json', {}); topic = rd('research.json', {}).get('topic', JOBN)

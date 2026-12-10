@@ -9,7 +9,7 @@ const cat = await page.evaluate(() => window.CATALOG); await browser.close(); cl
 cat.cast = {
   kind: ['suit', 'oilskin', 'shirt', 'reefer', 'dress', 'gown', 'habit', 'jerkin', 'jersey', 'jockey', 'flapper', 'robe', 'vestment', 'dalmatic'],
   animal_kind: ['horse', 'mule', 'dog'],   // a cast entry with one of these kinds is an animal: it can walk/trot/run/stand/lie and be ridden (ride:<its id>)
-  hat: ['none', 'boater', 'bowler', 'camelaucum', 'captain', 'cloche', 'coif', 'doctor', 'feather', 'firehelmet', 'flatcap', 'jockeycap', 'knit', 'sailor', 'souwester', 'tophat', 'hood'],
+  hat: ['none', 'bicorne', 'boater', 'bowler', 'camelaucum', 'captain', 'cloche', 'coif', 'doctor', 'feather', 'firehelmet', 'flatcap', 'jockeycap', 'knit', 'sailor', 'souwester', 'tophat', 'hood'],
   hairStyle: ['tufts', 'bald', 'bob', 'bun', 'fringe', 'long', 'slick', 'tonsure'],
   face: { beard: 'bool', moustache: 'bool', bigNose: 'bool', iris: 'colour', mask: 'bool or colour: an eye-mask (robbers, the masked man)' },
   colours: ['main', 'trouser', 'hatCol', 'skin', 'hair', 'accent'],

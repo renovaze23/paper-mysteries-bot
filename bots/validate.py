@@ -173,13 +173,16 @@ def follow_words(film, cat):
         if c.get('kind') in cat['cast'].get('animal_kind', []): continue
         toks = [t for t in re.split(r'[^A-Za-z]+', re.sub(r"\w+['’]s\b", ' ', c.get('name', ''))) if len(t) > 2 and t.lower() not in ('the', 'van', 'von', 'der', 'del', 'sir', 'saint', 'pope', 'king', 'queen', 'lord', 'lady', 'mrs', 'miss', 'father', 'brother', 'sister', 'captain')]
         if toks: names[cid] = toks
+    share = {}   # a surname two people share ("Bathurst"): any one of them on screen answers it
+    for cid, toks in names.items():
+        for t in toks: share.setdefault(t.lower(), set()).add(cid)
     for i, s in enumerate(film['shots']):
         ow = (s.get('overlay') or {}).get('who') or []; ow = [ow] if isinstance(ow, str) else ow
         here = {c.get('who') for c in s.get('cast', [])} | set(ow) | {it.get('who') for it in (s.get('overlay') or {}).get('items', []) if isinstance(it, dict)}
         said = sp[i]
         for cid, toks in names.items():
             if cid in here: continue
-            if any(re.search(r'\b' + re.escape(t) + r"(?:'s)?\b", said) for t in toks):
+            if any(re.search(r'\b' + re.escape(t) + r"(?:'s)?\b", said) and not (len(share[t.lower()]) > 1 and share[t.lower()] & here) for t in toks):
                 E.append(f'shot {i}: the words "{said}" name {cast[cid].get("name")} ({cid}) but {cid} is not in the picture: put them in the shot (or a portrait)')
         if DARK.search(' '.join(l['text'] for l in film['lines'])):
             for c in s.get('cast', []):

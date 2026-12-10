@@ -472,6 +472,14 @@ export function drawHat(x, who) {
     card(x, cutEllipse(300, 172, 30, 24, sd + 4, 14, .05), '#d9b04a', { lw: 3.5 }); x.fillStyle = '#1a2034'; x.beginPath(); x.moveTo(300, 156); x.lineTo(310, 176); x.lineTo(290, 176); x.fill();
     const pk = cutPoly([[160, 232], [440, 232], [420, 262], [300, 278], [180, 262]], sd + 3, 6, 1.2); card(x, pk, '#0e0c0a', { lw: 4 });
     x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.ellipse(250, 248, 60, 6, 0, 0, TAU); x.fill();
+  } else if (who.hat === 'bicorne') {
+    // a black felt bicorne worn side to side (Napoleon, officers 1780-1830): a wide crescent, a tricolour cockade, gold edging
+    const col = who.hatCol || '#121014';
+    const bc = cutPoly([[20, 262], [70, 196], [150, 120], [240, 84], [300, 78], [360, 84], [450, 120], [530, 196], [580, 262], [470, 240], [300, 228], [130, 240]], sd + 1, 4, 1.5);
+    card(x, bc, col, { lw: 5 });
+    x.save(); path(x, bc); x.clip(); x.fillStyle = 'rgba(255,255,255,.09)'; x.beginPath(); x.ellipse(220, 140, 120, 30, -.35, 0, TAU); x.fill(); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(430, 60, 170, 220); felt(x, W, H, sd); x.restore();
+    x.strokeStyle = who.band || '#c9a24a'; x.lineWidth = 7; x.beginPath(); x.moveTo(34, 256); x.quadraticCurveTo(300, 210, 566, 256); x.stroke();
+    card(x, cutEllipse(300, 176, 40, 40, sd + 4, 16, .05), '#1f3f8f', { lw: 3.5 }); card(x, cutEllipse(300, 176, 27, 27, sd + 5, 14, .05), '#f2ede2', { lw: 2.5 }); card(x, cutEllipse(300, 176, 14, 14, sd + 6, 12, .05), '#b8262b', { lw: 2 });
   } else if (who.hat === 'knit') {
     // a sailor's knitted wool cap, rolled at the brim
     const col = who.hatCol || '#8a2a22';

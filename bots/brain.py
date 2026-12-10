@@ -85,6 +85,13 @@ def _pace():   # the free tier allows about 10 requests a minute: keep 7 s betwe
 def _retry_after(body):
     m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', body); return float(m.group(1)) if m else None
 
+BUSY = {}
+def _busy(model):
+    """a model answered 503/timeout twice in a row: it rests 5 min and the next model is tried (true when it rests)"""
+    BUSY[model] = BUSY.get(model, 0) + 1
+    if BUSY[model] < 2 or BRAIN != 'gemini': return False
+    BUSY[model] = 0; COOL[model] = time.time() + 300; print(f'  brain: {model} is overloaded, resting 5 min; next model'); return True
+
 def ask(prompt, system=None, want_json=False, search=False, images=(), temperature=0.8, budget=900, strong=False):
     """ask the brain; returns text, or parsed JSON with want_json. search=True lets Gemini look things up on Google
     (grounding) and returns (text, sources). images: paths of JPEG/PNG files to look at.
@@ -113,7 +120,7 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
             else: out = _openai(prompt, system, want_json, images, temperature)
             if search: return out
             res = parse_json(out) if want_json else out
-            PARSE[model] = 0; print(f'  brain: answered by {model}'); return res
+            PARSE[model] = 0; BUSY[model] = 0; print(f'  brain: answered by {model}'); return res
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf8', 'replace'); last = f'{model}: {e.code} {body[:600]}'
             if BRAIN == 'gemini' and e.code in (400, 403, 404) and ('not found' in body.lower() or 'no longer available' in body or e.code == 404 or 'not supported' in body.lower()):
@@ -131,11 +138,15 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
                 COOL[model] = time.time() + rest
                 print(f'  brain: {model} out of quota, resting {"for this run" if rest > 3000 else f"{rest:.0f} s"}; next model'); continue
             fails += 1; wait = min(60, 10 * fails)
-        except (json.JSONDecodeError, KeyError, IndexError, urllib.error.URLError, TimeoutError) as e:
+            if e.code >= 500 and _busy(model): continue
+        except (urllib.error.URLError, TimeoutError, OSError) as e:   # overloaded or slow: after 2 in a row try another model
+            last = f'{model}: ' + repr(e)[:600]; fails += 1; wait = 10
+            if _busy(model): continue
+        except (json.JSONDecodeError, KeyError, IndexError) as e:
             last = f'{model}: ' + repr(e)[:600]; fails += 1; wait = 5
             PARSE[model] = PARSE.get(model, 0) + 1
             if PARSE[model] >= 2 and BRAIN == 'gemini': COOL[model] = time.time() + 600; print(f'  brain: {model} gave {PARSE[model]} unreadable answers; trying another model'); PARSE[model] = 0
-        if fails > 8: break
+        if fails > 14: break
         print(f'  brain retry {fails}: {last}'); time.sleep(wait)
     raise SystemExit(f'the brain did not answer: {last}\nIf this says quota: the free Gemini quota is used up for now; run again later (it resets daily), or see SETUP-IPHONE.md for another free AI.')
 

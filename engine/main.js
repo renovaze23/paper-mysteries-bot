@@ -220,7 +220,13 @@ export async function start() {
       const dir = camera.position.clone().sub(h); dir.y = 0; if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
       let cp, tg;
       if (foLie) { tg = h.clone(); cp = h.clone().addScaledVector(dir, dist * .55).add(v(0, dist * .85, 0)); look = h.clone(); }
-      else { dir.y = Math.max(0, (camera.position.y - h.y) / Math.max(.01, camera.position.distanceTo(h)) * .3); dir.normalize();
+      else {
+        // someone else standing between the camera and the face would fill the frame with a huge blurred head: swing round them
+        const others = placed.filter(p => p.r !== fo && p.r.root.visible && !isLie(p.c)).map(p => headW(p.r));
+        const blocked = d => others.some(o => { const w = o.clone().sub(h); w.y = 0; const along = w.dot(d); if (along < .15 || along > dist + .3) return false;
+          return w.addScaledVector(d, -along).length() < .55 + .25 * along / dist; });
+        if (blocked(dir)) for (const a of [.45, -.45, .8, -.8, 1.2, -1.2]) { const d2 = dir.clone().applyAxisAngle(v(0, 1, 0), a); if (!blocked(d2)) { dir.copy(d2); break; } }
+        dir.y = Math.max(0, (camera.position.y - h.y) / Math.max(.01, camera.position.distanceTo(h)) * .3); dir.normalize();
         tg = h.clone().add(v(0, -visH * .1, 0)); cp = h.clone().addScaledVector(dir, dist); cp.y = h.y + .02; look = h.clone().add(v(0, -(fr.type === 'closeup' ? .075 : .17), 0)); }
       camSet(cp, tg, f2);
       unLay(); turn();   // face the new camera
@@ -353,7 +359,7 @@ export async function start() {
     for (const lt of s.lightT) O.lightning(t, lt);
     if (fx.includes('mist_wipe')) O.mistWipe(t, s.t0 - .1);
     const ov = s.overlay;
-    if (ov && O[ov.type === 'document' ? 'document_' : ov.type]) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word ? s.atW(ov.to_word) : s.t1;
+    if (ov && O[ov.type === 'document' ? 'document_' : ov.type]) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word && s.atW(ov.to_word) < s.t1 - .35 ? s.atW(ov.to_word) : s.t1 + 1;   // a card that lasts to the end of the shot stays through the cut (no slide-out flash)
       if (t >= o0 - .1) O[ov.type === 'document' ? 'document_' : ov.type](t, ov, o0, o1, s.atW, CAST); }
     if (t < OUT) { const c = CH.find(c => t >= c.t0 && t < c.end); if (c) caption(c.words, c.key, SH * .74, c.times, t, SW / 2, .72, false); }
   }
@@ -382,8 +388,8 @@ export async function start() {
   EV.push({ t: OUT, type: 'end' });
   EV.sort((a, b) => a.t - b.t);
   // moves: when an overlay element slides in or out, or lightning strikes; the picture gate does not count these as cuts or light pops
-  const moves = s => { const m = [...s.lightT], ov = s.overlay; if (ov) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word ? s.atW(ov.to_word) : s.t1;
-    m.push(o0, o1); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5); }
+  const moves = s => { const m = [...s.lightT], ov = s.overlay; if (ov) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word && s.atW(ov.to_word) < s.t1 - .35 ? s.atW(ov.to_word) : s.t1 + 1;   // a card that lasts to the end of the shot stays through the cut (no slide-out flash)
+    m.push(o0, Math.min(o1, s.t1)); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5); }
     return m.filter(x => x < DUR).map(x => +x.toFixed(3)); };
   window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
   window.DBG = () => ({ cam: camera.position.toArray().map(x => +x.toFixed(2)), fov: camera.fov, rigs: Object.fromEntries(Object.entries(RIG).map(([k, r]) => [k, [r.root.visible, r.root.parent?.type, r.root.position.toArray().map(x => +x.toFixed(2)), r.root.scale.x]])) });
