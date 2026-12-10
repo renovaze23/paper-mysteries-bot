@@ -30,7 +30,7 @@ const views = {
   ship_night: { desc: 'The ship at night under the moon, dark sails against the sky.', mood: 'night', sea: { amp: .8 },
     cam: u => [v(lerp(20, 17, u), 3.5, lerp(26, 23, u)), v(0, 7, 0), 46], frame(t) { sail(SHIP, t, 0, 0, -.2, { roll: 1 }); } },
   deck: { desc: 'On the main deck amidships, looking aft toward the cabin and the wheel. People stand on deck.', mood: 'day', sea: { amp: .9 }, handheld: 1, ride: deck,
-    cam: u => [v(lerp(2.6, 2.4, u), dY(-2) + 1.7, lerp(1.5, .9, u)), v(-.3, dY(-6) + 1.2, -6.4), 46], spots: { a: [.6, -5.2], b: [-1.0, -6.3], c: [1.4, -7.4], d: [-.4, -8.4], center: [0, -6] }, frame(t) { sail(SHIP, t, 0, 0, 0, { roll: .8 }); } },
+    cam: u => [v(lerp(2.6, 2.4, u), dY(-2) + 1.7, lerp(1.5, .9, u)), v(-.3, dY(-6) + 1.2, -6.4), 46], spots: { a: [.6, -5.2], b: [-1.0, -6.3], c: [1.4, -7.4], d: [-.4, -8.4], center: [0, -6], pair_l: [.5, -6.0], pair_r: [1.5, -5.5] }, frame(t) { sail(SHIP, t, 0, 0, 0, { roll: .8 }); } },
   deck_aft: { desc: 'High over the stern deck: the wheel spinning, the whole deck visible. Good for showing the crew all together, then empty.', mood: 'day', sea: { amp: .9 }, handheld: 1, ride: deck,
     cam: u => [v(lerp(7.4, 7.0, u), dY(-6.6) + lerp(3.3, 3.15, u), lerp(-6.5, -6.8, u)), v(-.4, dY(-6.6) + 1.15, -6.8), 50], spots: { a: [-1.1, -8.5], b: [-1.1, -7.7], c: [-1.1, -6.8], d: [-1.1, -6.0], e: [-1.1, -5.2], f: [.7, -5.1], g: [.7, -8.3], h: [.7, -7.4], i: [.7, -6.5], j: [.9, -5.8] }, frame(t) { sail(SHIP, t, 0, 0, 0, { roll: 1 }); SHIP.wheel.rotation.z = Math.sin(t * 1.3) * .9 + t * .4; } },
   wheel: { desc: 'At the ship\'s wheel: one person steering, the empty sea behind.', mood: 'day', sea: { amp: .9 }, handheld: 1, ride: deck,

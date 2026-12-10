@@ -310,7 +310,9 @@
       "b",
       "c",
       "d",
-      "center"
+      "center",
+      "pair_l",
+      "pair_r"
      ],
      "path": false,
      "lit": false,
