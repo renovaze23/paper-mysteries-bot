@@ -1,0 +1,68 @@
+{
+ "problems": [
+  {
+   "shot": 0,
+   "what": "The character and mule are blocked by a large foreground object and cut off at the edge of the frame.",
+   "fix": {
+    "view": "graveyard_night",
+    "frame": {
+     "type": "wide"
+    }
+   }
+  },
+  {
+   "shot": 3,
+   "what": "Giovanni is missing from the frame despite being listed in the shot cast and medium framing.",
+   "fix": {
+    "view": "basilica_nave",
+    "frame": {
+     "type": "medium",
+     "on": "giovanni"
+    }
+   }
+  },
+  {
+   "shot": 9,
+   "what": "Pope Alexander VI's papal mitre is cut off at the top edge of the frame.",
+   "fix": {
+    "view": "dais_side",
+    "frame": {
+     "type": "medium",
+     "on": "alexander_vi"
+    }
+   }
+  },
+  {
+   "shot": 19,
+   "what": "Pope Alexander VI's mitre is cut off at the top edge of the frame.",
+   "fix": {
+    "view": "dais_side",
+    "frame": {
+     "type": "medium",
+     "on": "alexander_vi"
+    }
+   }
+  }
+ ],
+ "ok_shots": [
+  1,
+  2,
+  4,
+  5,
+  6,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  20,
+  21
+ ],
+ "fixed": 8
+}

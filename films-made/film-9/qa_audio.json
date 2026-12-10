@@ -1,0 +1,31 @@
+{
+ "lufs": -14.04,
+ "true_peak": -2.0,
+ "lowest_voice_over_background_db": [
+  [
+   10.1,
+   "mule."
+  ],
+  [
+   10.3,
+   "in"
+  ],
+  [
+   10.5,
+   "A"
+  ],
+  [
+   10.5,
+   "A"
+  ],
+  [
+   10.5,
+   "He"
+  ],
+  [
+   10.5,
+   "The"
+  ]
+ ],
+ "pass": true
+}

@@ -1,0 +1,748 @@
+{
+ "title": "The Masked Man and the Borgia Murder 🗡️ #shorts",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "music": {
+  "key": "D minor"
+ },
+ "sets": {
+  "old_rome": {}
+ },
+ "cast": {
+  "giovanni": {
+   "name": "Giovanni Borgia",
+   "role": "Victim, Duke of Gandía, son of Pope Alexander VI",
+   "kind": "jerkin",
+   "main": "#8b1a1a",
+   "trouser": "#1a1a2e",
+   "hat": "feather",
+   "hatCol": "#5b0e2d",
+   "skin": "#f5d0a9",
+   "hair": "#2a1b0e",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false,
+    "iris": "#3d2314"
+   }
+  },
+  "alexander_vi": {
+   "name": "Pope Alexander VI",
+   "role": "Father of the victim, reigning Pope",
+   "kind": "vestment",
+   "main": "#f0ece1",
+   "trouser": "#f0ece1",
+   "hat": "camelaucum",
+   "hatCol": "#d4af37",
+   "skin": "#ebc29c",
+   "hair": "#808080",
+   "hairStyle": "bald",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": true,
+    "iris": "#4a3c31"
+   }
+  },
+  "masked_man": {
+   "name": "The Masked Man",
+   "role": "Mysterious visitor who rode behind Giovanni",
+   "kind": "robe",
+   "main": "#1c1c24",
+   "trouser": "#111116",
+   "hat": "coif",
+   "hatCol": "#15151c",
+   "skin": "#d9b38c",
+   "hair": "#111111",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false,
+    "iris": "#111111"
+   }
+  },
+  "georgio": {
+   "name": "Georgio the Timber Dealer",
+   "role": "Eyewitness on the Tiber River",
+   "kind": "shirt",
+   "main": "#5a4d41",
+   "trouser": "#3b312b",
+   "hat": "flatcap",
+   "hatCol": "#2c2520",
+   "skin": "#dcae86",
+   "hair": "#4a3b32",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true,
+    "iris": "#2b2b2b"
+   }
+  }
+ },
+ "keywords": [
+  "masked",
+  "vanished",
+  "stirrup",
+  "dying",
+  "mistress",
+  "wounds",
+  "ducats",
+  "witness",
+  "bodies",
+  "brother"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "text": "A prince rode into the dark carrying a masked stranger on his mule.",
+   "say": "A prince rode into the dark carrying a masked stranger on his mule."
+  },
+  {
+   "id": "l2",
+   "text": "In 1497, Giovanni Borgia vanished in the streets of Rome.",
+   "say": "In fourteen ninety-seven, Giovanni Borgia vanished in the streets of Rome."
+  },
+  {
+   "id": "l3",
+   "text": "The next morning, his mule returned alone with a severed stirrup.",
+   "say": "The next morning, his mule returned alone with a severed stirrup."
+  },
+  {
+   "id": "l4",
+   "text": "His valet was found dying in an alley, unable to speak.",
+   "say": "His valet was found dying in an alley, unable to speak."
+  },
+  {
+   "id": "l5",
+   "text": "One story says his father, the Pope, claimed he was hiding with a mistress.",
+   "say": "One story says his father, the Pope, claimed he was hiding with a mistress."
+  },
+  {
+   "id": "l6",
+   "text": "Then fishermen dragged Giovanni from the Tiber River with 9 stab wounds.",
+   "say": "Then fishermen dragged Giovanni from the Tiber River with nine stab wounds."
+  },
+  {
+   "id": "l7",
+   "text": "His throat was cut, but 30 gold ducats remained untouched in his purse.",
+   "say": "His throat was cut, but thirty gold ducats remained untouched in his purse."
+  },
+  {
+   "id": "l8",
+   "text": "A witness saw 5 men dump the body, led by a rider on a white horse.",
+   "say": "A witness saw five men dump the body, led by a rider on a white horse."
+  },
+  {
+   "id": "l9",
+   "text": "He never reported it because he saw a hundred bodies thrown there every night.",
+   "say": "He never reported it because he saw a hundred bodies thrown there every night."
+  },
+  {
+   "id": "l10",
+   "text": "Did his ruthless brother Cesare do it, or the vengeful Orsini family?",
+   "say": "Did his ruthless brother Cesare do it, or the vengeful Orsini family?"
+  },
+  {
+   "id": "l11",
+   "text": "Who was the mysterious masked man, and who ordered the prince killed?",
+   "say": "Who was the mysterious masked man, and who ordered the prince killed?"
+  }
+ ],
+ "shots": [
+  {
+   "line": "l1",
+   "set": "old_rome",
+   "view": "graveyard_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "walk"
+    },
+    {
+     "who": "masked_man",
+     "spot": "b",
+     "emo": "scared",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "sfx": [
+    {
+     "type": "creak",
+     "word": "dark"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "from_word": "carrying",
+   "set": "old_rome",
+   "view": "graveyard_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "walk"
+    },
+    {
+     "who": "masked_man",
+     "spot": "b",
+     "emo": "smug",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "masked_man"
+   }
+  },
+  {
+   "line": "l2",
+   "set": "old_rome",
+   "view": "basilica_nave",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "proud",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "map",
+    "lat": 41.9028,
+    "lon": 12.4964,
+    "span": 6,
+    "label": "Rome, 1497"
+   }
+  },
+  {
+   "line": "l2",
+   "from_word": "vanished",
+   "set": "old_rome",
+   "view": "basilica_nave",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "scared",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand",
+     "vanish_word": "vanished"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "giovanni"
+   },
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "vanished"
+    }
+   ]
+  },
+  {
+   "line": "l3",
+   "set": "old_rome",
+   "view": "bridge_night",
+   "mood": "dawn",
+   "camera": {
+    "move": "pull_out"
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l3",
+   "from_word": "returned",
+   "set": "old_rome",
+   "view": "riverbank_dawn",
+   "mood": "dawn",
+   "cast": [
+    {
+     "who": "georgio",
+     "spot": "a",
+     "emo": "puzzled",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "georgio"
+   }
+  },
+  {
+   "line": "l4",
+   "set": "old_rome",
+   "view": "graveyard_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "georgio",
+     "spot": "a",
+     "emo": "shock",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "georgio"
+   }
+  },
+  {
+   "line": "l4",
+   "from_word": "in",
+   "set": "old_rome",
+   "view": "graveyard_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "georgio",
+     "spot": "a",
+     "emo": "exhausted",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "georgio"
+   }
+  },
+  {
+   "line": "l5",
+   "set": "old_rome",
+   "view": "throne",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "alexander_vi",
+     "spot": "throne",
+     "emo": "smug",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "alexander_vi"
+    ]
+   }
+  },
+  {
+   "line": "l5",
+   "from_word": "claimed",
+   "set": "old_rome",
+   "view": "dais_side",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "alexander_vi",
+     "spot": "throne",
+     "emo": "angry",
+     "look": [
+      1,
+      0
+     ],
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "alexander_vi"
+   }
+  },
+  {
+   "line": "l6",
+   "set": "old_rome",
+   "view": "riverbank_dawn",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "dead",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    },
+    {
+     "who": "georgio",
+     "spot": "b",
+     "emo": "shock",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l6",
+   "from_word": "with",
+   "set": "old_rome",
+   "view": "riverbank_dawn",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "dead",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "giovanni"
+   },
+   "overlay": {
+    "type": "counter",
+    "value": 9,
+    "unit": "wounds",
+    "label": "Stab Wounds"
+   }
+  },
+  {
+   "line": "l7",
+   "set": "old_rome",
+   "view": "riverbank_dawn",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "giovanni",
+     "spot": "a",
+     "emo": "dead",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "shake_word": "cut"
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "giovanni"
+   }
+  },
+  {
+   "line": "l7",
+   "from_word": "30",
+   "set": "old_rome",
+   "view": "riverbank_dawn",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "georgio",
+     "spot": "b",
+     "emo": "puzzled",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "georgio"
+   },
+   "overlay": {
+    "type": "counter",
+    "value": 30,
+    "unit": "ducats",
+    "label": "Gold Untouched"
+   }
+  },
+  {
+   "line": "l8",
+   "set": "old_rome",
+   "view": "river_surface",
+   "mood": "night",
+   "camera": {
+    "move": "pan_right",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "fx": [
+    "rain"
+   ]
+  },
+  {
+   "line": "l8",
+   "from_word": "led",
+   "set": "old_rome",
+   "view": "bridge_night",
+   "mood": "night",
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l9",
+   "set": "old_rome",
+   "view": "riverbank_dawn",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "georgio",
+     "spot": "a",
+     "emo": "scared",
+     "look": [
+      0,
+      0
+     ],
+     "action": "shrug"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "georgio"
+   }
+  },
+  {
+   "line": "l9",
+   "from_word": "a",
+   "set": "old_rome",
+   "view": "river_surface",
+   "mood": "night",
+   "camera": {
+    "move": "drift"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "counter",
+    "value": 100,
+    "unit": "bodies",
+    "label": "Nightly Victims"
+   }
+  },
+  {
+   "line": "l10",
+   "set": "old_rome",
+   "view": "basilica_nave",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "alexander_vi",
+     "spot": "a",
+     "emo": "fume",
+     "look": [
+      0,
+      0
+     ],
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "person",
+      "label": "Cesare Borgia",
+      "word": "brother"
+     },
+     {
+      "icon": "cross",
+      "label": "Orsini Family",
+      "word": "Orsini"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l10",
+   "from_word": "or",
+   "set": "old_rome",
+   "view": "dais_side",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "alexander_vi",
+     "spot": "throne",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "alexander_vi"
+   }
+  },
+  {
+   "line": "l11",
+   "set": "old_rome",
+   "view": "graveyard_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "masked_man",
+     "spot": "a",
+     "emo": "smug",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "masked_man"
+   }
+  },
+  {
+   "line": "l11",
+   "from_word": "and",
+   "set": "old_rome",
+   "view": "bridge_night",
+   "mood": "night",
+   "camera": {
+    "move": "push_in"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "stamp",
+    "text": "UNSOLVED"
+   }
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "topic": "The Murder of Giovanni Borgia",
+ "year": 1497,
+ "date": "1497-06-14",
+ "place": "Rome, Italy",
+ "lat": 41.9028,
+ "lon": 12.4964,
+ "people": [
+  {
+   "id": "giovanni",
+   "name": "Giovanni Borgia",
+   "role": "Victim, Duke of Gandía, son of Pope Alexander VI",
+   "look": "Young Italian noble, fine dark hair, lavish Renaissance doublet, velvet cloak, gold purse at his belt"
+  },
+  {
+   "id": "masked_man",
+   "name": "The Masked Man",
+   "role": "Mysterious visitor who rode behind Giovanni",
+   "look": "Obscured face behind a full carnival or plain mask, hooded dark cloak, seated on the rump of a mule"
+  },
+  {
+   "id": "alexander_vi",
+   "name": "Pope Alexander VI",
+   "role": "Father of the victim, reigning Pope",
+   "look": "Elderly, bald, heavy-set, clad in white papal vestments with a gold-trimmed stole"
+  },
+  {
+   "id": "georgio",
+   "name": "Georgio the Timber Dealer",
+   "role": "Eyewitness on the Tiber River",
+   "look": "Rough Slavonian riverman, wool cap, stained tunic, unshaven beard"
+  },
+  {
+   "id": "rider",
+   "name": "The Rider on the White Horse",
+   "role": "Unknown supervisor of the body dumping",
+   "look": "Mounted on a pure white horse, dark Italian riding garments, shadowed face"
+  }
+ ],
+ "facts": [
+  "Giovanni rode off into the night carrying an unknown masked man on the back of his mule.",
+  "The next morning his mule wandered back riderless with one of its stirrups severed.",
+  "His body was fished from the Tiber River with nine wounds, including a slashed throat, but carrying thirty untouched gold ducats.",
+  "A river eyewitness saw five men dump the corpse into the Tiber and hurl stones at the floating black cloak until it sank.",
+  "The eyewitness admitted he never reported the murder because he regularly saw up to a hundred bodies dumped into that part of the river without anyone caring.",
+  "A valet left behind by Giovanni was found dying the next morning and died before he could speak."
+ ],
+ "theories": [
+  "Cesare Borgia fraternity murder",
+  "Orsini family feud",
+  "Cardinal Ascanio Sforza conspiracy",
+  "Jealous husband ambush"
+ ],
+ "legend": [
+  "Pope Alexander VI initially claimed Giovanni was just hiding out in shame after a night with a mistress"
+ ],
+ "unexplained": "Who was the masked man riding behind Giovanni, who ordered his throat cut, and who was the man on the white horse directing the disposal into the Tiber?",
+ "sources": [
+  {
+   "title": "Giovanni Borgia, 2nd Duke of Gandía",
+   "url": "https://en.wikipedia.org/wiki/Giovanni_Borgia%2C_2nd_Duke_of_Gand%C3%ADa"
+  },
+  {
+   "title": "Lucrezia Borgia",
+   "url": "https://en.wikipedia.org/wiki/Lucrezia_Borgia"
+  }
+ ]
+}

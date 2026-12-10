@@ -1,0 +1,79 @@
+{
+ "cast": {
+  "giovanni": {
+   "name": "Giovanni Borgia",
+   "role": "Victim, Duke of Gandía, son of Pope Alexander VI",
+   "kind": "jerkin",
+   "main": "#8b1a1a",
+   "trouser": "#1a1a2e",
+   "hat": "feather",
+   "hatCol": "#5b0e2d",
+   "skin": "#f5d0a9",
+   "hair": "#2a1b0e",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false,
+    "iris": "#3d2314"
+   }
+  },
+  "alexander_vi": {
+   "name": "Pope Alexander VI",
+   "role": "Father of the victim, reigning Pope",
+   "kind": "vestment",
+   "main": "#f0ece1",
+   "trouser": "#f0ece1",
+   "hat": "camelaucum",
+   "hatCol": "#d4af37",
+   "skin": "#ebc29c",
+   "hair": "#808080",
+   "hairStyle": "bald",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": true,
+    "iris": "#4a3c31"
+   }
+  },
+  "masked_man": {
+   "name": "The Masked Man",
+   "role": "Mysterious visitor who rode behind Giovanni",
+   "kind": "robe",
+   "main": "#1c1c24",
+   "trouser": "#111116",
+   "hat": "coif",
+   "hatCol": "#15151c",
+   "skin": "#d9b38c",
+   "hair": "#111111",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false,
+    "iris": "#111111"
+   }
+  },
+  "georgio": {
+   "name": "Georgio the Timber Dealer",
+   "role": "Eyewitness on the Tiber River",
+   "kind": "shirt",
+   "main": "#5a4d41",
+   "trouser": "#3b312b",
+   "hat": "flatcap",
+   "hatCol": "#2c2520",
+   "skin": "#dcae86",
+   "hair": "#4a3b32",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true,
+    "iris": "#2b2b2b"
+   }
+  }
+ },
+ "sets": {
+  "old_rome": {}
+ }
+}
