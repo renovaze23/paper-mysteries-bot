@@ -49,7 +49,7 @@ export function makeChar(who, res = 2) {
   const hipL = new THREE.Group(); hipL.position.set(-.063, hipY, -.006); hipL.add(legL.mesh);
   const hipR = new THREE.Group(); hipR.position.set(.067, hipY, -.004); hipR.add(legR.mesh);
   const headG = new THREE.Group(); headG.position.set(0, 1.075, .018); headG.add(head.mesh);
-  let hat = null; const hatY = who.hat === 'coif' || who.hat === 'cloche' ? .5 : .55;
+  let hat = null; const hatY = who.hat === 'coif' || who.hat === 'hood' || who.hat === 'cloche' ? .5 : .55;
   if (who.hat && who.hat !== 'none') { hat = card2(600, C.hatH(who), x => C.drawHat(x, who), res).mesh; hat.position.set(0, hatY, .012); headG.add(hat); }
   const sw = .2;
   const shL = new THREE.Group(); shL.position.set(-sw, 1.02, .03); shL.add(armL.mesh);
@@ -224,7 +224,7 @@ export const MOODS = {
   dawn:      { top: '#4a6a9a', hor: '#f0c0a0', glow: '#ffd2a0', clouds: .5, cdark: .25, key: '#ffcfa0', ki: 2.6, kp: [9, 3, 6], hemi: '#a8b8e0', hg: '#5a5060', hi: 1.15, fog: '#d8c0c0', fogD: .006, fill: .25, vig: .38, warm: .08, bloom: .25, sat: 1.0, con: .1, sea: '#4a5a78', deep: '#18202e', snow: '#f4e4e0' },
   // interiors
   room:      { top: '#2a3038', hor: '#3a424a', glow: '#e8ecf0', clouds: 0, cdark: 0, key: '#c8d4e0', ki: 1.2, kp: [5, 4, 6], hemi: '#b4c0cc', hg: '#3a342c', hi: .85, fog: '#2a3036', fogD: .02, fill: .25, vig: .5, warm: -.05, bloom: .2, sat: .85, con: .14, sea: '#1a2a40', deep: '#04080e', snow: '#ffffff' },
-  candle:    { top: '#2a2018', hor: '#3a2a1e', glow: '#e8e4dc', clouds: 0, cdark: 0, key: '#ffc890', ki: .6, kp: [3, 6, 6], hemi: '#c8a880', hg: '#2a1a10', hi: .5, fog: '#1e1610', fogD: .02, fill: .1, vig: .55, warm: .14, bloom: .35, sat: .95, con: .14, sea: '#1a2a40', deep: '#04080e', snow: '#ffffff' },
+  candle:    { top: '#2a2018', hor: '#3a2a1e', glow: '#e8e4dc', clouds: 0, cdark: 0, key: '#ffdcb8', ki: .7, kp: [3, 6, 6], hemi: '#d0c0a8', hg: '#2a1a10', hi: .55, fog: '#1e1610', fogD: .02, fill: .14, vig: .55, warm: .07, bloom: .35, sat: .95, con: .14, sea: '#1a2a40', deep: '#04080e', snow: '#ffffff' },
   warm:      { top: '#3a2a1a', hor: '#6a4a2a', glow: '#ffd8a0', clouds: 0, cdark: 0, key: '#ffe0b0', ki: 2.4, kp: [6, 10, 7], hemi: '#d8c0a0', hg: '#4a3424', hi: 1.1, fog: '#2a1e14', fogD: .02, fill: .25, vig: .45, warm: .3, bloom: .2, sat: 1.0, con: .12, sea: '#1a2a40', deep: '#04080e', snow: '#ffffff' },
   cell:      { top: '#000000', hor: '#020306', glow: '#000000', clouds: 0, cdark: 0, key: '#9ab8ff', ki: 1.4, kp: [-3, 12, 9], hemi: '#5a6890', hg: '#2a2018', hi: .85, fog: '#0a0e18', fogD: .03, fill: .12, vig: .6, warm: 0, bloom: .36, sat: .9, con: .16, sea: '#1a2a40', deep: '#04080e', snow: '#ffffff' },
   // the flashback: night, lamp and fire lit, warm

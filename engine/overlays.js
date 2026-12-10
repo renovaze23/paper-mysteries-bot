@@ -52,12 +52,12 @@ export function map(t, o, t0, t1) {
   labels.sort((a, b2) => b2[3] - a[3]); const seen = new Set();
   for (const [n, lo, la] of labels) { if (seen.has(n) || seen.size >= 2) continue; seen.add(n); const X = clamp(px(lo), x0 + w * .18, x0 + w * .82), Y = clamp(py(la), y0 + h * .15, y0 + h * .85); if (Math.hypot(X - px(lon), Y - py(lat)) < w * .15) continue; txt(n.toUpperCase(), X, Y, SW * .04, '#6a5a48', 'center', 'IM Fell English'); }
   if (o.sea) txt(String(o.sea).toUpperCase(), x0 + w * (o.seaX ?? .22), y0 + h * (o.seaY ?? .8), SW * .032, '#3a5a72', 'center', 'IM Fell English');
-  const fx = px(lon), fy = py(lat);
+  const fx = clamp(px(lon), x0 + w * .12, x0 + w * .88), fy = clamp(py(lat), y0 + h * .3, y0 + h * .9);
   for (let i = 0; i < 3; i++) { const q = ((t - t0 - .6) * .9 + i / 3) % 1; if (t > t0 + .6) { ox.strokeStyle = `rgba(196,42,30,${.8 * (1 - q)})`; ox.lineWidth = 5; ox.beginPath(); ox.arc(fx, fy, 14 + q * 80, 0, TAU); ox.stroke(); } }
   ox.restore();
   const pu = ss(t0 + .35, t0 + .6, t);
   if (pu > 0) { const dy = (1 - pu) * -SH * .08; ox.fillStyle = '#c42a1e'; ox.strokeStyle = INK; ox.lineWidth = 5; ox.beginPath(); ox.arc(fx, fy - 46 + dy, 20, Math.PI, 0); ox.lineTo(fx, fy + dy); ox.closePath(); ox.fill(); ox.stroke(); ox.fillStyle = '#f4efe2'; ox.beginPath(); ox.arc(fx, fy - 46 + dy, 7, 0, TAU); ox.fill(); }
-  if (pu >= 1 && o.label) { const lw = Math.min(SW * .5, SW * .05 + String(o.label).length * SW * .027), right = fx + lw + 40 < x0 + w; ox.save(); ox.translate(right ? fx + 30 : fx - 30 - lw, fy - 100); ox.rotate(-.03); paper(0, -32, lw, 64, '#f4efe2'); fitTxt(String(o.label).toUpperCase(), lw / 2, 2, SW * .044, lw - 24); ox.restore(); }
+  if (pu >= 1 && o.label) { const lw = Math.min(SW * .5, SW * .05 + String(o.label).length * SW * .027), right = fx + lw + 40 < x0 + w; ox.save(); ox.translate(clamp(right ? fx + 30 : fx - 30 - lw, x0 + 12, x0 + w - lw - 12), fy - 100); ox.rotate(-.03); paper(0, -32, lw, 64, '#f4efe2'); fitTxt(String(o.label).toUpperCase(), lw / 2, 2, SW * .044, lw - 24); ox.restore(); }
   ox.restore();
 }
 
@@ -70,7 +70,8 @@ function days(from, to) {   // 'YYYY-MM-DD' → at most 8 pages, always the firs
   return out.map(d => ({ d: d.getUTCDate(), wd: WD[d.getUTCDay()], m: MON[d.getUTCMonth()], y: d.getUTCFullYear(), sun: d.getUTCDay() === 0 }));
 }
 export function calendar(t, o, t0, t1) {
-  const D = days(o.from || o.date, o.to); if (!D.length) return; const [u, b] = bounceIn(t, t0, .15), out = outK(t, t1);
+  let to = o.to; if (o.days != null && (o.from || o.date)) { const a = new Date((o.from || o.date) + 'T12:00:00Z'); if (!isNaN(a)) to = new Date(a.getTime() + +o.days * 864e5).toISOString().slice(0, 10); }
+  const D = days(o.from || o.date, to); if (!D.length) return; const [u, b] = bounceIn(t, t0, .15), out = outK(t, t1);
   tint('rgba(6,10,16,A)', .45 * scrimK(t, t0, t1));
   const w = SW * .54, h = w * 1.15, cx = SW / 2, y0 = SH * .17 - (1 - u) * SH * .7 - out * SH * .7;
   ox.save(); ox.translate(cx, y0 + h / 2); ox.scale(b, b); ox.rotate(.03); ox.translate(-cx, -(y0 + h / 2));
@@ -149,17 +150,19 @@ ICONS.money = (x, y, w) => { L5(); ox.fillStyle = '#e8c45a'; for (let i = 0; i <
 ICONS.house = (x, y, w) => { L5(); ox.fillStyle = '#e8dcc0'; ox.fillRect(x - w * .22, y - w * .04, w * .44, w * .3); ox.strokeRect(x - w * .22, y - w * .04, w * .44, w * .3); ox.fillStyle = '#7a3a2e'; ox.beginPath(); ox.moveTo(x - w * .3, y - w * .02); ox.lineTo(x, y - w * .28); ox.lineTo(x + w * .3, y - w * .02); ox.closePath(); ox.fill(); ox.stroke(); ox.fillStyle = '#3a2a1e'; ox.fillRect(x - w * .05, y + w * .1, w * .1, w * .16); };
 ICONS.person = (x, y, w) => { L5(); ox.fillStyle = '#41644c'; ox.beginPath(); ox.moveTo(x - w * .18, y + w * .3); ox.quadraticCurveTo(x, y - w * .1, x + w * .18, y + w * .3); ox.closePath(); ox.fill(); ox.stroke(); ox.fillStyle = '#f2d0ae'; ox.beginPath(); ox.arc(x, y - w * .12, w * .12, 0, TAU); ox.fill(); ox.stroke(); };
 export const ICON_NAMES = Object.keys(ICONS);
-function card1(t, t0, x, y, rot, label, icon, t1) {
+function card1(t, t0, x, y, rot, label, icon, t1, face) {
   const [u, b] = bounceIn(t, t0); if (u <= 0) return; const out = outK(t, t1), w = SW * .4, h = SW * .46;
   ox.save(); ox.translate(x, y - (1 - u) * SH * .6 - out * SH * .7); ox.rotate(rot + (1 - u) * .25); ox.scale(b, b); paper(-w / 2, -h / 2, w, h, '#f4ecd8');
-  (ICONS[icon] || ICONS.question)(0, -h * .1, w); if (label) fitTxt(String(label).toUpperCase(), 0, h * .36, SW * (String(label).length > 10 ? .044 : .052), w * .9); ox.restore();
+  if (face) { const fw = w * .84, fh = h * .6; ox.fillStyle = '#c8b898'; ox.fillRect(-fw / 2, -h * .44, fw, fh); ox.save(); ox.beginPath(); ox.rect(-fw / 2, -h * .44, fw, fh); ox.clip(); const hw = fw * .95, hh = hw * 440 / 520; ox.drawImage(face, -hw / 2, -h * .44 + fh - hh * .98, hw, hh); ox.restore(); ox.strokeStyle = INK; ox.lineWidth = 4; ox.strokeRect(-fw / 2, -h * .44, fw, fh); }
+  else (ICONS[icon] || ICONS.question)(0, -h * .1, w); if (label) fitTxt(String(label).toUpperCase(), 0, h * .36, SW * (String(label).length > 10 ? .044 : .052), w * .9); ox.restore();
 }
 // the pile: positions for 1..4 cards, every card's bottom edge above 68% and each label left readable by the next
 const PILES = { 1: [[.5, .3, -.04]], 2: [[.3, .24, -.07], [.7, .3, .06]], 3: [[.3, .2, -.07], [.7, .27, .06], [.4, .5, -.04]], 4: [[.29, .19, -.07], [.71, .2, .06], [.29, .47, .04], [.71, .48, -.05]] };
-export function cards(t, o, t0, t1, at) {
+export function cards(t, o, t0, t1, at, cast) {
   const items = (o.items || []).slice(0, 4), pos = PILES[items.length] || PILES[1];
   tint('rgba(6,8,14,A)', .5 * scrimK(t, t0, t1));
-  items.forEach((it, i) => { const tt = it.word && at ? at(it.word) - .06 : t0 + i * .5; const [px, py, rot] = pos[i]; card1(t, tt, SW * px, SH * py, rot, it.label, it.icon, t1); });
+  items.forEach((it, i) => { const tt = it.word && at ? at(it.word) - .06 : t0 + i * .5; const [px, py, rot] = pos[i]; const who = it.who && cast?.[it.who];
+    card1(t, tt, SW * px, SH * py, rot, it.label || who?.name, it.icon, t1, who ? headCanvas(it.who, who) : null); });
 }
 
 // ---------- stamp: a red rubber stamp slams onto the frame (GONE, UNSOLVED, CASE CLOSED) ----------
@@ -208,8 +211,8 @@ export function document_(t, o, t0, t1) {
   const w = SW * .74, h = SH * .46, x0 = SW / 2 - w / 2, y0 = SH * .12 - (1 - u) * SH * .7 - out * SH * .7;
   ox.save(); ox.translate(SW / 2, y0 + h / 2); ox.scale(b, b); ox.rotate(.025); ox.translate(-SW / 2, -(y0 + h / 2));
   paper(x0, y0, w, h, '#efe2c4'); const g = ox.createRadialGradient(SW / 2, y0 + h / 2, h * .2, SW / 2, y0 + h / 2, h * .8); g.addColorStop(0, 'rgba(120,80,30,0)'); g.addColorStop(1, 'rgba(120,80,30,.28)'); ox.fillStyle = g; ox.fillRect(x0, y0, w, h);
-  if (o.title) fitTxt(String(o.title).toUpperCase(), SW / 2, y0 + h * .1, w * .07, w * .86, INK);
-  const lines = wrap(String(o.text || ''), w * .82, w * .062, 'IM Fell English').slice(0, 7), shown = ss(t0 + .2, t0 + .2 + lines.length * .35, t) * lines.length;
+  if (o.title) fitTxt(String(o.title).replace(/\\n|\n/g, ' ').toUpperCase(), SW / 2, y0 + h * .1, w * .07, w * .86, INK);
+  const lines = String(o.text || '').replace(/\\n/g, '\n').split(/\n+/).flatMap(p => wrap(p.trim(), w * .82, w * .062, 'IM Fell English')).filter(Boolean).slice(0, 7), shown = ss(t0 + .2, t0 + .2 + lines.length * .35, t) * lines.length;
   lines.forEach((L, i) => { if (i > shown) return; ox.globalAlpha = clamp(shown - i); txt(L, x0 + w * .09, y0 + h * (.24 + i * .09), w * .062, '#2a1e14', 'left', 'IM Fell English'); ox.globalAlpha = 1; });
   if (o.signature) txt(String(o.signature), x0 + w * .9, y0 + h * .9, w * .07, '#2a2a5a', 'right', 'IM Fell English');
   ox.restore();

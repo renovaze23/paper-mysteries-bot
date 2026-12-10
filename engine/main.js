@@ -107,15 +107,24 @@ export async function start() {
     if (act === 'think') { r.shR.rotation.z = 2.6; r.headG.rotation.z = -.1; }
     if (act === 'cower') { r.bodyG.rotation.x = .15; r.shR.rotation.z = 2.0; r.shL.rotation.z = -2.0; r.bodyG.scale.y = .94; }
     if (act === 'hold' && arg) { r.hold(arg, 1); if (arg === 'binoculars') { r.shR.rotation.z = 2.05; r.shL.rotation.z = -2.05; } else r.shR.rotation.z = .5; }
-    if (act === 'lie') { r.root.rotation.z = Math.PI / 2; }
     // breathing: everyone sways a little (never stock-still)
     const b = tc * 2.2 + (c.who.length * 1.7); r.headG.rotation.z += Math.sin(b) * .02; r.shL.rotation.z += Math.sin(b * .9) * .035; r.shR.rotation.z -= Math.sin(b * .8 + 1) * .035;
   }
   function hideAll() { for (const r of Object.values(RIG)) { r.rest(); r.root.visible = false; for (const k in r.props) r.drop(k); } puffs.forEach(p => p.visible = false); for (const S of Object.values(SETS)) S.group.visible = false; }
 
-  // ---------- render one frame ----------
-  function render(t) {
-    hideAll();
+  // ---------- stage one frame: the set, the camera, the cast posed and placed (no drawing yet) ----------
+  const isLie = c => String(c.action || '').split(':')[0] === 'lie';
+  const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion(), X1 = v(1, 0, 0), Z1 = v(0, 0, 1), Y1 = v(0, 1, 0);
+  // lying down: the paper figure laid on its back (tilted up toward the camera so a low camera still reads it), head to one side
+  function layDown(r, c) {
+    const yaw = r.root.rotation.y, sc = c.scale ?? 1;
+    r.root.quaternion.copy(qA.setFromAxisAngle(Y1, yaw)).multiply(qB.setFromAxisAngle(X1, -1.2)).multiply(qC.setFromAxisAngle(Z1, Math.PI / 2));
+    // centre the body on its spot (the feet are the pivot) and lift it off the ground
+    r.root.position.add(v(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(.75 * sc)); r.root.position.y += .06 * sc;
+  }
+  let HIDDEN = [];
+  function stage(t, fix) {
+    hideAll(); for (const m of HIDDEN) m.visible = true; HIDDEN = [];
     const s = SH0.find(x => t >= x.t0 && t < x.t1) || SH0[SH0.length - 1], view = s.view0, S = s.set0, tc = twos(t);
     const dur = Math.max(.3, s.t1 - s.t0), lin = clamp((t - s.t0) / dur), mv = s.camera?.move || 'drift';
     let u = mv === 'static' ? .5 : ss(0, 1, lin);
@@ -147,27 +156,36 @@ export async function start() {
       place(r, c, pos2, view, obj, s);
       placed.push({ r, c, i, k, vt });
     });
-    // framing on a face: the camera comes in on the character's head, which sits at 40% of the frame (clear of the captions)
-    const fr = s.frame, fo = fr && fr.type !== 'wide' && RIG[fr.on];
-    if (fo && fo.root.visible) {
-      const h = headW(fo), visH = fr.type === 'closeup' ? .75 : 1.7, f2 = fr.type === 'closeup' ? 34 : 40;
-      const dir = camera.position.clone().sub(h); dir.y = Math.max(0, dir.y * .3); dir.normalize();
-      const dist = (visH / 2) / Math.tan(f2 * Math.PI / 360) * (mv === 'push_in' ? lerp(1.08, .94, lin) : mv === 'pull_out' ? lerp(.94, 1.08, lin) : lerp(1.02, .98, lin));
-      const tg = h.clone().add(v(0, -visH * .1, 0)), cp = h.clone().addScaledVector(dir, dist); cp.y = h.y + .02;
-      camSet(cp, tg, f2);
-    }
-    // turn everyone to the camera (plus their own turn), then pose and face them
-    for (const { r, c, i, k, vt } of placed) {
-      let yaw = c.turn ?? 0;
-      pose(r, c, s, t, tc, t - s.t0);   // pose first: rest() clears the root's turn and scale
-      const lie = r.root.rotation.z; r.root.scale.setScalar(c.scale ?? 1);
+    // framing on a face: the camera comes in on the character's head, which sits at 40% of the frame (clear of the captions);
+    // someone lying down is filmed from above
+    const fr = s.frame, fo = fr && fr.type !== 'wide' && RIG[fr.on], foC = fo && list.find(c => c.who === fr.on), foLie = foC && isLie(foC);
+    // pose everyone first (rest() clears the turn and scale), so the head is where it will be drawn
+    for (const { r, c } of placed) { pose(r, c, s, t, tc, t - s.t0); r.root.scale.setScalar(c.scale ?? 1); }
+    const turn = () => { for (const { r, c, i } of placed) {
+      const yaw = c.turn ?? 0;
       if ((c.action === 'walk' || c.action === 'run') && view.path) { const p0 = view.path(Math.max(0, lin - .02)), p1 = view.path(Math.min(1, lin + .02)); r.root.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + yaw, 0); }
       else if ((c.action === 'walk' || c.action === 'run') && c.to) { const a = r.root.position, b = spotPos(s, view, c.to, i, list.length, tgt); r.root.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z) + yaw, 0); }
       else faceCam(r, yaw);
-      r.root.rotation.z = lie;
-      const emo = c.emo2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.emo2 : (c.emo || 'calm');
-      const look = c.look2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.look2 : (c.look || [0, 0]);
-      r.face({ emo, look, k: tc });
+      if (isLie(c)) { const p0 = r.userData0 || (r.userData0 = v(0, 0, 0)); p0.copy(r.root.position); layDown(r, c); }
+    } };
+    const unLay = () => { for (const { r, c } of placed) if (isLie(c) && r.userData0) r.root.position.copy(r.userData0); };
+    turn();
+    let look = tgt.clone();
+    if (fo && fo.root.visible) {
+      const h = headW(fo), visH = fr.type === 'closeup' ? .75 : 1.7, f2 = fr.type === 'closeup' ? 34 : 40;
+      const dist = (visH / 2) / Math.tan(f2 * Math.PI / 360) * (mv === 'push_in' ? lerp(1.08, .94, lin) : mv === 'pull_out' ? lerp(.94, 1.08, lin) : lerp(1.02, .98, lin));
+      const dir = camera.position.clone().sub(h); dir.y = 0; if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
+      let cp, tg;
+      if (foLie) { tg = h.clone(); cp = h.clone().addScaledVector(dir, dist * .55).add(v(0, dist * .85, 0)); look = h.clone(); }
+      else { dir.y = Math.max(0, (camera.position.y - h.y) / Math.max(.01, camera.position.distanceTo(h)) * .3); dir.normalize();
+        tg = h.clone().add(v(0, -visH * .1, 0)); cp = h.clone().addScaledVector(dir, dist); cp.y = h.y + .02; look = h.clone().add(v(0, -(fr.type === 'closeup' ? .075 : .17), 0)); }
+      camSet(cp, tg, f2);
+      unLay(); turn();   // face the new camera
+    }
+    for (const { r, c, k, vt, i } of placed) {
+      const emo = c.emo2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.emo2 : (c.emo || (isLie(c) ? 'dead' : 'calm'));
+      const lk = c.look2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.look2 : (c.look || [0, 0]);
+      r.face({ emo, look: lk, k: tc });
       if (k > 0) { r.root.scale.set((c.scale ?? 1) * (1 - k * .7), (c.scale ?? 1) * (1 - k), (c.scale ?? 1) * (1 - k * .7)); puffAt(i, headW(r), t - vt); }
     }
     // camera life: handheld drift, the swell, a shake on a word
@@ -176,10 +194,92 @@ export async function start() {
     if (view.bob) { camera.position.y += Math.sin(t * 1.1) * .35 * view.bob; camera.position.x += Math.sin(t * .8 + 1) * .15 * view.bob; }
     if (obj && view.ride.ride && !view.ride.camWorld) { const upW = up.clone().applyQuaternion(obj.getWorldQuaternion(qW)); camera.up.copy(v(0, 1, 0).lerp(upW, view.ride.ride)); }
     if (s.shakeT != null) { const a = t - s.shakeT, kk = a >= 0 ? Math.exp(-a * 7) : 0; camera.position.x += Math.sin(t * 90) * .05 * kk; camera.position.y += Math.cos(t * 77) * .05 * kk; }
-    camera.lookAt(fo && fo.root.visible ? headW(fo).add(v(0, -(fr.type === 'closeup' ? .075 : .17), 0)) : tgt);
+    // the camera operator's fix for this shot: step back (or widen) until everyone who must be seen is in frame, and lift out
+    // small things (a tombstone, a column, a tree) that stand between the camera and them
+    if (fix) {
+      if (fix.k !== 1) { const off = camera.position.clone().sub(look); camera.position.copy(look).addScaledVector(off, fix.k); }
+      if (fix.fov) { camera.fov = fix.fov; camera.updateProjectionMatrix(); }
+      for (const m of fix.hide) { if (m.visible) { m.visible = false; HIDDEN.push(m); } }
+    }
+    camera.lookAt(look);
     camera.updateMatrixWorld();
-    // light: the mood, keyed from the camera's side onto the subject
     const focus = fo && fo.root.visible ? headW(fo) : tgt;
+    return { s, view, S, lin, fo, fr, focus, look, placed, mv };
+  }
+
+  // ---------- the camera operator: worked out once per shot, from its start, middle and end ----------
+  const box3 = new THREE.Box3(), ray = new THREE.Raycaster(), ndc = v(0, 0, 0); ray.camera = camera;
+  // only solid meshes block (sprites, lines and points never do)
+  const solids = root => { const out = []; root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible) out.push(o); }); return out; };
+  const cast_ = (objs) => { try { return ray.intersectObjects(objs, false); } catch (e) { return []; } };
+  const isRig = o => { for (let p = o; p; p = p.parent) if (p.userData.isRig) return true; return false; };
+  for (const r of Object.values(RIG)) r.root.userData.isRig = true;
+  // the parts of a character that must be in frame: the head with its hat (always), the whole body in a wide shot
+  function needBoxes(ctx, samp) {
+    const out = [], { placed, fo, fr } = ctx;
+    const who = fo && fo.root.visible ? placed.filter(p => p.r === fo) : placed.filter(p => p.r.root.visible && !(p.vt != null) && !((p.c.action === 'walk' || p.c.action === 'run') && samp !== 1));
+    for (const { r, c } of who) {
+      r.root.updateMatrixWorld(true);
+      out.push({ b: box3.clone().setFromObject(r.headG), head: true });
+      if (!fo && !isLie(c)) out.push({ b: box3.clone().setFromObject(r.bodyG), head: false });
+    }
+    return out;
+  }
+  function fits(boxes) {
+    camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    for (const { b, head } of boxes) {
+      for (let k = 0; k < 8; k++) {
+        ndc.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).project(camera);
+        if (ndc.z > 1 || ndc.z < -1) return false;
+        if (Math.abs(ndc.x) > .9) return false;
+        if (ndc.y > .9) return false;
+        if (head && ndc.y < -.42) return false;    // heads stay above the captions (74% down the frame)
+      }
+    }
+    return true;
+  }
+  function blockers(ctx) {
+    const hits = new Set(), objs = solids(ctx.S.group).filter(o => !isRig(o));
+    for (const { r } of ctx.placed) { if (!r.root.visible) continue; if (ctx.fo && ctx.fo.root.visible && r !== ctx.fo) continue;
+      r.root.updateMatrixWorld(true); box3.setFromObject(r.bodyG); const pts = [headW(r), box3.getCenter(v(0, 0, 0))];
+      for (const p of pts) { const dir = p.clone().sub(camera.position), L = dir.length(); ray.set(camera.position, dir.normalize()); ray.far = L - .15; ray.near = .05;
+        for (const h of cast_(objs)) { const o = h.object; if (!o.visible || isRig(o) || !o.isMesh) continue;
+          if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+          const rad = o.geometry.boundingSphere.radius * Math.max(...o.getWorldScale(v(0, 0, 0)).toArray());
+          if (rad < 4.5) hits.add(o); break; } } }
+    return [...hits];
+  }
+  function computeFix(s) {
+    const fix = { k: 1, fov: null, hide: [] }, ends = [s.t0 + .04, (s.t0 + Math.min(s.t1, DUR)) / 2, Math.min(s.t1, DUR) - .04];
+    if (!(s.cast || []).some(c => RIG[c.who])) return fix;
+    let kMax = 1, fovMax = 0;
+    ends.forEach((ts, samp) => {
+      const ctx = stage(ts, null), boxes = needBoxes(ctx, samp); if (!boxes.length) return;
+      const p0 = camera.position.clone(), L = ctx.look.clone(), f0 = camera.fov;
+      // how far back the camera may go before something big is behind it (a wall)
+      const back = p0.clone().sub(L).normalize(); ray.set(p0, back); ray.near = .05; ray.far = 40;
+      const wall = cast_(solids(ctx.S.group).filter(o => !isRig(o))).find(h => h.distance > .05);
+      const kWall = wall ? Math.max(1, (p0.distanceTo(L) + wall.distance - .3) / p0.distanceTo(L)) : 3;
+      let k = 1, f = f0;
+      while (k < Math.min(3, kWall)) { camera.position.copy(L).addScaledVector(p0.clone().sub(L), k); camera.lookAt(L); if (fits(boxes)) break; k *= 1.08; }
+      k = Math.min(k, 3, kWall); camera.position.copy(L).addScaledVector(p0.clone().sub(L), k); camera.lookAt(L);
+      while (!fits(boxes) && f < 62) { f *= 1.06; camera.fov = f; }
+      camera.fov = f0; kMax = Math.max(kMax, k); if (f > f0 + .1) fovMax = Math.max(fovMax, f);
+    });
+    fix.k = kMax; fix.fov = fovMax || null;
+    // with the camera where it will be, find what stands in the way
+    const hide = new Set();
+    ends.forEach(ts => { const ctx = stage(ts, { ...fix, hide: [] }); for (const o of blockers(ctx)) hide.add(o); });
+    fix.hide = [...hide];
+    return fix;
+  }
+
+  // ---------- render one frame ----------
+  function render(t) {
+    const s0 = SH0.find(x => t >= x.t0 && t < x.t1) || SH0[SH0.length - 1];
+    if (!s0.fix) { s0.fix = computeFix(s0); (window.FIXES ||= {})[s0.i] = { k: +s0.fix.k.toFixed(2), fov: s0.fix.fov, hide: s0.fix.hide.length }; }
+    const { s, view, S, lin, fo, focus } = stage(t, s0.fix);
+    // light: the mood, keyed from the camera's side onto the subject
     mood(s.mood || view.mood || 'grey', s.mood_to || s.mood || view.mood || 'grey', s.mood_to ? ss(.2, .9, lin) : 0, focus);
     const dF = camera.position.distanceTo(focus); scene.fog.density = Math.min(scene.fog.density, (view.fogK ?? .6) / Math.max(1, dF));
     shadowBox(clamp(dF * .7, 6, 70));
@@ -233,6 +333,7 @@ export async function start() {
     m.push(o0, o1); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5); }
     return m.filter(x => x < DUR).map(x => +x.toFixed(3)); };
   window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
+  window.DBG = () => ({ cam: camera.position.toArray().map(x => +x.toFixed(2)), fov: camera.fov, rigs: Object.fromEntries(Object.entries(RIG).map(([k, r]) => [k, [r.root.visible, r.root.parent?.type, r.root.position.toArray().map(x => +x.toFixed(2)), r.root.scale.x]])) });
   window.render = render; window.DUR = DUR; window.EV = EV; window.P = P;
   render(+(Q.get('t0') || 0)); window.READY = true;
 }

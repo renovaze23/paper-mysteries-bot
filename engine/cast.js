@@ -345,12 +345,25 @@ export function drawArm(x, side, who) {
 }
 
 // ---------- hats ----------
-export const hatH = who => who.hat === 'coif' ? 520 : who.hat === 'cloche' ? 340 : 300;
+export const hatH = who => who.hat === 'coif' || who.hat === 'hood' ? 520 : who.hat === 'cloche' ? 340 : 300;
 export function drawHat(x, who) {
   const W = 600, H = hatH(who); begin(x, W, H);
   const sd = (who.seed || 3) * 13;
-  if (who.hat === 'coif') {
-    // linen cap: dome over the crown, a turned-back edge over the forehead, lappets down past the ears
+  if (who.hat === 'hood') {
+    // a cloth hood: a pointed cowl over the crown, falling down both sides of the face to the shoulders; the face shows in the opening
+    const HC = who.hatCol || '#1c1c22', HD = shade(HC, .7), HL = shade(HC, 1.6);
+    const cowl = cutPoly([[300, 8], [372, 40], [470, 120], [548, 250], [574, 400], [580, 520], [468, 520], [500, 400], [496, 300], [440, 236], [300, 214], [160, 236], [104, 300], [100, 400], [132, 520], [20, 520], [26, 400], [52, 250], [130, 120], [228, 40]], sd + 7, 2, 2.5);
+    card(x, cowl, HC, { lw: 5 });
+    x.save(); path(x, cowl); x.clip();
+    x.fillStyle = HD; x.beginPath(); x.moveTo(300, 8); x.lineTo(580, 260); x.lineTo(580, 520); x.lineTo(470, 520); x.lineTo(500, 300); x.closePath(); x.fill();
+    x.strokeStyle = HL; x.globalAlpha = .35; x.lineWidth = 4; for (const k of [0, 1, 2]) { x.beginPath(); x.moveTo(250 - k * 40, 60 + k * 30); x.quadraticCurveTo(140 - k * 20, 200, 120 - k * 26, 420 + k * 20); x.stroke(); } x.globalAlpha = 1;
+    x.restore();
+    // the inner edge of the opening, in shadow
+    x.beginPath(); x.moveTo(104, 300); x.quadraticCurveTo(140, 236, 300, 214); x.quadraticCurveTo(460, 236, 496, 300); x.lineWidth = 12; x.strokeStyle = HD; x.stroke(); x.lineWidth = 4; x.strokeStyle = INK; x.stroke();
+  } else if (who.hat === 'coif') {
+    // linen cap (coif): dome over the crown, a turned-back edge over the forehead, lappets down past the ears.
+    // hood: the same cut in dark cloth (hatCol), lappets longer: a cloaked, hooded figure
+    const LINEN = who.hat === 'hood' ? (who.hatCol || '#1c1c22') : '#efe8d6', LINEN_D = who.hat === 'hood' ? shade(who.hatCol || '#1c1c22', .75) : '#d9d0ba';
     for (const s of [-1, 1]) {
       const lp = cutPoly([[300 + s * 236, 250], [300 + s * 262, 260], [300 + s * 250, 470], [300 + s * 206, 470], [300 + s * 200, 280]], sd + s, 3, 2);
       card(x, lp, LINEN, { lw: 4 });
@@ -520,9 +533,9 @@ export function drawHead(x, who, o = {}) {
   if (who.hairStyle === 'bun') { card(x, cutEllipse(260, 44, 74, 56, sdd + 1, 20, .04), HAIR, { lw: 4 }); x.strokeStyle = 'rgba(255,230,190,.3)'; x.lineWidth = 3; x.beginPath(); x.arc(250, 40, 40, 3.6, 5.6); x.stroke(); }
   if (who.hairStyle === 'long') card(x, cutPoly([[260 - rx * .95, 150], [260, 20], [260 + rx * .95, 150], [260 + rx * 1.02, 400], [260 - rx * 1.02, 400]], sdd + 1, 4, 4), HAIR, { lw: 4 });
   // ears
-  if (who.hat !== 'coif') for (const s of [-1, 1]) { card(x, cutEllipse(260 + s * (rx - 8), 250, 34, 46, sdd + 70 + s, 16, .03), SK, { lw: 4 }); x.beginPath(); x.arc(260 + s * (rx - 8), 252, 16, s > 0 ? -1.2 : 1.9, s > 0 ? 1.2 : 4.4); x.lineWidth = 3; x.strokeStyle = 'rgba(120,60,40,.6)'; x.stroke(); }
+  if (who.hat !== 'coif' && who.hat !== 'hood') for (const s of [-1, 1]) { card(x, cutEllipse(260 + s * (rx - 8), 250, 34, 46, sdd + 70 + s, 16, .03), SK, { lw: 4 }); x.beginPath(); x.arc(260 + s * (rx - 8), 252, 16, s > 0 ? -1.2 : 1.9, s > 0 ? 1.2 : 4.4); x.lineWidth = 3; x.strokeStyle = 'rgba(120,60,40,.6)'; x.stroke(); }
   // side hair
-  if (who.hairStyle !== 'none' && who.hat !== 'coif') for (const s of [-1, 1]) {
+  if (who.hairStyle !== 'none' && who.hat !== 'coif' && who.hat !== 'hood') for (const s of [-1, 1]) {
     const lo = who.hairStyle === 'bald' || who.hairStyle === 'tonsure' ? 40 : 0;
     const tf = cutPoly([[260 + s * (rx * .65), 70 + lo], [260 + s * (rx + 6), 120 + lo], [260 + s * (rx - 16), 176 + lo], [260 + s * (rx + 2), 200 + lo], [260 + s * (rx - 40), 196 + lo], [260 + s * (rx * .52), 100 + lo]], sdd + 80 + s, 2, 3);
     card(x, tf, HAIR, { lw: 4 });
@@ -584,6 +597,14 @@ export function drawHead(x, who, o = {}) {
     x.lineWidth = F.lashes ? 9 : 13; x.lineCap = 'round'; x.strokeStyle = shade(HAIR, .7); x.stroke();
     x.save(); x.setLineDash([2, 4]); x.lineWidth = F.lashes ? 5 : 8; x.strokeStyle = 'rgba(255,220,180,.35)'; x.stroke(); x.restore();
   }
+  // mask: a cloth band across the eyes with eye holes (face.mask: true or a colour)
+  if (F.mask) { const MC = typeof F.mask === 'string' ? F.mask : '#17151a', band = cutPoly([[260 - rx * 1.02, 150], [260 + rx * 1.02, 150], [260 + rx * 1.0, 272], [262, 262], [260 - rx * 1.0, 272]], sdd + 91, 3, 2);
+    x.save(); path(x, band); x.fillStyle = MC; x.fill();
+    x.globalCompositeOperation = 'destination-out'; for (const ex of [212, 308]) { x.beginPath(); x.ellipse(ex + shake, 216, 30, 22, 0, 0, TAU); x.fill(); } x.restore();
+    // the eyes show through the holes: redraw a pupil in each
+    for (const ex of [212, 308]) { x.beginPath(); x.ellipse(ex + shake, 216, 30, 22, 0, 0, TAU); x.fillStyle = '#fbf8f1'; x.fill(); x.beginPath(); x.arc(ex + shake + look[0] * 10, 220 + look[1] * 8, 11, 0, TAU); x.fillStyle = INK; x.fill(); }
+    path(x, band); x.lineWidth = 5; x.strokeStyle = INK; x.stroke(); for (const ex of [212, 308]) { x.beginPath(); x.ellipse(ex + shake, 216, 30, 22, 0, 0, TAU); x.lineWidth = 4; x.stroke(); }
+    for (const s2 of [-1, 1]) { x.beginPath(); x.moveTo(260 + s2 * rx * .98, 200); x.quadraticCurveTo(260 + s2 * (rx + 40), 214, 260 + s2 * (rx + 30), 250); x.lineWidth = 10; x.strokeStyle = MC; x.stroke(); } }
   // nose
   x.beginPath(); x.ellipse(266 + shake, 300, 20, 8, 0, 0, TAU); x.fillStyle = 'rgba(170,95,65,.16)'; x.fill();
   x.beginPath(); x.moveTo(262 + shake, 270); x.quadraticCurveTo(284 + shake + (F.bigNose ? 14 : 0), 292 + (F.bigNose ? 8 : 0), 262 + shake, 300 + (F.bigNose ? 6 : 0)); x.lineWidth = 4; x.strokeStyle = 'rgba(120,60,40,.8)'; x.stroke();
