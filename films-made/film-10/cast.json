@@ -1,0 +1,123 @@
+{
+ "cast": {
+  "andreas_gruber": {
+   "name": "Andreas Gruber",
+   "role": "Farm patriarch and victim",
+   "kind": "jerkin",
+   "main": "#4a3b32",
+   "trouser": "#38312b",
+   "hat": "flatcap",
+   "hatCol": "#2b2622",
+   "skin": "#e5c298",
+   "hair": "#8a8580",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true
+   }
+  },
+  "viktoria_gabriel": {
+   "name": "Viktoria Gabriel",
+   "role": "Widowed daughter and victim",
+   "kind": "dress",
+   "main": "#2d4059",
+   "trouser": "#1f2a38",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#f3d2b8",
+   "hair": "#2b1e1a",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "caezilia_gabriel": {
+   "name": "Cäzilia Gabriel",
+   "role": "Seven-year-old granddaughter and victim",
+   "kind": "gown",
+   "main": "#e8e0d5",
+   "trouser": "#e8e0d5",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#f7dcc6",
+   "hair": "#e6c35c",
+   "hairStyle": "long",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "lorenz_schlittenbauer": {
+   "name": "Lorenz Schlittenbauer",
+   "role": "Neighbor and key suspect",
+   "kind": "suit",
+   "main": "#3b444b",
+   "trouser": "#26292b",
+   "hat": "bowler",
+   "hatCol": "#222528",
+   "skin": "#deb887",
+   "hair": "#3e2723",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true
+   }
+  },
+  "karl_gabriel": {
+   "name": "Karl Gabriel",
+   "role": "Missing soldier husband and suspect",
+   "kind": "reefer",
+   "main": "#4d5b4a",
+   "trouser": "#3b4438",
+   "hat": "flatcap",
+   "hatCol": "#4d5b4a",
+   "skin": "#d9b38c",
+   "hair": "#1c140e",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true
+   }
+  },
+  "killer": {
+   "name": "The Intruder",
+   "role": "Mysterious killer living in the farm attic",
+   "kind": "jerkin",
+   "main": "#1a1a1a",
+   "trouser": "#111111",
+   "hat": "hood",
+   "hatCol": "#151515",
+   "skin": "#a6a6a6",
+   "hair": "#000000",
+   "hairStyle": "bald",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "mask": true
+   }
+  },
+  "maid": {
+   "name": "Maria Baumgartner",
+   "role": "Frightened maid",
+   "kind": "dress",
+   "main": "#554433",
+   "trouser": "#332211",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#f5d0a9",
+   "hair": "#4a2c11",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  }
+ },
+ "sets": {
+  "snow_village": {
+   "prints": "boot"
+  },
+  "interiors": {}
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "topic": "The Hinterkaifeck Murders",
+ "year": 1922,
+ "date": "1922-03-31",
+ "place": "Hinterkaifeck farm, Bavaria, Germany",
+ "lat": 0.0,
+ "lon": 0.0,
+ "people": [
+  {
+   "id": "andreas_gruber",
+   "name": "Andreas Gruber",
+   "role": "Farm owner and victim",
+   "look": "63 years old, rugged farmer, thick beard, traditional Bavarian wool vest and trousers"
+  },
+  {
+   "id": "viktoria_gabriel",
+   "name": "Viktoria Gabriel",
+   "role": "Widowed daughter and victim",
+   "look": "35 years old, dark hair tied back, simple long dress and apron"
+  },
+  {
+   "id": "caezilia_gabriel",
+   "name": "Cäzilia Gabriel",
+   "role": "Granddaughter and victim",
+   "look": "7 years old, blonde braids, simple cotton nightgown"
+  },
+  {
+   "id": "maria_baumgartner",
+   "name": "Maria Baumgartner",
+   "role": "Maid and victim",
+   "look": "44 years old, arrived that day, wearing a maid's cap and heavy travel coat"
+  },
+  {
+   "id": "lorenz_schlittenbauer",
+   "name": "Lorenz Schlittenbauer",
+   "role": "Neighbor and lead suspect",
+   "look": "Middle-aged, suspicious eyes, wearing a heavy winter coat and felt hat"
+  },
+  {
+   "id": "karl_gabriel",
+   "name": "Karl Gabriel",
+   "role": "Viktoria's husband and suspect",
+   "look": "WWI German soldier uniform, potentially scarred or disheveled"
+  }
+ ],
+ "facts": [
+  "The killer lived in the house for 3 to 4 days after the murders, eating the family's food and feeding the cattle.",
+  "Footprints were found in the snow leading from the woods to the farm, but no tracks led back out.",
+  "Andreas Gruber found a Munich newspaper in his home that no one in the family had purchased.",
+  "The murder weapon was a family-owned mattock found hidden in the attic a year later.",
+  "Seven-year-old Cäzilia survived the initial attack for several hours and was found with tufts of her own hair in her hands.",
+  "Large sums of money were left in the house, suggesting the motive was not robbery."
+ ],
+ "theories": [
+  "Lorenz Schlittenbauer",
+  "Karl Gabriel",
+  "The Gump Brothers"
+ ],
+ "legend": [
+  "The farm was haunted by a literal ghost",
+  "The previous maid quit because of supernatural activity"
+ ],
+ "unexplained": "Who was the intruder who lived in the attic and stayed with the corpses for days after the crime?",
+ "sources": [
+  {
+   "title": "Hinterkaifeck murders",
+   "url": "https://en.wikipedia.org/wiki/Hinterkaifeck_murders"
+  },
+  {
+   "title": "Andreas Gruber",
+   "url": "https://en.wikipedia.org/wiki/Andreas_Gruber"
+  }
+ ]
+}
