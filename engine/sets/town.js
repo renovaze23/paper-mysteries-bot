@@ -105,12 +105,25 @@ const TC = [0, 1, 2, 3, 4, 5].map(i => treeC(300 + i, i % 2 === 0));
 for (let i = 0; i < 140; i++) { const z = -150 - R() * 90, x = (R() - .5) * 90; if (Math.abs(x) < 2.2 && z > -232) continue; const hgt = 7 + R() * 5; const m = cardFlat(TC[i % TC.length], hgt * .5, hgt, v(x, 0, z), G); m.rotation.y = (R() - .5) * .6; m.castShadow = true; }
 for (let i = 0; i < 30; i++) { const z = -105 - R() * 40, x = (R() < .5 ? -1 : 1) * (6 + R() * 30); const hgt = 5 + R() * 3; cardFlat(TC[(i + 1) % TC.length], hgt * .5, hgt, v(x, 0, z), G).rotation.y = (R() - .5) * .6; }
 post(-1.8, -147, 2.4);
+// a horse-drawn carriage waiting at the side of the street (a closed coach: black body, red wheels, brass lamps, the shafts down)
+const coach = new THREE.Group(); coach.position.set(1.45, 0, -10.2); G.add(coach);
+{ const bodyM = mat('#1a1a22', { roughness: .5 }), trimM = mat('#c9a35a', { metalness: .6, roughness: .4 }), wheelM = mat('#7a1e18', { roughness: .7 }), winC = mat('#e8c878', { emissive: '#ffb050', emissiveIntensity: .7 });
+  box(1.3, 1.25, 2.0, bodyM, 0, 1.35, 0, coach); box(1.42, .1, 2.12, trimM, 0, 2.0, 0, coach); box(1.2, .12, 1.7, bodyM, 0, 2.1, 0, coach);
+  box(1.1, .35, .5, bodyM, 0, .95, 1.25, coach); box(.9, .5, .5, bodyM, 0, 1.35, 1.25, coach);   // the driver's box at the front
+  for (const sx of [-1, 1]) { box(.02, .5, .6, winC, sx * .66, 1.6, -.15, coach, false); box(.03, .9, .08, trimM, sx * .66, 1.4, .45, coach, false);
+    for (const [wz, wr] of [[-.75, .55], [.8, .42]]) { const wh = new THREE.Mesh(new THREE.TorusGeometry(wr, .055, 6, 20), wheelM); wh.rotation.y = Math.PI / 2; wh.position.set(sx * .78, wr, wz); wh.castShadow = true; coach.add(wh);
+      for (let k = 0; k < 6; k++) { const sp = box(.03, wr * 2, .03, wheelM, sx * .78, wr, wz, coach, false); sp.rotation.x = k * Math.PI / 6; } } }
+  for (const sx of [-1, 1]) { const sh = box(.06, .06, 2.4, mat('#3a2616'), sx * .4, .55, 2.6, coach); sh.rotation.x = .18; lamp(v(sx * .7, 1.9, .95), coach, 3); box(.12, .2, .12, trimM, sx * .7, 1.9, .95, coach, false); }
+}
 // the town seen from the road: the houses stand at the end of it
 // ---------- views ----------
 const views = {
-  street_night: { desc: 'Night in a cobbled street between old houses, lanterns lit, windows glowing. People stand in the street (spots a-c); someone can walk or run down it (spot path, or spot a with "to": "c").', mood: 'night', lit: true,
+  street_night: { desc: 'Night in a cobbled street between old houses, lanterns lit, windows glowing, a closed carriage (coach) waiting at the side. People stand in the street (spots a-c); someone can walk or run down it (spot path, or spot a with "to": "c").', mood: 'night', lit: true,
     cam: u => [v(lerp(1.3, 1.0, u), 1.7, lerp(4.2, 2.6, u)), v(-.2, 1.35, -12), 42], spots: { a: [-.7, -3.2], b: [.9, -4.4], c: [-.2, -7.5], far: [0, -14] },
     path: u => [lerp(.4, -.3, u), 0, lerp(-13, -2.6, u)] },
+  carriage: { desc: 'Close by the carriage (a closed horse-drawn coach) waiting in the street at night: someone beside it or walking round it (spot a, or spot a with "to": "b"), a driver or a second person (spot b).', mood: 'night', lit: true,
+    cam: u => [v(lerp(-2.0, -1.6, u), 1.9, lerp(-3.4, -4.2, u)), v(1.0, 1.2, -10.4), 42], spots: { a: [-.2, -8.6], b: [.3, -11.6] },
+    path: u => [lerp(.25, .3, u), 0, lerp(-8.6, -12.0, u)] },
   street_day: { desc: 'Daytime in the same cobbled street: people going about (spots a-c), a crowd can gather.', mood: 'day',
     cam: u => [v(lerp(-1.2, -.9, u), 1.75, lerp(4.4, 2.8, u)), v(.3, 1.5, -14), 44], spots: { a: [-.6, -3.6], b: [1.0, -4.6], c: [0, -7.8], far: [.2, -14] },
     path: u => [lerp(-.4, .4, u), 0, lerp(-14, -2.8, u)] },

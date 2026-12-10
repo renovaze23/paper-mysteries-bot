@@ -689,13 +689,24 @@
    },
    "views": {
     "street_night": {
-     "desc": "Night in a cobbled street between old houses, lanterns lit, windows glowing. People stand in the street (spots a-c); someone can walk or run down it (spot path, or spot a with \"to\": \"c\").",
+     "desc": "Night in a cobbled street between old houses, lanterns lit, windows glowing, a closed carriage (coach) waiting at the side. People stand in the street (spots a-c); someone can walk or run down it (spot path, or spot a with \"to\": \"c\").",
      "mood": "night",
      "spots": [
       "a",
       "b",
       "c",
       "far"
+     ],
+     "path": true,
+     "lit": true,
+     "rain": false
+    },
+    "carriage": {
+     "desc": "Close by the carriage (a closed horse-drawn coach) waiting in the street at night: someone beside it or walking round it (spot a, or spot a with \"to\": \"b\"), a driver or a second person (spot b).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
      ],
      "path": true,
      "lit": true,
@@ -909,6 +920,72 @@
      "rain": false
     }
    }
+  },
+  "farm": {
+   "desc": "A farm or coaching-inn yard (any age before cars): inside a timber stable with stalls, hay and a lantern; a dug-up patch of the stable floor (bones or a body found under it); outside at night the barn and its big doors, a wooden outhouse (privy), the farmyard with a fence and a hay cart.",
+   "opts": {},
+   "views": {
+    "stable": {
+     "desc": "Inside a timber stable by lantern light: stalls, hay racks, bales, a ladder to the loft, the floor dug up near the front. 1-3 people (spots a, b, c); someone can dig (spot dig) or lie in the straw (spot floor).",
+     "mood": "candle",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "dig",
+      "floor"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "stable_floor": {
+     "desc": "Close on the dug-up stable floor: a dark pit with a skull and bones in it, a mound of earth, a spade, planks pulled up; someone kneels or stares down (spot a).",
+     "mood": "candle",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "barn": {
+     "desc": "Outside a big plank barn at night: the double doors, one ajar with lantern light inside, a hay cart, bales, a fence. People in the yard (spots a, b, c), one at the barn door (spot door).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "door"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "outhouse": {
+     "desc": "A wooden outhouse (privy) in the yard at night, a crescent moon cut in its door, a lantern beside it. Someone by it (spot a), another (spot b).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "farmyard": {
+     "desc": "The whole farmyard at night: the barn, the outhouse, the hay cart, the fence and the dark trees behind. People small in the yard (spots a, b, c).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    }
+   }
   }
  },
  "moods": [
@@ -948,7 +1025,25 @@
   "key",
   "money",
   "house",
-  "person"
+  "person",
+  "coat",
+  "trousers",
+  "carriage",
+  "hat",
+  "boot",
+  "gun",
+  "rope",
+  "bottle",
+  "ring",
+  "candle",
+  "axe",
+  "blood",
+  "lantern",
+  "coffin",
+  "bone",
+  "train",
+  "plane",
+  "map"
  ],
  "cast": {
   "kind": [

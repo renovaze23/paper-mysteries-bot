@@ -20,7 +20,8 @@ PLACES = [(r'alley\w*', r'alley'), (r'streets?', r'street|lane|alley|square|road
           (r'forest|woods?', r'\bwood|forest'), (r'lighthouse', r'lighthouse'), (r'aboard|deck|ships?', r'ship|deck|steamer|boat'),
           (r'boats?', r'boat'), (r'sea|ocean|atlantic|pacific', r'\bsea|ocean|ship'), (r'bridge', r'bridge'), (r'prison|cell|jail\w*|dungeon', r'prison|cell'),
           (r'square|market\w*|piazza', r'square|market'), (r'bedroom|bed', r'bed'), (r'study|desk', r'study|desk'), (r'kitchen', r'kitchen'),
-          (r'mansion|manor', r'manor|study|hall|dining|bedroom'), (r'snow\w*', r'snow'), (r'roads?', r'road|street|lane')]
+          (r'mansion|manor', r'manor|study|hall|dining|bedroom'), (r'snow\w*', r'snow'), (r'roads?', r'road|street|lane'),
+          (r'stables?|barns?|hayloft|loft', r'stable|barn'), (r'outhouses?|privy|privies|latrines?', r'outhouse|privy'), (r'farm\w*', r'farm|yard|barn|stable'), (r'courtyard|yard', r'yard|court|alley|square|farm|barn|stable')]
 ROLES = [(r'fisher\w*', r'fisher'), (r'witness\w*', r'witness'), (r'valet', r'valet'), (r'servants?|maids?|butler', r'servant|maid|butler|valet'),
          (r'guards?|soldiers?', r'guard|soldier'), (r'sailors?|crew|seam[ae]n', r'sailor|crew|seam[ae]n|mate|deckhand'), (r'keepers?', r'keeper'),
          (r'doctors?|physician', r'doctor|physician'), (r'priests?|monks?|nuns?', r'priest|monk|nun|abbot|cardinal|bishop'),
@@ -28,6 +29,17 @@ ROLES = [(r'fisher\w*', r'fisher'), (r'witness\w*', r'witness'), (r'valet', r'va
          (r'hunters?', r'hunter'), (r'farmers?', r'farmer'), (r'killers?|murderers?|assassins?', r'killer|murderer|assassin'),
          (r'thie(f|ves)|robbers?|bandits?', r'thie|robber|bandit'), (r'masked|stranger', r'mask|stranger')]
 ANIMALS = [(r'horses?|stallion|mare', 'horse'), (r'mules?', 'mule'), (r'dogs?|hounds?', 'dog')]
+# objects the words name: a card with the icon, someone holding it, a document/map overlay, or a view that has one
+OBJECTS = [(r'coats?|overcoats?|cloaks?|furs?', 'coat', r'coat|cloak'), (r'trousers|breeches|pants', 'trousers', r'trousers'),
+           (r'carriages?|coach|coaches|stagecoach|wagons?|carts?', 'carriage', r'carriage|coach|wagon|cart'),
+           (r'letters?|notes?|diary|diaries|telegrams?|confession', 'letter', r'letter|document|newspaper|note|diary|book'),
+           (r'guns?|pistols?|rifles?|revolvers?|musket', 'gun', r'\bgun|pistol|rifle'), (r'ropes?|noose|hanged', 'rope', r'rope|noose|gallows'),
+           (r'bottles?|whisk(?:e)?y|brandy|gin', 'bottle', r'bottle|cup'), (r'candles?', 'candle', r'candle'), (r'axes?|hatchets?', 'axe', r'\baxe|hatchet'),
+           (r'blood\w*', 'blood', r'blood|dagger|knife'), (r'lanterns?|lamps?', 'lantern', r'lantern|lamp'), (r'coffins?|caskets?', 'coffin', r'coffin|casket'),
+           (r'skeletons?|bones?|skulls?|remains', 'skull', r'skull|bone|skeleton|grave'), (r'trains?|railway|locomotive', 'train', r'train|rail'),
+           (r'planes?|aircraft|airplane|aeroplane', 'plane', r'plane|aircraft'), (r'boots?|shoes?', 'boot', r'boot|shoe'),
+           (r'knife|knives|daggers?|blade', 'dagger', r'dagger|knife|sword'), (r'keys?', 'key', r'\bkey'), (r'coins?|gold|money|cash|fortune', 'money', r'money|coin|purse|gold'),
+           (r'watch|clock', 'clock', r'clock|watch'), (r'footprints?|tracks', 'footprint', r'footprint|track'), (r'rings?', 'ring', r'\bring')]
 DEEDS = [(r'rode|ride|rides|riding|galloped|galloping', ('ride',), r'rider|gallop'), (r'carried|carrying|carries', ('carry', 'ride'), r'carr'),
          (r'dragged|dragging|drags', ('drag',), r'drag'), (r'stabbed|stabbing|knifed', ('stab', 'fight', 'lie'), r'stab'),
          (r'dug|digging|dig|exhumed', ('dig',), r'dig|grave_open|coffin'), (r'rowed|rowing', ('row',), r'rowing|row'),
@@ -158,7 +170,7 @@ def check(film, cat):
             if wi is not None: pos.append(sum(len(lines[x]['text'].split()) for x in order[:order.index(s['line'])]) + wi)
     pos.append(words)
     for i in range(len(pos) - 1):
-        if pos[i + 1] - pos[i] > 10: E.append(f'shot {i} runs {pos[i + 1] - pos[i]} words (over 3.5 s): split it with a cut on a key word')
+        if pos[i + 1] - pos[i] > 8: E.append(f'shot {i} runs {pos[i + 1] - pos[i]} words (about 3 s or more): split it with a cut on a key word')
     if len(film['shots']) < 14: E.append(f'only {len(film["shots"])} shots; a 50 s Short needs 16-26')
     E += follow_words(film, cat)
     if sum(1 for s in film['shots'] if s.get('overlay')) < 3: E.append('use at least 3 overlays (map, cards, counter, calendar, portraits, stamp...)')
@@ -195,6 +207,13 @@ def follow_words(film, cat):
         return f"{s.get('set', '')} {s.get('view', '')} {v.get('desc', '')}".lower().replace('_', ' ')
     def who_text(s): return ' '.join(f"{c.get('who')} {cast.get(c.get('who'), {}).get('name', '')} {cast.get(c.get('who'), {}).get('role', '')}" + (' mask' if (cast.get(c.get('who'), {}).get('face') or {}).get('mask') else '') for c in s.get('cast', [])).lower()
     def kinds(s): return {cast.get(c.get('who'), {}).get('kind') for c in s.get('cast', [])} | {str(c.get('action', '')).partition(':')[2] for c in s.get('cast', []) if str(c.get('action', '')).startswith('ride:')} | {cast.get(str(c.get('action', '')).partition(':')[2], {}).get('kind') for c in s.get('cast', [])}
+    HOLDS = {a.partition(':')[2] for a in cat['cast'].get('action', []) if a.startswith('hold:')}
+    def things(s):
+        ov = s.get('overlay') or {}
+        t = ' '.join(f"{it.get('icon', '')} {it.get('label', '')}" for it in ov.get('items', []) if isinstance(it, dict)) + ' ' + str(ov.get('type', ''))
+        if ov.get('type') in ('document', 'newspaper'): t += ' letter document'
+        t += ' ' + ' '.join(str(c.get('action', '')).replace(':', ' ') for c in s.get('cast', []))
+        return (t + ' ' + view_text(s)).lower()
     def acts(s): return {str(c.get('action', '')).partition(':')[0] for c in s.get('cast', [])}
     allviews = [(k, v, f"{k} {v} {d['desc']}".lower().replace('_', ' ')) for k, st in cat['sets'].items() for v, d in st['views'].items()]
     shots = film['shots']
@@ -217,6 +236,13 @@ def follow_words(film, cat):
             m = re.search(r'\b(' + trig + r')\b', said)
             if m and not any(acts(x) & set(need_acts) or re.search(vt, view_text(x)) for x in pair):
                 E.append(f'shot {i}: the words say "{m.group(1)}": act it out with action ' + ' or '.join(f'"{a}' + (':<id>"' if a in ('carry', 'drag') else ':horse"' if a == 'ride' else '"') for a in need_acts))
+        for trig, icon, need in OBJECTS:
+            m = re.search(r'\b(' + trig + r')\b', said)
+            if m and icon == 'ring' and not re.search(r'\b(?:a|the|his|her|wedding|gold|diamond)\s+rings?\b', said): m = None   # "ring" the verb
+            if m and icon == 'clock' and re.search(r'\bwatch(?:ed|ing|es)?\s+(?:as|from|over|him|her|them|the)\b', said): m = None   # "watch" the verb
+            if m and not any(re.search(need, things(x)) for x in pair):
+                E.append(f'shot {i}: the words name "{m.group(1)}" but the picture does not show it: add a cards overlay item {{"icon": "{icon}", "label": "...", "word": "{m.group(1)}"}}' +
+                         (f' or have someone hold it ("hold:{icon}")' if icon in HOLDS else ''))
     used = {c.get('who') for s in film['shots'] for c in s.get('cast', [])}
     for cid in cast:
         if cid not in used and cid not in {m for s in film['shots'] for m in (lambda w: [w] if isinstance(w, str) else w)((s.get('overlay') or {}).get('who') or [])}: E.append(f'cast member {cid} never appears: use them where the words mention them, or drop them')
