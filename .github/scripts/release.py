@@ -7,7 +7,7 @@ rd = lambda n, d=None: json.load(open(os.path.join(J, n))) if os.path.exists(os.
 up, sc, st, rs = rd('upload.json', {}), rd('score.json', {}), rd('status.json', {}), rd('research.json', {})
 if not os.path.exists(os.path.join(J, 'final.mp4')): sys.exit('no final.mp4')
 tags = ', '.join(up.get('tags', []))
-srcs = '\n'.join(f'- {s}' for s in (rs.get('sources') or [])[:6])
+srcs = '\n'.join(f"- [{s.get('title') or s.get('url')}]({s.get('url')})" if isinstance(s, dict) else f'- {s}' for s in (rs.get('sources') or [])[:6])
 body = f"""## {up.get('title', job)}
 
 **Save the video:** tap **final.mp4** below, then the share button, then **Save Video** (or Save to Files).

@@ -35,6 +35,20 @@ def clean(film, cat):
         if o and o.get('type') == 'cards':
             for it in o.get('items', []):
                 if it.get('icon') not in cat['icons']: it['icon'] = 'question'
+    # a shot that starts less than 2 words after the one before it plays as a flash (<0.6 s): drop it, keep the earlier shot
+    lines = {l['id']: l for l in film.get('lines', [])}; order = [l['id'] for l in film.get('lines', [])]
+    keep, last = [], None
+    for s in film.get('shots', []):
+        p = None
+        if s.get('line') in lines:
+            wi = 0 if not s.get('from_word') else _find(_words(lines[s['line']]['text']), s['from_word'])
+            if wi is not None: p = sum(len(lines[x]['text'].split()) for x in order[:order.index(s['line'])]) + wi
+        if p is not None and last is not None and 0 <= p - last < 2 and keep:
+            if s.get('overlay') and not keep[-1].get('overlay'): keep[-1]['overlay'] = s['overlay']
+            continue
+        keep.append(s)
+        if p is not None: last = p
+    if film.get('shots'): film['shots'] = keep
     return film
 
 def check(film, cat):
