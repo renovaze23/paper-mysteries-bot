@@ -71,7 +71,7 @@ export async function start() {
     l.words.forEach((w, i) => { const gap = i ? w.t0 - l.words[i - 1].t1 : 99;
       if (!cur || cur.words.length >= 3 || gap > .2 || (/[.,!?:;]$/.test(l.words[i - 1]?.w || '') && cur.words.length >= 1)) { cur = { words: [], times: [], key: [], line: l.id }; CH.push(cur); }
       cur.key.push(KEY.has(norm(w.w)) ? cur.words.length : -1);
-      cur.words.push(w.w.toUpperCase().replace(/[.!?:;"“”]/g, '').replace(/,$/, '')); cur.times.push(P[l.id] + w.t0); cur.t1 = P[l.id] + w.t1; }); }
+      cur.words.push(w.w.toUpperCase().replace(/(\d):(\d)/g, '$1\u2236$2').replace(/[.!?:;"“”]/g, '').replace(/\u2236/g, ':').replace(/,$/, '')); cur.times.push(P[l.id] + w.t0); cur.t1 = P[l.id] + w.t1; }); }
   CH.forEach((c, i) => { c.t0 = c.times[0]; const nx = CH[i + 1]; c.end = nx && nx.line === c.line ? nx.times[0] : c.t1 + .35; c.key = c.key.filter(k => k >= 0); });
 
   // ---------- the shots: each starts on its word and runs to the next shot ----------
@@ -103,7 +103,7 @@ export async function start() {
     r.root.visible = true; r.root.position.set(pos.x, y, pos.z); r.root.scale.setScalar(c.scale ?? 1);
   }
   function faceCam(r, yawOff = 0) { const par = r.root.parent; par.updateWorldMatrix(true, false); const lc = par.worldToLocal(camera.position.clone()), p = r.root.position; r.root.rotation.set(0, Math.atan2(lc.x - p.x, lc.z - p.z) + yawOff, 0); }
-  const headW = r => { r.headG.updateWorldMatrix(true, false); return r.headG.getWorldPosition(v(0, 0, 0)).add(v(0, .22 * r.root.scale.x, 0)); };
+  const headW = r => { r.headG.updateWorldMatrix(true, false); return r.headG.getWorldPosition(v(0, 0, 0)).add(v(0, .22 * Math.abs(r.root.scale.y), 0)); };
   // a pose for each action, on twos
   function pose(r, c, s, t, tc, ph) {
     const a = String(c.action || 'stand'), [act, arg] = a.split(':');
@@ -236,7 +236,7 @@ export async function start() {
       const emo = c.emo2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.emo2 : (c.emo || (isLie(c) ? 'dead' : 'calm'));
       const lk = c.look2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.look2 : (c.look || [0, 0]);
       r.face({ emo, look: lk, k: tc });
-      if (k > 0) { r.root.scale.set((c.scale ?? 1) * (1 - k * .7), (c.scale ?? 1) * (1 - k), (c.scale ?? 1) * (1 - k * .7)); puffAt(i, headW(r), t - vt); }
+      if (k > 0) { const hp = headW(r); r.root.scale.set((c.scale ?? 1) * (1 - k * .7), (c.scale ?? 1) * (1 - k), (c.scale ?? 1) * (1 - k * .7)); puffAt(i, hp, t - vt); if (k > .4) r.root.visible = false; }   // the puff stays where the head was, not where the shrinking head sinks to
     }
     // camera life: handheld drift, the swell, a shake on a word
     const hh = s.camera?.handheld ?? view.handheld ?? .6;
@@ -254,7 +254,7 @@ export async function start() {
     }
     camera.lookAt(look);
     camera.updateMatrixWorld();
-    const focus = fo && fo.root.visible ? headW(fo) : tgt;
+    const focus = fo && (fo.root.visible || foC?.vanish_word) ? headW(fo) : tgt;   // focus stays on the spot someone vanished from
     return { s, view, S, lin, fo, fr, focus, look, placed, mv };
   }
 
@@ -390,7 +390,7 @@ export async function start() {
       if (t >= o0 - .1) O[ov.type === 'document' ? 'document_' : ov.type](t, ov, o0, o1, s.atW, CAST); }
     if (t < OUT) { const c = CH.find(c => t >= c.t0 && t < c.end); if (c) caption(c.words, c.key, SH * .74, c.times, t, SW / 2, .72, false); }
   }
-  function puffAt(i, p, age) { const pf = puffs[i % puffs.length], q = age / .45; if (q < 0 || q > 1) return; if (p) pf.userData.p = p.clone(); if (!pf.userData.p) return; pf.visible = true; pf.position.copy(pf.userData.p); const e = 1 - (1 - q) ** 3; pf.scale.setScalar(.35 + e * 1.15); pf.material.rotation = q * .6 + i; pf.material.color.set('#b8b0a4').multiplyScalar(1 / Math.max(1, E0.renderer.toneMappingExposure)); pf.material.opacity = q < .55 ? 1 : 1 - (q - .55) / .45; }
+  function puffAt(i, p, age) { const pf = puffs[i % puffs.length], q = age / .45; if (q < 0 || q > 1) return; if (p) pf.userData.p = p.clone(); if (!pf.userData.p) return; pf.visible = true; pf.position.copy(pf.userData.p); const e = 1 - (1 - q) ** 3; pf.scale.setScalar(.35 + e * .85); pf.material.rotation = q * .6 + i; pf.material.color.set('#b8b0a4').multiplyScalar(1 / Math.max(1, E0.renderer.toneMappingExposure)); pf.material.opacity = q < .55 ? 1 : 1 - (q - .55) / .45; }
 
   // ---------- sound cues for the mix bot ----------
   const EV = [];

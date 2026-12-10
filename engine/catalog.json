@@ -162,7 +162,11 @@
   },
   "interiors": {
    "desc": "Period interiors: a cottage kitchen (black iron range, wall clock, table and chairs, oil lamp, coats on pegs by the door, a window) and a bedroom with three iron beds, blankets thrown back.",
-   "opts": {},
+   "opts": {
+    "clock": "the time the wall clock shows, as [hour, minute], e.g. [9, 0] (default [8, 43])",
+    "coat_peg": "which coat peg (0-2) holds the oilskin coat",
+    "peg_names": "names under the three coat pegs"
+   },
    "views": {
     "kitchen_wide": {
      "desc": "The whole kitchen from the far corner: the range, the table and chairs, the window. Room for 1-2 people standing.",
@@ -187,7 +191,7 @@
      "rain": false
     },
     "kitchen_clock": {
-     "desc": "Close on the wall clock, its hands stopped.",
+     "desc": "Close on the wall clock (set its time with the clock option).",
      "mood": "room",
      "spots": [],
      "path": false,

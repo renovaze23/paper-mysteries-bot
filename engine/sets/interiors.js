@@ -2,6 +2,7 @@
 // a window) and a bedroom (three iron beds, unmade). From The Flannan Isles (1900). Each room is its own group, far apart.
 import { THREE, P, C, mulberry, TAU, tex, mat, box, v, lerp, plankTex, whiteC, grainLite, frameM, brassM, spar, cardMesh } from '../core.js';
 export const desc = 'Period interiors: a cottage kitchen (black iron range, wall clock, table and chairs, oil lamp, coats on pegs by the door, a window) and a bedroom with three iron beds, blankets thrown back.';
+export const opts = { clock: 'the time the wall clock shows, as [hour, minute], e.g. [9, 0] (default [8, 43])', coat_peg: 'which coat peg (0-2) holds the oilskin coat', peg_names: 'names under the three coat pegs' };
 export function build(E) {
 const G = new THREE.Group(); E.scene.add(G); const scene = G;
 const ironM = mat('#22262a', { metalness: .6, roughness: .5 });
@@ -126,7 +127,7 @@ const views = {
     cam: u => [v(lerp(2.1, 1.9, u), 1.6, kz + lerp(2.0, 1.7, u)), v(-.6, 1.0, kz - .6), 50], spots: { a: [-.5, kz - .1], b: [.4, kz + .4], range: [.2, kz - .65] } },
   kitchen_range: { desc: 'At the black iron range: one person holding a hand out to the cold fire (or warm, if lit).', mood: 'room',
     cam: u => [v(lerp(1.5, 1.35, u), 1.3, kz + lerp(2.0, 1.6, u)), v(.45, .9, kz - 1.3), 46], spots: { a: [.2, kz - .65] } },
-  kitchen_clock: { desc: 'Close on the wall clock, its hands stopped.', mood: 'room',
+  kitchen_clock: { desc: 'Close on the wall clock (set its time with the clock option).', mood: 'room',
     cam: u => [v(-1.2 + lerp(.28, .18, u), 1.8, kz + lerp(-1.05, -1.4, u)), v(-1.2, 1.78, kz - 2.15), 34] },
   kitchen_table: { desc: 'The table set for a meal that was never finished, chairs pushed back; 1-3 people can sit or stand at it.', mood: 'room',
     cam: u => [v(lerp(.9, .7, u), 1.5, kz + lerp(2.3, 2.0, u)), v(-.5, .85, kz + .5), 44], spots: { a: [-.9, kz - .05], b: [-.1, kz - .05], c: [-.5, kz + 1.12] } },
