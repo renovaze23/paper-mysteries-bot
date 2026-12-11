@@ -6,79 +6,102 @@
    "id": "l1",
    "text": "March 1922. A lonely farm in Bavaria, called Hinterkaifeck.",
    "say": "March, nineteen twenty-two. A lonely farm in Bavaria, called Hinterkaifeck.",
-   "rate": "-2%"
+   "rate": "-2%",
+   "el": "[intrigued] March, nineteen twenty-two. A lonely farm in Bavaria, called Hinterkaifeck."
   },
   {
    "id": "l2",
    "text": "Andreas Gruber lived here with his wife, his widowed daughter, and her two young children.",
-   "rate": "+0%"
+   "rate": "+0%",
+   "el": "[matter-of-fact] Andreas Gruber lived here with his wife, his widowed daughter, and her two young children."
   },
   {
    "id": "l3",
    "text": "In late March, he found footprints in the snow, leading from the forest to the house.",
-   "rate": "+0%"
+   "rate": "+0%",
+   "el": "[curious] In late March, he found footprints in the snow, leading from the forest to the house."
   },
   {
    "id": "l4",
    "text": "But none leading back.",
-   "rate": "-6%"
+   "rate": "-6%",
+   "el": "[ominous] But none... leading back."
   },
   {
    "id": "l5",
    "text": "That week, his house keys went missing.",
-   "rate": "+0%"
+   "rate": "+0%",
+   "el": "[uneasy] That week, his house keys went missing."
   },
   {
    "id": "l6",
    "text": "At night, the family heard footsteps in the attic.",
-   "rate": "-2%"
+   "rate": "-2%",
+   "el": "[tense] At night, the family heard footsteps in the attic."
   },
   {
    "id": "l7",
    "text": "On March 31st, a new maid arrived at the farm.",
    "say": "On March thirty-first, a new maid arrived at the farm.",
-   "rate": "+0%"
+   "rate": "+0%",
+   "el": "[serious] On March thirty-first, a new maid arrived at the farm."
   },
   {
    "id": "l8",
    "text": "That night, someone lured the family into the barn. One at a time.",
-   "rate": "-2%"
+   "rate": "-2%",
+   "el": "[tense] That night, someone lured the family into the barn. One at a time."
   },
   {
    "id": "l9",
    "text": "None of them came back.",
-   "rate": "-8%"
+   "rate": "-8%",
+   "el": "[grave] None of them came back."
   },
   {
    "id": "l10",
    "text": "Then the killer went into the house, and killed the maid and the youngest child.",
-   "rate": "-2%"
+   "rate": "-2%",
+   "el": "[cold] Then the killer went into the house, and killed the maid and the youngest child."
   },
   {
    "id": "l11",
    "text": "For days afterwards, someone kept the stove burning, ate from the kitchen, and fed the animals.",
-   "rate": "+0%"
+   "rate": "+0%",
+   "el": "[disturbed] For days afterwards, someone kept the stove burning, ate from the kitchen, and fed the animals."
   },
   {
    "id": "l12",
    "text": "The killer was still living there.",
-   "rate": "-6%"
+   "rate": "-6%",
+   "el": "[ominous] The killer was still living there."
   },
   {
    "id": "l13",
    "text": "On April 4th, the neighbours broke in, and found all six.",
    "say": "On April fourth, the neighbours broke in, and found all six.",
-   "rate": "+0%"
+   "rate": "+0%",
+   "el": "[urgent] On April fourth, the neighbours broke in, and found all six."
   },
   {
    "id": "l14",
    "text": "Their money was still in the house.",
-   "rate": "-2%"
+   "rate": "-2%",
+   "el": "[puzzled] Their money was still in the house."
   },
   {
    "id": "l15",
    "text": "More than a hundred years later, no one knows who did it.",
-   "rate": "-2%"
+   "rate": "-2%",
+   "el": "[haunting] More than a hundred years later, no one knows who did it."
   }
- ]
+ ],
+ "eleven": {
+  "voice_id": "tZssYepgGaQmegsMEXjK",
+  "voice_name": "True - Crime & Horror Narrator (ElevenLabs Voice Library)",
+  "model_id": "eleven_v3",
+  "stability": 1.0,
+  "similarity_boost": 0.9,
+  "speed": 1.08
+ }
 }
