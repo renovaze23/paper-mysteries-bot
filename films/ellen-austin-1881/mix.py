@@ -176,7 +176,7 @@ for k, s in enumerate(SH):   # beds by place: open sea, the storm, the fog, the 
         if stormy: add2(bed, fade(st(rain(d, .25)), .3, .3), t0)
         if foggy: add2(bed, fade(st(hush(d, .5)), .5, .3), t0)
         if vw in ('deck', 'deck_aft', 'other_deck', 'closeup') or k in (0, 10, 15, 16, 20, 23):
-            g = gap(s['t0'] + .3, .5)
+            g = gap(s['t0'] + .3, .95)
             if g < s['t1'] - .3: add(bed, creak(.5), g, 1, rng.random() * .6 - .3)
     else:
         add(bed, fade(roomtone(d, .2), .2, .3), t0, 1)
@@ -228,14 +228,14 @@ def quiet_spots(a, b, need=.35, n=2):
         if g < b - need: out.append(g); g += 1.6
     return out
 for k in (4, 6, 7, 11, 19, 20):   # gulls only in fair weather
-    for g in quiet_spots(SHK[k]['t0'], SHK[k]['t1'], .45, 1): add(bed, gull(.05), g, 1, rng.random() * .8 - .4)
+    for g in quiet_spots(SHK[k]['t0'], SHK[k]['t1'], 1.1, 1): add(bed, gull(.05), g, 1, rng.random() * .8 - .4)
 for g in quiet_spots(SHK[7]['t0'] - .1, SHK[7]['t1'], .3, 1): add(buf, flap(.35), g, 1, .2)
 for g in quiet_spots(SHK[8]['t0'], SHK[8]['t1'], .2, 1): add(buf, knock(.3), g, 1, -.2)
 add(buf, lp(ratchet(SHK[9]['t1'] - SHK[9]['t0'], .05), 3000), SHK[9]['t0'] + .05, 1, .25)
 for k in (2, 3, 7, 8, 9, 15): add(bed, fade(lap(SHK[k]['t1'] - SHK[k]['t0'] + .4, .12), .2, .2), SHK[k]['t0'] - .2, 1, -.2)
 for k in (19, 21): add(buf, paper(.35), gap(SHK[k]['t0'] + .02, .3) if k == 21 else SHK[k]['t0'] + .02, 1, .15)
 for t0 in (W1('l2', 'vanished'), W1('l8', 'gone'), W1('l6', 'lost'), W1('l11', 'missing')): add(buf, lp(whoosh(.25, .12), 3000) * .5, t0 - .2, 1, 0)
-DIPS = (('l1', 'a', 0), ('l5', 'to', 0), ('l3', 'the', 1), ('l6', 'and', 0), ('l6', 'each', 0), ('l9', 'and', 0))
+DIPS = (('l1', 'a', 0), ('l5', 'to', 0, .3), ('l3', 'the', 1), ('l6', 'and', 0), ('l6', 'each', 0), ('l9', 'and', 0))
 
 # ---------- narration: warm and close; beds and music ducked under it ----------
 fx = buf.copy(); buf[:] = 0
@@ -268,8 +268,8 @@ dmus = M.duck_gain(vo, SR, .24)[:, None]
 back = fx * dfx + bed * dbed + mus * dmus * .9
 # a few very soft little words ("The", "and", "a") get a short, smooth extra dip of the background under them
 dip = np.ones(N)
-for lid, wd, n in DIPS:
-    a0, b0 = seg(wst(lid, wd, n) - .08), seg(wend(lid, wd, n) + .05); dip[a0:b0] = .5
+for lid, wd, n, *dd in DIPS:
+    a0, b0 = seg(wst(lid, wd, n) - .08), seg(wend(lid, wd, n) + .05); dip[a0:b0] = np.minimum(dip[a0:b0], dd[0] if dd else .5)
 dip = np.convolve(dip, np.hanning(seg(.12)) / np.hanning(seg(.12)).sum(), 'same')
 back = back * dip[:, None]
 buf = back + vo[:, None]
