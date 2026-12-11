@@ -149,7 +149,7 @@ const views = {
     cam: u => [v(lerp(.6, .3, u), 1.6, lerp(-161, -163, u)), v(0, 1.4, -180), 44], spots: { a: [0, -169], b: [.8, -171] },
     path: u => [lerp(.3, -.2, u), 0, lerp(-178, -166, u)] },
 };
-return { group: G, views, ground: () => 0,
+return { group: G, views, ground: () => 0, coach,
   reset() {},
   lights(t, on) { windowsGlow(on ? 1 : 0); },
   marks: {} };

@@ -1,0 +1,874 @@
+{
+ "title": "He Walked Out to His Carriage and Was Never Seen Again 🎩 #shorts",
+ "script": "hand.js",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "lead": 0,
+ "tail": 0.3,
+ "gaps": {},
+ "luma_min": 40,
+ "cast": {
+  "bathurst": {
+   "name": "Benjamin Bathurst",
+   "kind": "reefer",
+   "main": "#5a3e2a",
+   "trouser": "#d8cdb4",
+   "hat": "tophat",
+   "hatCol": "#141214",
+   "skin": "#f2cca8",
+   "hair": "#6a4022",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "krause": {
+   "name": "Krause, his courier",
+   "kind": "suit",
+   "main": "#2e4a3a",
+   "trouser": "#3a3a30",
+   "hat": "none",
+   "skin": "#e8c09a",
+   "hair": "#9a7a4a",
+   "hairStyle": "tufts",
+   "face": {
+    "moustache": true
+   }
+  },
+  "soldier1": {
+   "name": "Prussian soldier",
+   "kind": "reefer",
+   "main": "#1f2c55",
+   "trouser": "#e6e0d0",
+   "hat": "captain",
+   "hatCol": "#111",
+   "skin": "#ecc4a0",
+   "hair": "#3a2a1a",
+   "hairStyle": "tufts",
+   "face": {
+    "moustache": true
+   }
+  },
+  "soldier2": {
+   "name": "Prussian soldier",
+   "kind": "reefer",
+   "main": "#1f2c55",
+   "trouser": "#e6e0d0",
+   "hat": "captain",
+   "hatCol": "#111",
+   "skin": "#d8ae88",
+   "hair": "#6a4a2a",
+   "hairStyle": "tufts",
+   "face": {}
+  },
+  "frau": {
+   "name": "The innkeeper woman",
+   "kind": "dress",
+   "main": "#7a3a2a",
+   "hat": "coif",
+   "hatCol": "#efe6d0",
+   "skin": "#e8bf98",
+   "hair": "#5a4030",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "son": {
+   "name": "Her son, the stable lad",
+   "kind": "shirt",
+   "main": "#b8892a",
+   "trouser": "#4a3a2a",
+   "hat": "knit",
+   "hatCol": "#5a2a1a",
+   "skin": "#f0c8a0",
+   "hair": "#c08a4a",
+   "hairStyle": "tufts",
+   "face": {}
+  },
+  "woman1": {
+   "name": "An old woman gathering wood",
+   "kind": "dress",
+   "main": "#4a4a3e",
+   "hat": "hood",
+   "hatCol": "#6a5a48",
+   "skin": "#e0b890",
+   "hair": "#cfcfc8",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "woman2": {
+   "name": "A second old woman",
+   "kind": "dress",
+   "main": "#5a3a3a",
+   "hat": "coif",
+   "hatCol": "#ddd4c0",
+   "skin": "#d8a880",
+   "hair": "#bdbdb4",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "phillida": {
+   "name": "Phillida Bathurst",
+   "kind": "gown",
+   "main": "#151318",
+   "hat": "none",
+   "skin": "#f4d2b2",
+   "hair": "#3a2216",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "napoleon": {
+   "name": "Napoleon",
+   "kind": "reefer",
+   "main": "#8a8c90",
+   "trouser": "#efe8d8",
+   "hat": "bicorne",
+   "hatCol": "#111",
+   "skin": "#efcfae",
+   "hair": "#2a1e16",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "workman1": {
+   "name": "A workman",
+   "kind": "shirt",
+   "main": "#6a7a8a",
+   "trouser": "#3a3226",
+   "hat": "flatcap",
+   "hatCol": "#3a3a34",
+   "skin": "#e0b088",
+   "hair": "#4a3020",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true
+   }
+  },
+  "workman2": {
+   "name": "A second workman",
+   "kind": "shirt",
+   "main": "#8a5a3a",
+   "trouser": "#2e2a26",
+   "hat": "knit",
+   "hatCol": "#2a4a5a",
+   "skin": "#f0c8a0",
+   "hair": "#2a1a10",
+   "hairStyle": "tufts",
+   "face": {
+    "moustache": true
+   }
+  },
+  "sister": {
+   "name": "His sister",
+   "kind": "gown",
+   "main": "#2a2030",
+   "hat": "cloche",
+   "hatCol": "#1a1620",
+   "skin": "#f0cfae",
+   "hair": "#6a4a36",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "servant": {
+   "name": "Christian Mertens, serving man",
+   "kind": "shirt",
+   "main": "#e8e0cc",
+   "trouser": "#2a2a2a",
+   "hat": "none",
+   "skin": "#e6bc94",
+   "hair": "#2a2018",
+   "hairStyle": "slick",
+   "face": {
+    "moustache": true
+   }
+  }
+ },
+ "sets": {
+  "inn_yard": {
+   "sign": "White Swan"
+  },
+  "town": {
+   "era": "medieval"
+  },
+  "interiors": {
+   "clock": [
+    9,
+    0
+   ]
+  },
+  "manor": {
+   "wall": "deep green"
+  }
+ },
+ "shots": [
+  {
+   "line": "l1",
+   "set": "inn_yard",
+   "view": "yard_front",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "hook_walk",
+   "mood": "night"
+  },
+  {
+   "line": "l1",
+   "set": "inn_yard",
+   "view": "yard_front",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "calm",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "walked",
+   "hand": "round_horses",
+   "mood": "night"
+  },
+  {
+   "line": "l1",
+   "set": "inn_yard",
+   "view": "far_side",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "other_side",
+   "mood": "night",
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "never"
+    }
+   ]
+  },
+  {
+   "line": "l2",
+   "set": "town",
+   "view": "rooftops",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "overlay": {
+    "type": "map",
+    "lat": 53.07,
+    "lon": 11.86,
+    "span": 9,
+    "label": "Perleberg, Prussia, 1809"
+   }
+  },
+  {
+   "line": "l2",
+   "set": "town",
+   "view": "street_night",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Benjamin",
+   "frame": {
+    "type": "medium",
+    "on": "bathurst"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "who": "bathurst",
+      "label": "Benjamin Bathurst",
+      "word": "Benjamin"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l2",
+   "set": "town",
+   "view": "street_night",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "under",
+   "frame": {
+    "type": "closeup",
+    "on": "bathurst"
+   },
+   "overlay": {
+    "type": "document",
+    "title": "TRAVEL PASS",
+    "text": "Herr Koch, merchant. Bound for Hamburg.",
+    "signature": "Vienna, 1809",
+    "from_word": "false"
+   }
+  },
+  {
+   "line": "l3",
+   "set": "manor",
+   "view": "study_desk",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "scared",
+     "look": [
+      1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "inn_room",
+   "mood": "candle"
+  },
+  {
+   "line": "l3",
+   "set": "inn_yard",
+   "view": "inn_door",
+   "cast": [
+    {
+     "who": "soldier1",
+     "spot": "a",
+     "emo": "deadpan",
+     "action": "stand"
+    },
+    {
+     "who": "soldier2",
+     "spot": "b",
+     "emo": "calm",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "he",
+   "hand": "guards",
+   "mood": "night"
+  },
+  {
+   "line": "l3",
+   "set": "inn_yard",
+   "view": "inn_door",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "action": "stand"
+    },
+    {
+     "who": "soldier1",
+     "spot": "b",
+     "emo": "shock",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "then",
+   "hand": "send_away",
+   "mood": "night"
+  },
+  {
+   "line": "l4",
+   "set": "interiors",
+   "view": "kitchen_clock",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "clock_nine"
+  },
+  {
+   "line": "l4",
+   "set": "inn_yard",
+   "view": "inn_door",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "he",
+   "hand": "steps_out",
+   "mood": "night"
+  },
+  {
+   "line": "l5",
+   "set": "inn_yard",
+   "view": "inn_door",
+   "cast": [
+    {
+     "who": "krause",
+     "spot": "a",
+     "emo": "calm",
+     "action": "hold:lantern"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "krause_out",
+   "mood": "night"
+  },
+  {
+   "line": "l5",
+   "set": "inn_yard",
+   "view": "yard_wide",
+   "cast": [
+    {
+     "who": "krause",
+     "spot": "a",
+     "emo": "shock",
+     "action": "hold:lantern"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "The",
+   "hand": "empty_yard",
+   "mood": "night",
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "word": "empty"
+    }
+   ]
+  },
+  {
+   "line": "l6",
+   "set": "farm",
+   "view": "outhouse",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "coat_found",
+   "mood": "night",
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "coat",
+      "label": "His fur coat",
+      "word": "coat"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l6",
+   "set": "interiors",
+   "view": "kitchen_wide",
+   "cast": [
+    {
+     "who": "frau",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      1,
+      0
+     ],
+     "action": "stand"
+    },
+    {
+     "who": "son",
+     "spot": "b",
+     "emo": "scared",
+     "look": [
+      -1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "hidden",
+   "hand": "inn_family",
+   "mood": "candle"
+  },
+  {
+   "line": "l7",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [
+    {
+     "who": "woman1",
+     "spot": "a",
+     "emo": "shock",
+     "action": "point"
+    },
+    {
+     "who": "woman2",
+     "spot": "b",
+     "emo": "scared",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "wood_women",
+   "mood": "dawn"
+  },
+  {
+   "line": "l7",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "2",
+   "hand": "trousers",
+   "mood": "dawn",
+   "sfx": [
+    {
+     "type": "gunshot",
+     "word": "2"
+    },
+    {
+     "type": "gunshot",
+     "word": "bullet"
+    }
+   ]
+  },
+  {
+   "line": "l7",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "trousers_push",
+   "mood": "dawn",
+   "overlay": {
+    "type": "stamp",
+    "text": "NO BLOOD",
+    "from_word": "blood"
+   }
+  },
+  {
+   "line": "l8",
+   "set": "manor",
+   "view": "hall",
+   "cast": [
+    {
+     "who": "phillida",
+     "spot": "a",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "wife_walk",
+   "mood": "candle"
+  },
+  {
+   "line": "l8",
+   "set": "manor",
+   "view": "study",
+   "cast": [
+    {
+     "who": "napoleon",
+     "spot": "a",
+     "emo": "deadpan",
+     "action": "stand"
+    },
+    {
+     "who": "phillida",
+     "spot": "b",
+     "emo": "sad",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Napoleon",
+   "hand": "napoleon",
+   "mood": "candle"
+  },
+  {
+   "line": "l8",
+   "set": "manor",
+   "view": "study",
+   "cast": [
+    {
+     "who": "napoleon",
+     "spot": "a",
+     "emo": "calm",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "He",
+   "frame": {
+    "type": "medium",
+    "on": "napoleon"
+   },
+   "hand": "swear",
+   "mood": "candle"
+  },
+  {
+   "line": "l9",
+   "set": "town",
+   "view": "street_day",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "overlay": {
+    "type": "counter",
+    "value": 43,
+    "unit": "years later",
+    "label": "1809 to 1852"
+   }
+  },
+  {
+   "line": "l9",
+   "set": "farm",
+   "view": "stable",
+   "cast": [
+    {
+     "who": "workman1",
+     "spot": "dig",
+     "emo": "calm",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "dig"
+    },
+    {
+     "who": "workman2",
+     "spot": "a",
+     "emo": "shock",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "a",
+   "hand": "dig",
+   "mood": "day",
+   "sfx": [
+    {
+     "type": "thud",
+     "word": "skeleton"
+    }
+   ]
+  },
+  {
+   "line": "l9",
+   "set": "farm",
+   "view": "stable_floor",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "under",
+   "hand": "pit",
+   "mood": "day"
+  },
+  {
+   "line": "l10",
+   "set": "farm",
+   "view": "stable_floor",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "skull",
+   "mood": "day",
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "skull",
+      "label": "Skull smashed",
+      "word": "smashed"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l10",
+   "set": "inn_yard",
+   "view": "inn_door",
+   "cast": [
+    {
+     "who": "servant",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      1,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "And",
+   "hand": "servant",
+   "mood": "night",
+   "fx": [
+    "flashback"
+   ]
+  },
+  {
+   "line": "l10",
+   "set": "inn_yard",
+   "view": "sign",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "from",
+   "hand": "sign",
+   "mood": "night"
+  },
+  {
+   "line": "l11",
+   "set": "farm",
+   "view": "stable",
+   "cast": [
+    {
+     "who": "sister",
+     "spot": "a",
+     "emo": "sad",
+     "look": [
+      0,
+      -1
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "sister",
+   "mood": "day"
+  },
+  {
+   "line": "l12",
+   "set": "inn_yard",
+   "view": "yard_wide",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "end_yard",
+   "mood": "night"
+  },
+  {
+   "line": "l12",
+   "set": "inn_yard",
+   "view": "yard_front",
+   "cast": [
+    {
+     "who": "bathurst",
+     "spot": "a",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "ever",
+   "hand": "end_loop",
+   "mood": "night"
+  }
+ ]
+}

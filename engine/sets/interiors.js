@@ -141,7 +141,7 @@ const views = {
   bedroom: { desc: 'The bedroom: three iron beds, blankets thrown back, pillows still dented, as if the sleepers left in a hurry.', mood: 'room',
     cam: u => [v(40 + lerp(1.1, .7, u), lerp(1.75, 1.6, u), bz + lerp(1.7, 1.2, u)), v(40 - .1, .6, bz - 1.7), 50], spots: { a: [41.4, bz + .6] } },
 };
-return { group: G, views, ground: () => 0,
+return { group: G, views, ground: () => 0, K,
   reset(t, sh) { lampOn(0); K.door.rotation.y = 0; K.pend.rotation.z = 0; ghosts.forEach(g => g.material.opacity = 0); OILSKIN.visible = true; OILSKIN.rotation.set(0, Math.PI / 2, 0); OILSKIN.rotation.z = Math.sin(t * 1.7) * .03; },
   lights(t, on) { if (on) { lampOn(1); K.pend.rotation.z = Math.sin(t * Math.PI) * .25; } },
   props: { missing_coats: (t, k) => ghosts.forEach(g => g.material.opacity = k), no_coat: () => { OILSKIN.visible = false; }, clock_running: t => { K.pend.rotation.z = Math.sin(t * Math.PI) * .25; } } };

@@ -992,6 +992,90 @@
      "rain": false
     }
    }
+  },
+  "inn_yard": {
+   "desc": "A coaching inn yard at night: cobbles, the inn with lit windows, its door and painted sign, the stable block with plank doors and a hayloft, a woodshed and an outhouse, an arched gateway, a closed coach with two horses in harness, steaming breath, lanterns.",
+   "opts": {
+    "sign": "the inn name on its sign (default \"The White Swan\")",
+    "team": "false to leave the horses out"
+   },
+   "views": {
+    "yard_wide": {
+     "desc": "The whole inn yard at night from a high corner: the coach and team, the inn door, the stable, the woodshed and outhouse, the gateway.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "c",
+      "door"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "yard_front": {
+     "desc": "Low in the yard facing the coach and team side-on: someone walks toward the horses (spot a to b).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b",
+      "heads",
+      "behind"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "far_side": {
+     "desc": "The far side of the coach and team, by the stable: the gap at the horses' heads where someone should come round.",
+     "mood": "night",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "inn_door": {
+     "desc": "At the inn door from the yard: the door, the wall lamp and the swan sign. Someone comes out (spot a) or stands guard (a, b).",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "sign": {
+     "desc": "Close under the swinging inn sign at night.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "woodshed": {
+     "desc": "The woodshed and the outhouse at night: a lantern, the stacked logs, the privy door with its moon.",
+     "mood": "night",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "stable_doors": {
+     "desc": "The stable block across the back of the yard: plank doors, one ajar onto darkness.",
+     "mood": "night",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    }
+   }
   }
  },
  "moods": [

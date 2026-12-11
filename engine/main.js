@@ -57,6 +57,11 @@ export async function start() {
   for (const [id, sp] of Object.entries(film.cast || {})) {
     if (ANIMALS.includes(sp.kind)) { CAST[id] = { ...sp, animal: true, name: sp.name || id }; RIG[id] = newAnimal(sp.kind, { col: sp.main || sp.col, mane: sp.hair || sp.mane, saddle: sp.saddle }, id.length * 13 + 5); continue; }
     const who = { ...SPEC0, ...sp, face: { ...(sp.face || {}) }, seed: sp.seed ?? (id.length * 17 + 3) }; CAST[id] = who; RIG[id] = makeChar(who); scene.add(RIG[id].root); RIG[id].root.visible = false; }
+  // a hand-written script (film.script): its setup() gets the sets, the cast and the engine, and returns per-shot functions;
+  // a shot with "hand": "<name>" calls that function every frame, after the normal staging, to take over the camera, the
+  // acting, props and effects. It may also give extra sound cues (events) and moves (for the picture gate).
+  const HANDMOD = film.script ? await import(`${dir.startsWith(".") || dir.startsWith("/") ? dir : "./" + dir}/${film.script}`) : null;
+  let HAND = {};
   // a rider's mount: "ride:horse" / "ride:mule" makes one for that rider (colour from mount_col); "ride:<animal cast id>" uses that animal
   const MOUNT = {};
   for (const sh of film.shots || []) for (const c of sh.cast || []) { const [act, arg] = String(c.action || '').split(':'); if (act !== 'ride') continue;
@@ -82,6 +87,8 @@ export async function start() {
     for (const [k, val] of Object.entries(s.props || {})) { if (k.endsWith('_word')) s.sh[k.slice(0, -5)] = s.atW(val); else s.sh[k] = val; }
     s.shakeT = s.camera?.shake_word ? s.atW(s.camera.shake_word) : null;
     s.lightT = (s.fx || []).filter(f => String(f).startsWith('lightning')).map(f => String(f).includes(':') ? s.atW(String(f).split(':')[1]) : s.t0 + .1); });
+
+  if (HANDMOD) HAND = HANDMOD.setup({ ...E0, E0, scene, camera, SETS, RIG, CAST, SH0, P, L, at, end, DUR, OUT, ss, lerp, clamp, twos, walk, run, O }) || {};
 
   // ---------- helpers ----------
   const tA = v(0, 0, 0), tB = v(0, 0, 0), up = v(0, 1, 0), qW = new THREE.Quaternion();
@@ -254,8 +261,12 @@ export async function start() {
     }
     camera.lookAt(look);
     camera.updateMatrixWorld();
-    const focus = fo && (fo.root.visible || foC?.vanish_word) ? headW(fo) : tgt;   // focus stays on the spot someone vanished from
-    return { s, view, S, lin, fo, fr, focus, look, placed, mv };
+    HAND._frame?.({ t, s, lin });   // every frame, hand shot or not: the script resets its own props
+    const hf = s.hand && HAND[s.hand] ? HAND[s.hand]({ t, s, lin, u: t - s.t0, at: s.atW, tc, placed, headW, look }) || {} : {};
+    if (s.hand && !HAND[s.hand]) console.warn(`no hand "${s.hand}"`);
+    camera.updateMatrixWorld();
+    const focus = hf.focus || (fo && (fo.root.visible || foC?.vanish_word) ? headW(fo) : tgt);   // focus stays on the spot someone vanished from
+    return { s, view, S, lin, fo, fr, focus, look, placed, mv, hf };
   }
 
   // ---------- the camera operator: worked out once per shot, from its start, middle and end ----------
@@ -362,12 +373,14 @@ export async function start() {
     drawOverlay(t, s, view);
   }
   function draw3d(t, s0) {
-    const { s, view, S, lin, fo, focus } = stage(t, s0.fix);
+    const { s, view, S, lin, fo, focus, hf } = stage(t, s0.fix);
     // light: the mood, keyed from the camera's side onto the subject
+    if (hf.mood) mood(hf.mood[0], hf.mood[1] ?? hf.mood[0], hf.mood[2] ?? 0, focus); else
     mood(s.mood || view.mood || 'grey', s.mood_to || s.mood || view.mood || 'grey', s.mood_to ? ss(.2, .9, lin) : 0, focus);
     const dF = camera.position.distanceTo(focus); scene.fog.density = Math.min(scene.fog.density, (view.fogK ?? .6) / Math.max(1, dF));
     shadowBox(clamp(dF * .7, 6, 70));
-    post.dof.focus = camera.position.distanceTo(focus); post.dof.aper = fo ? 22 : 12; post.dof.maxCoc = 6;
+    post.dof.focus = camera.position.distanceTo(focus); post.dof.aper = hf.aper ?? (fo ? 22 : 12); post.dof.maxCoc = hf.maxCoc ?? 6;
+    hf.after?.(t);   // a hand shot's last word on lights and effects, after the mood
     const lit = s.lit ?? view.lit; if (S.lights) S.lights(t, lit ? 1 : 0, s.view);
     if (E0.lampsSet) E0.lampsSet(t, lit ? 1 : 0);
     const fade = t >= OUT ? 0 : 1;
@@ -412,11 +425,13 @@ export async function start() {
       else EV.push({ t: o0, type: 'whoosh' }); }
     for (const x of s.sfx || []) EV.push({ t: x.word ? s.atW(x.word) : s.t0, type: x.type, dur: x.dur });
   });
+  if (HANDMOD?.events) for (const e of HANDMOD.events({ at, P, SH0, DUR })) EV.push(e);
   EV.push({ t: OUT, type: 'end' });
   EV.sort((a, b) => a.t - b.t);
   // moves: when an overlay element slides in or out, or lightning strikes; the picture gate does not count these as cuts or light pops
   const moves = s => { const m = [...s.lightT], ov = s.overlay; if (ov) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word && s.atW(ov.to_word) < s.t1 - .35 ? s.atW(ov.to_word) : s.t1 + 1;   // a card that lasts to the end of the shot stays through the cut (no slide-out flash)
     m.push(o0, Math.min(o1, s.t1)); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5); }
+    if (HANDMOD?.moves) m.push(...(HANDMOD.moves(s) || []));
     return m.filter(x => x < DUR).map(x => +x.toFixed(3)); };
   window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
   window.DBG = () => ({ cam: camera.position.toArray().map(x => +x.toFixed(2)), fov: camera.fov, rigs: Object.fromEntries(Object.entries(RIG).map(([k, r]) => [k, [r.root.visible, r.root.parent?.type, r.root.position.toArray().map(x => +x.toFixed(2)), r.root.scale.x]])) });
