@@ -196,6 +196,45 @@ fh = W1('l7', 'derelict') - .9   # a fog horn: one long low note, far off, befor
 d = 2.4; tt = t_(d); fhx = sum(np.sin(2 * np.pi * 82.4 * h * tt) / h ** 1.5 for h in (1, 2, 3, 4)) * np.sin(np.pi * tt / d) ** .6
 add(buf, verb(lp(fhx, 700) * .08, 2.0, .6), L['l7'] - .3, 1, -.3)
 add(buf, verb(thump(1.0, 34), 2.0, .5), aboard, .7)
+# small details: gulls over the bright legend, canvas and rope on "sails set", a barrel knock, the wheel's creak, water at the hull,
+# paper for the register and the newspaper, a soft swish on every punch-in
+def gull(v=1.0):   # one herring gull call, far: two falling cries
+    out = []
+    for k in range(2):
+        d = .28 - k * .06; tt = t_(d); f = 1500 * (1 - .35 * tt / d) + 120 * np.sin(2 * np.pi * 9 * tt); ph = np.cumsum(f) / SR
+        x = (np.sin(2 * np.pi * ph) + .45 * np.sin(4 * np.pi * ph) + .2 * np.sin(6 * np.pi * ph)) * np.sin(np.pi * tt / d) ** .8
+        out += [bp(x, 900, 5000), np.zeros(seg(.07))]
+    return verb(np.concatenate(out) * v, 1.2, .5)
+def flap(v=1.0):   # canvas filling with a gust: a soft thump and a rattle of cloth
+    d = .5; tt = t_(d); return (fit(thump(.5, 70), d) * .6 + bp(noise(d), 300, 2500) * env_exp(d, .12) * (1 + .7 * np.sin(2 * np.pi * 14 * tt)) * .5) * v
+def knock(v=1.0): return (fit(thump(.8, 140), .25) * .7 + bp(noise(.25), 400, 1800) * env_exp(.25, .04) * .3) * v
+def ratchet(d=1.2, v=1.0):   # the wheel turning by itself: slow wooden clicks
+    x = np.zeros(seg(d))
+    for k in range(int(d / .16)):
+        c = lp(fit(click(.6, .6), .04), 2800) * (.6 + .4 * rng.random()); c[:seg(.003)] *= np.linspace(0, 1, seg(.003)); a = seg(k * .16 + rng.random() * .03); x[a:a + len(c)] += c[:len(x) - a]
+    return x * v
+def lap(d, v=1.0):   # small water slapping the hull
+    x = np.zeros(seg(d))
+    for k in range(int(d * 2.2)):
+        c = lp(noise(.18), 1400) * env_exp(.18, .04) * (.4 + .6 * rng.random()); a = seg(rng.random() * (d - .2)); x[a:a + len(c)] += c
+    return x * v
+def paper(v=1.0):   # a sheet slid out and laid down
+    d = .45; tt = t_(d); return (bp(noise(d), 1500, 7000) * np.sin(np.pi * tt / d) ** 2 * slow(d, 20, .8) * .4 + fit(thump(.3, 120), d) * .2) * v
+SHK = {s['i']: s for s in SH}
+def quiet_spots(a, b, need=.35, n=2):
+    out = []; g = a
+    while g < b - need and len(out) < n:
+        g = gap(g, need)
+        if g < b - need: out.append(g); g += 1.6
+    return out
+for k in (4, 6, 7, 11, 19, 20):   # gulls only in fair weather
+    for g in quiet_spots(SHK[k]['t0'], SHK[k]['t1'], .45, 1): add(bed, gull(.05), g, 1, rng.random() * .8 - .4)
+for g in quiet_spots(SHK[7]['t0'] - .1, SHK[7]['t1'], .3, 1): add(buf, flap(.35), g, 1, .2)
+for g in quiet_spots(SHK[8]['t0'], SHK[8]['t1'], .2, 1): add(buf, knock(.3), g, 1, -.2)
+add(buf, lp(ratchet(SHK[9]['t1'] - SHK[9]['t0'], .05), 3000), SHK[9]['t0'] + .05, 1, .25)
+for k in (2, 3, 7, 8, 9, 15): add(bed, fade(lap(SHK[k]['t1'] - SHK[k]['t0'] + .4, .12), .2, .2), SHK[k]['t0'] - .2, 1, -.2)
+for k in (19, 21): add(buf, paper(.35), gap(SHK[k]['t0'] + .02, .3) if k == 21 else SHK[k]['t0'] + .02, 1, .15)
+for t0 in (W1('l2', 'vanished'), W1('l8', 'gone'), W1('l6', 'lost'), W1('l11', 'missing')): add(buf, lp(whoosh(.25, .12), 3000) * .5, t0 - .2, 1, 0)
 DIPS = (('l1', 'a', 0), ('l5', 'to', 0), ('l3', 'the', 1), ('l6', 'and', 0), ('l6', 'each', 0), ('l9', 'and', 0))
 
 # ---------- narration: warm and close; beds and music ducked under it ----------
@@ -206,7 +245,19 @@ for e in allt('voice'):
     x, sr = sf.read(os.path.join(HERE, 'voice', e['id'] + '.wav'))
     if x.ndim > 1: x = x.mean(1)
     if sr != SR: x = soxr.resample(x, sr, SR)
-    add2(vo, M.voice_chain(x, SR, -16.0), e['t'])   # every line at the same speech level, no pumping
+    y = M.voice_chain(x, SR, -16.0)
+    # a small, close room: a few early reflections (7-31 ms), dark and low, so the voice sits in a space instead of in a vacuum
+    ir = np.zeros(seg(.035)); ir[0] = 1
+    for dt, g in ((.007, .16), (.013, .11), (.019, .09), (.031, .06)): ir[seg(dt)] += g
+    y = fftconvolve(y, ir)[:len(y)]; y = y * .85 + M.lpz(y, 6000, SR) * .15
+    add2(vo, y, e['t'])   # every line at the same speech level, no pumping
+# a breath before each line that follows a real pause, as a narrator would take one: quiet, dark, ending well before the first word
+ends = {e['id']: e['t'] + W[e['id']]['words'][-1]['t1'] for e in allt('voice')}
+for e in allt('voice'):
+    st0 = e['t'] + W[e['id']]['words'][0]['t0']; prev = max([v for k, v in ends.items() if v < st0] or [-9])
+    if st0 - prev > .55:
+        d = .32; tt = t_(d); br = bp(noise(d), 400, 2600) * np.sin(np.pi * tt / d) ** 2 * .006
+        add2(vo, br, st0 - .42)
 # while the voice speaks, the effects lose their top end (above ~3 kHz), so no tick or transient sits on a consonant
 va = ((1 - M.duck_gain(vo, SR, .01)) / .99)[:, None]
 fx = fx * (1 - va) + M.lpz(fx, 3000, SR) * va
