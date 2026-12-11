@@ -73,8 +73,8 @@ def hoof(v=1.0):   # a horse shifting its weight on cobbles: a dull knock and a 
     return (fit(thump(1.0, 140), .2) * .6 + fit(clack(.7, .5), .2) * .35 + bp(noise(.2), 800, 3000) * env_exp(.2, .05) * .12) * v
 def snort(v=1.0):   # a horse blowing out through its nose in the cold
     d = .55; tt = t_(d); return lp(bp(noise(d), 300, 2500) * np.sin(np.pi * tt / d) ** 1.5 * (1 + .5 * np.sin(2 * np.pi * 22 * tt)), 2600) * v
-def footc(v=1.0):   # a boot on cobbles
-    return (fit(click(.55, .7), .12) * .5 + fit(thump(.6, 160), .12) * .4) * v
+def footc(v=1.0):   # a boot on cobbles, attack rounded
+    x = lp(fit(click(.55, .7), .12), 3500) * .5 + fit(thump(.6, 160), .12) * .4; x[:seg(.003)] *= np.linspace(0, 1, seg(.003)); return x * v
 def gunshot(v=1.0):   # a flintlock in a wood, far: a crack and a long rolling tail
     d = 2.2; x = np.zeros(seg(d)); cr = hp(noise(.03), 800) * env_exp(.03, .006); x[:len(cr)] += cr * 1.2
     x += fit(thump(1.0, 55), d) * .8; x += lp(noise(d), 900) * env_exp(d, .45) * .35
@@ -90,8 +90,8 @@ def crows(v=1.0):   # a crow, far off in the trees
         x = sum(np.sign(np.sin(2 * np.pi * ph * h)) / h ** 1.6 for h in (1, 2, 3)); out += [bp(x, 400, 3000) * np.sin(np.pi * tt / d) ** .7, np.zeros(seg(.12))]
     return lp(np.concatenate(out), 3000) * v
 def slapc(v=1.0): return fit(thump(.8, 100), .25) * .6 + lp(noise(.25), 2500) * env_exp(.25, .03) * .4 * v
-def tick(v=1.0, f=1.0):   # a pocket watch: a tiny bright tick
-    return fit(click(2.2 * f, 1.0), .03) * v
+def tick(v=1.0, f=1.0):   # a pocket watch: a tiny bright tick, its attack rounded so it is not a click
+    x = lp(fit(click(2.2 * f, 1.0), .03), 4500); x[:seg(.002)] *= np.linspace(0, 1, seg(.002)); return x * v
 
 # ---------- the score (D minor) ----------
 sc = []
@@ -100,8 +100,8 @@ t_never = W1('l1', 'never'); L = V
 POST = ['D4', 'F4', 'A4', 'D5']
 # l1, the hook: a cold low D, a high tremolo; far off, the post horn calls (he is about to leave); a glockenspiel figure
 sc += [(0, 'contrabass', 'D1', L['l2'] + .2, .45, 0), (0, 'cellos', 'D2', t_never, .32, -.25), (.05, 'violins_trem', 'A5', t_never, .1, .3), (0, 'timpani', 'D2', 1.6, .5, 0)]
-for i, p in enumerate(POST): sc.append((.25 + i * .19, 'horn', p, .3 if i < 3 else .9, .16, -.35))
-for i, p in enumerate(['D6', 'A5', 'Bb5', 'A5']): sc.append((1.8 + i * .42, 'glockenspiel', p, .9, .09, .25))
+for i, p in enumerate(POST): sc.append((.25 + i * .19, 'horn', p, .3 if i < 3 else .5, .1, -.35))
+for i, p in enumerate(['D6', 'A5', 'Bb5', 'A5']): sc.append((2.0 + i * .42, 'glockenspiel', p, .9, .09, .25))
 sc += [(t_never, 'gong2', None, 3.2, .3, 0), (t_never, 'violins_trem', 'Eb6', 1.2, .08, .3), (t_never, 'harp', 'D2', 2, .4, 0), (t_never, 'piano', 'D1', 2, .35, -.1)]
 # l2-l3, who he was, and his fear: a hurrying pizzicato (he is rushing home), then held strings and a soft drum for the soldiers
 def pizz(a, b, mel, bass, q=.36, vol=1.0):
@@ -174,9 +174,9 @@ sf.write(os.path.join(HERE, 'out', 'score.wav'), score[:int(DUR * SR)], SR)
 # ---------- effects ----------
 # beds by place: the yard at night, the town, the rooms, the wood, the stable
 for s in SH:
-    d = s['t1'] - s['t0'] + .4; t0 = s['t0']; st_, vw = s['set'], s['view']
+    d = s['t1'] - s['t0'] + .7; t0 = s['t0'] - .3; st_, vw = s['set'], s['view']
     if st_ == 'inn_yard':
-        add2(bed, fade(st(wind(d, .06)), .2, .3), t0); add2(bed, fade(st(hush(d, .5)), .2, .3), t0)
+        add2(bed, fade(st(wind(d, .06)), .5, .3), t0); add2(bed, fade(st(hush(d, .5)), .5, .3), t0)
     elif st_ == 'town' and vw == 'forest_path':
         add2(bed, fade(st(wind(d, .05, 1.0)), .2, .3), t0)
         if not inword(t0 + .3, .05) and not inword(t0 + .9, .05): add(bed, verb(crows(.03), 1.4, .5), t0 + .3, 1, -.4)
@@ -187,20 +187,26 @@ for s in SH:
         add(bed, fade(roomtone(d, .18), .2, .3), t0, 1); add2(bed, fade(st(wind(d, .025)), .2, .3), t0)
 for e in allt('cut'): add(buf, lp(whoosh(.3, .14), 2500), e['t'] - .2, .45 if inword(e['t'] - .05, 0) else 1, .1)
 for e in allt('whoosh'): add(buf, lp(whoosh(.45, .15), 2500), e['t'] - .15, 1, -.1)
-for e in allt('step'): add(buf, footc(.16 if inword(e['t'], .02) else .26), e['t'], 1, rng.random() * .4 - .2)
-for e in allt('harness'): add(buf, jingle(.6), e['t'], 1, -.3)
-for e in allt('hoof'): add(buf, hoof(.35), e['t'], 1, -.35)
+for e in allt('step'):
+    if not inword(e['t'], .04): add(buf, footc(.26), e['t'], 1, rng.random() * .4 - .2)
+def gap(t, need=.25):   # the nearest moment from t on with no word for `need` seconds
+    g = t
+    while any(inword(g + k * .05, .04) for k in range(int(need / .05) + 1)): g += .05
+    return g
+for e in allt('harness'): add(buf, jingle(.6), gap(e['t'], .3), 1, -.3)
+for e in allt('hoof'): add(buf, hoof(.35), gap(e['t'], .2), 1, -.35)
 for s in SH:   # the horses blow in the cold, in the gaps
     if s['set'] == 'inn_yard':
         g = s['t0'] + .2
-        while g < s['t1'] - .4 and inword(g, .05): g += .1
+        while g < s['t1'] - .4 and any(inword(g + k * .1, .05) for k in range(6)): g += .1
         if g < s['t1'] - .4: add(bed, snort(.06), g, 1, -.4)
 for e in allt('slap'): add(buf, slapc(.4 if inword(e['t'] + .12, .02) else .8), e['t'], 1)
 for e in allt('shimmer'): add(buf, lp(whoosh(1.2, .1), 4000)[::-1] * .5, e['t'] - .9, 1, .2)
 for e in allt('heartbeat'):
-    for k in range(2): add(buf, lp(heartbeat(.9), 300), emptyE + .05 + k * .85, 1)
-for e in allt('gunshot'): add(buf, gunshot(.5 if inword(e['t'] + .02, .0) else .8), e['t'] - .02, 1, (-.2, .25)[allt('gunshot').index(e) % 2])
-for e in allt('stamp'): add(buf, fit(thump(1.0, 70), .4) * .7, e['t'], 1)
+    beat = lambda g, f: fade(np.pad(lp(thump(g, f), 160), (0, seg(.1))), .012, .12)
+    for k in range(2): add(buf, beat(.9, 55), emptyE + .05 + k * .85, 1); add(buf, beat(.63, 50), emptyE + .27 + k * .85, 1)
+for k, gt in enumerate((W1('l7', '2') - .28, E1('l7', 'holes') + .01)): add(buf, gunshot(.8) if k == 0 else fade(gunshot(.45)[:seg(.6)], 0, .3), gt, 1, (-.2, .25)[k])
+for e in allt('stamp'): add(buf, fit(thump(1.0, 70), .4) * .7, E1('l7', 'blood') + .02, 1)
 for e in allt('thud'): add(buf, verb(spade(.9), .8, .3), e['t'], 1)
 for g in (W1('l9', 'dug') - .25, ): add(buf, spade(.35), g, 1, .2)
 add(buf, crack(.35), W1('l10', 'smashed') + .08, 1, .1)
@@ -232,7 +238,7 @@ dmus = M.duck_gain(vo, SR, .24)[:, None]
 back = fx * dfx + bed * dbed + mus * dmus * .9
 # a few very soft little words ("The", "and", "a") get a short, smooth extra dip of the background under them
 dip = np.ones(N)
-for lid, wd, n in (('l1', 'to', 0), ('l7', 'and', 0), ('l9', 'a', 0), ('l10', 'and', 0)):
+for lid, wd, n in (('l3', 'he', 0), ('l1', 'to', 0), ('l7', 'and', 0), ('l9', 'a', 0), ('l10', 'and', 0)):
     a0, b0 = seg(wst(lid, wd, n) - .08), seg(wend(lid, wd, n) + .05); dip[a0:b0] = .5
 dip = np.convolve(dip, np.hanning(seg(.12)) / np.hanning(seg(.12)).sum(), 'same')
 back = back * dip[:, None]
