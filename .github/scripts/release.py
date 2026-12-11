@@ -1,5 +1,6 @@
-# Film-only mode: put a finished film in a private *draft* Release (only you, signed in, can see drafts), with the title,
-# description, tags and pinned comment ready to copy, so you can save the video on your phone and upload it yourself.
+# Film-only mode: put a finished film in a Release (a pre-release, so it can be watched in the web app without downloading),
+# with the title, description, tags and pinned comment ready to copy, so you can save the video and upload it yourself.
+# The repository is public, so anyone who finds a Release can watch the film too.
 #   python .github/scripts/release.py <job>        (needs GH_TOKEN and GITHUB_REPOSITORY)
 import json, os, sys, subprocess
 job = sys.argv[1]; J = os.path.join('engine', 'jobs', job)
@@ -23,7 +24,7 @@ warn = '' if ready else ("> [!WARNING]\n> **NOT READY: watch it before posting.*
        + ''.join(f"> - {e}\n" for e in (st.get('checker_left') or [])[:8]) + '\n')
 body = f"""{warn}## {up.get('title', job)}
 
-**Save the video:** tap **final.mp4** below, then the share button, then **Save Video** (or Save to Files).
+**Watch it:** in the Paper Mysteries studio web app. **Save the video:** tap **final.mp4** below (or Download in the app).
 
 Score **{sc.get('total', '?')}/100** · sound check {'PASS' if st.get('audio_pass') else 'FAIL'} · picture check {'PASS' if st.get('picture_pass') else 'FAIL (watch it before posting)'}
 
@@ -53,6 +54,6 @@ YouTube settings: Shorts, category **Education**, not made for kids, altered con
 nf = os.path.join(J, 'release.md'); open(nf, 'w').write(body)
 title = (('' if ready else 'NOT READY · ') + f"{job}: {up.get('title', '')}")[:120]
 subprocess.run(['gh', 'release', 'delete', job, '-y', '-R', os.environ['GITHUB_REPOSITORY']], capture_output=True)
-subprocess.run(['gh', 'release', 'create', job, os.path.join(J, 'final.mp4'), '--draft', '--title', title, '--notes-file', nf,
+subprocess.run(['gh', 'release', 'create', job, os.path.join(J, 'final.mp4'), '--prerelease', '--latest=false', '--title', title, '--notes-file', nf,
                 '-R', os.environ['GITHUB_REPOSITORY']], check=True)
-print('draft release ready:', title)
+print('release ready:', title)

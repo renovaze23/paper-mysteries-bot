@@ -13,6 +13,28 @@ NOCAP = set()   # models that refuse a maxOutputTokens setting
 PARSE = {}   # model -> unreadable answers in a row
 ALLOW_LITE = os.environ.get('ALLOW_LITE', '') == '1'   # 1 = creative steps may fall back to Lite models (lower quality)
 
+LEDGER = os.environ.get('AI_LEDGER', '')   # a JSON file where every AI answer is noted, so the web app can predict the daily quota
+def _note(model, strong=None, per_day=None):
+    if not LEDGER or BRAIN != 'gemini': return
+    try:
+        d = json.load(open(LEDGER)) if os.path.exists(LEDGER) else {}
+        d.setdefault('calls', []); d.setdefault('limits', {}); d.setdefault('outs', [])
+        if per_day is None: d['calls'].append({'t': int(time.time()), 'm': model, 's': int(bool(strong))})
+        else:
+            if per_day: d['limits'][model] = {'per_day': per_day, 't': int(time.time())}
+            d['outs'].append({'t': int(time.time()), 'm': model})
+        json.dump(d, open(LEDGER, 'w'))
+    except Exception as e: print('  (could not note the AI use:', e, ')')
+
+def _daily_limit(body):
+    """the daily request limit Google names in a 429 answer (quotaValue of a PerDay quota), or None"""
+    try:
+        for det in json.loads(body).get('error', {}).get('details', []):
+            for v in det.get('violations', []):
+                if 'PerDay' in v.get('quotaId', '') + v.get('quotaMetric', ''): return int(v.get('quotaValue', 0))
+    except Exception: pass
+    return None
+
 class QuotaOut(BaseException):
     """every strong model is out of its daily free quota: the film waits for tomorrow's quota instead of being planned by a weak
     model. A BaseException so no bot's `except Exception` swallows it; ai.py exits with code 76 and the workflow resumes later."""
@@ -116,7 +138,9 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
         else: model = '-'
         _pace()
         try:
-            if BRAIN == 'gemini': out = _gemini(model, prompt, system, want_json and not search, search, images, temperature)
+            if BRAIN == 'gemini':
+                out = _gemini(model, prompt, system, want_json and not search, search, images, temperature)
+                _note(model, strong=model in strong_models())
             else: out = _openai(prompt, system, want_json, images, temperature)
             if search: return out
             res = parse_json(out) if want_json else out
@@ -135,6 +159,7 @@ def ask(prompt, system=None, want_json=False, search=False, images=(), temperatu
                 daily = re.search(r'PerDay|"quotaValue":\s*"0"', body)
                 ra = _retry_after(body)
                 rest = 3600 * 24 if daily else (ra or 60) + 2
+                if daily: _note(model, per_day=_daily_limit(body) or 0)
                 COOL[model] = time.time() + rest
                 print(f'  brain: {model} out of quota, resting {"for this run" if rest > 3000 else f"{rest:.0f} s"}; next model'); continue
             fails += 1; wait = min(60, 10 * fails)

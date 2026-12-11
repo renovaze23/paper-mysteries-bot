@@ -10,7 +10,7 @@
 import json, os, sys, re, datetime, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brain import ask as _ask, knowledge, SearchUnavailable, QuotaOut
-# writing, directing, inspecting and judging need a strong model; only the packager and the teacher may use a light one
+# every step that shapes the film (and its title and description) needs a strong model; only the teacher may use a light one
 def ask(*a, **k): return _ask(*a, strong=k.pop('strong', True), **k)
 import validate
 
@@ -312,7 +312,7 @@ Topic: {r["topic"]}. Sources: {json.dumps(r.get("sources", [])[:5])}
 - tags: 12-18 tags; start with: history, mystery, unsolved mysteries, history mysteries, paper mysteries, animated history,
   history shorts, true story; then topic tags (names, place, year).
 - pinned: a pinned comment that adds one extra surprising fact and asks viewers for their theory, with one emoji.
-JSON: {{"title": "", "description": "", "tags": [], "pinned": ""}}''', SYS, want_json=True, temperature=.8, strong=False)
+JSON: {{"title": "", "description": "", "tags": [], "pinned": ""}}''', SYS, want_json=True, temperature=.8)
     p['title'] = p['title'][:95]; p['category'] = '27'   # Education
     wr(job, 'upload.json', p)
 

@@ -3,7 +3,20 @@
 Makes **Paper Mysteries** YouTube Shorts for you, for free: paper cut-out, 9:16 creepy-history films.
 A team of AI bots picks a topic, writes, animates, voices, mixes and checks the film. **You post it yourself.**
 
-## How to use it (from your phone)
+## Easier: the web app (Paper Mysteries studio)
+A phone-friendly page with buttons for everything below. It is `docs/index.html` and runs your same bots on GitHub.
+- **Is the bot ready?** checks the AI key, the full-quality lock and films already running, and predicts from the recorded AI use (`data/ai-usage.json`) whether today's free AI is enough for a full film. Google's daily limits are learned the first time a model runs out.
+- **Make** one film or several, or turn automatic films on or off.
+- **In the workshop:** each run's progress and its live log (the bot copies it to the "Studio log" issue every 30 s).
+- **Final result:** watch the newest film right in the page; download only if you want; copy the title, description, tags and pinned comment.
+
+**Full quality, always:** the writer, director, inspector, judge and packager only use the strong AI models. If they get no answer, the film stops and continues after the daily AI reset; no step is skipped or done by a weaker model. Films are pre-releases, so the app can play them: the repository is public, so anyone who finds them can watch them too.
+
+**Turn it on once:** repository **Settings** → **Pages** → Source: **Deploy from a branch** → Branch **main**, folder **/docs** → **Save**.
+After a minute it is at `https://<your-name>.github.io/paper-mysteries-bot/`. Open it in Safari → Share → **Add to Home Screen**.
+The first time, it asks for a GitHub token and shows the steps (permissions: Actions, Contents, Variables: Read and write; Issues: Read-only). The token stays on your phone.
+
+## How to use it (from your phone, without the web app)
 
 **Make a film**
 1. GitHub app → this repository → **Actions** → **1. Make a film** → **Run workflow** → **Run workflow**.
@@ -12,7 +25,7 @@ A team of AI bots picks a topic, writes, animates, voices, mixes and checks the 
 
 **Get the film**
 3. In Safari, open this repository → **Releases** (or add `/releases` to the address).
-4. Open the newest draft → tap **final.mp4** → **Share** → **Save Video**. Copy the title, description and tags from the same page.
+4. Open the newest release → tap **final.mp4** → **Share** → **Save Video**. Copy the title, description and tags from the same page.
 5. Post it in the YouTube app.
 
 | Button in Actions | What it does |
@@ -39,7 +52,7 @@ First time? You need one free key (Gemini): [SETUP-IPHONE.md](SETUP-IPHONE.md), 
 | 8 | Renderer | renders 1080x1920 at 24 fps in resumable chunks | `tools/render.mjs` |
 | 9 | Judge | the 100-point scorecard; below 80 the animator gets the fixes and tries again | `bots/ai.py judge` |
 | 10 | Packager | title, description, tags, pinned comment, category Education | `bots/ai.py package` |
-| 11 | Delivery | puts the film in a private draft Release with its title, description and tags; remembers the topic | `.github/scripts/release.py` |
+| 11 | Delivery | puts the film in a Release (pre-release, watchable in the web app) with its title, description and tags; remembers the topic | `.github/scripts/release.py` |
 | 12 | Teacher | writes what went wrong into `knowledge/LESSONS-auto.md`, which every later film reads | `bots/ai.py teach` |
 
 `bots/run.py` runs them in order; `.github/workflows/` runs that on GitHub: 1. Make a film, 2. Make several films (by hand or on a timetable), 3. Find a missing film.

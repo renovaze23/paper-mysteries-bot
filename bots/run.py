@@ -1,6 +1,7 @@
 # The conductor: runs the bots in order for one film, in engine/jobs/<job>. Every step writes files, so a stopped run can be
 # started again and continues where it left off (finished steps are skipped).
 #   python bots/run.py <job> [--topic "..."] [--notes "..."]
+# Full quality, always: an AI step without an answer waits (see must); nothing is skipped or done by a weaker model.
 # Order: 1 research, 2 write, 4 cast (set builder), 5 direct (animator), 3 voice, 7 sound, 6 inspect (stills + vision),
 #        9 judge (on stills, before the long render; below 80 the director gets the fixes and tries again), 8 render,
 #        picture gate, 10 package, 11 history, 12 teach.
@@ -15,11 +16,18 @@ has = lambda n: os.path.exists(os.path.join(JOB, n))
 rd = lambda n, d=None: json.load(open(os.path.join(JOB, n))) if has(n) else d
 def sh(*cmd, env=None, ok=(0,)):
     print('$', ' '.join(str(c) for c in cmd), flush=True)
-    r = subprocess.run([str(c) for c in cmd], env={**os.environ, 'LIB': LIB, **(env or {})})
+    r = subprocess.run([str(c) for c in cmd], env={**os.environ, 'LIB': LIB, 'AI_LEDGER': os.path.join(JOB, 'ai-usage.json'), **(env or {})})
     if r.returncode == 76:   # the strong AI models are out of free quota: stop here; the workflow continues the film tomorrow
         status(stage='waiting for the AI quota (continues automatically)'); print('WAITING'); sys.exit(76)
     if r.returncode not in ok: raise SystemExit(f'step failed ({r.returncode}): {cmd[1] if len(cmd) > 1 else cmd[0]}')
     return r.returncode
+def must(*cmd):
+    """full quality, always: an AI step that got no answer is tried once more; if it still gets none, the film stops here and
+    waits (it continues tomorrow from this point). It is never skipped, faked or done by a weaker model."""
+    if sh(*cmd, ok=(0, 1)) == 0: return
+    print('no AI answer: trying once more in 2 min'); import time; time.sleep(120)
+    if sh(*cmd, ok=(0, 1)) == 0: return
+    status(stage='waiting for the AI (continues automatically, at full quality)'); print('WAITING'); sys.exit(76)
 def step(name): print(f'\n===== {name} =====', flush=True)
 def status(**k):
     s = rd('status.json', {}); s.update(k); json.dump(s, open(os.path.join(JOB, 'status.json'), 'w'), indent=1)
@@ -50,11 +58,9 @@ for rnd in range(3):
             if has(f): os.remove(os.path.join(JOB, f))
     step('3 voice');   has('voice/words.json') or sh(PY, f'{HERE}/voice.py', JOB)
     step('6 inspector'); s1 = stills('a')
-    if not has('inspect.json') and sh(PY, f'{HERE}/ai.py', 'inspect', JOB, s1, ok=(0, 1)) == 0: s1 = stills('b')   # no AI answer: keep the stills as they are
+    if not has('inspect.json'): must(PY, f'{HERE}/ai.py', 'inspect', JOB, s1); s1 = stills('b')
     step('7 sound');   sh('node', os.path.join(ROOT, 'tools', 'render.mjs'), LIB, ENG, JOB, '--events-only'); has('out/mix.wav') or sh(PY, f'{HERE}/mix.py', JOB)
-    step('9 judge');   has('score.json') or sh(PY, f'{HERE}/ai.py', 'judge', JOB, s1, ok=(0, 1))
-    if not has('score.json'):   # the judge got no AI answer (quota): film it anyway rather than lose the work
-        print('judge: no score (AI quota?); going on to the render'); json.dump({'total': PASS, 'unjudged': True, 'fixes': []}, open(os.path.join(JOB, 'score.json'), 'w'))
+    step('9 judge');   has('score.json') or must(PY, f'{HERE}/ai.py', 'judge', JOB, s1)
     sc = rd('score.json', {}).get('total', 0); status(score=sc, stage='judged')
     if sc >= PASS: break
     print(f'score {sc} < {PASS}: the director tries again with the judge\'s fixes')
@@ -68,16 +74,7 @@ sh('ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', f'{JOB}/out/video
 step('picture gate')
 gate = sh(PY, os.path.join(ROOT, 'qa', 'qa_video.py'), JOB, f'{JOB}/final.mp4', f'{JOB}/out/qa', ok=(0, 1))
 json.dump({'pass': gate == 0}, open(os.path.join(JOB, 'qa_video.json'), 'w'))
-if rd('score.json', {}).get('unjudged'):   # the judge had no AI before the render: an hour later it usually has, so ask again
-    step('9 judge (again)'); os.remove(os.path.join(JOB, 'score.json'))
-    sh(PY, f'{HERE}/ai.py', 'judge', JOB, s1, ok=(0, 1))
-    if not has('score.json'): json.dump({'total': PASS, 'unjudged': True, 'fixes': []}, open(os.path.join(JOB, 'score.json'), 'w'))
-step('10 packager'); has('upload.json') or sh(PY, f'{HERE}/ai.py', 'package', JOB, ok=(0, 1))
-if not has('upload.json'):   # no AI answer: a plain title and description from the script, so the film is still delivered
-    scr = rd('script.json', {}); topic = rd('research.json', {}).get('topic', JOBN)
-    json.dump({'title': (scr.get('title_idea') or topic)[:90] + ' #shorts', 'description': ' '.join(l['text'] for l in scr.get('lines', [])[:2]) + ' #history #mystery',
-               'tags': ['history', 'mystery', 'unsolved mysteries', 'paper mysteries', 'animated history', 'history shorts', topic], 'pinned': ''},
-              open(os.path.join(JOB, 'upload.json'), 'w'), indent=1)
+step('10 packager'); has('upload.json') or must(PY, f'{HERE}/ai.py', 'package', JOB)
 sc = rd('score.json', {}).get('total', 0); audio_ok = rd('qa_audio.json', {}).get('pass', False)
 sys.path.insert(0, HERE); import validate   # what the checker still finds in the film as rendered
 left = validate.check(rd('film.json'), json.load(open(os.path.join(ENG, 'catalog.json'))))
