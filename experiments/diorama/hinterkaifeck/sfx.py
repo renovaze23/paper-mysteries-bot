@@ -30,7 +30,7 @@ for wk in TL['walks']:
         if t + half > wk['t1']: break
         n = int(.2 * SR); g = rng.standard_normal(n) * (rng.random(n) < .35)
         s = hp(onepole_lp(g, 3800), 500) * env(n, .006, .06) + onepole_lp(rng.standard_normal(n), 300) * env(n, .004, .03) * .6
-        put(s / (np.abs(s).max() + 1e-9), t + half, pan=(-.25 if k % 2 else .25), gain=(.16 if wk['who'] == 'andreas' else .12))
+        put(s / (np.abs(s).max() + 1e-9), t + half, pan=(-.25 if k % 2 else .25), gain={'andreas': .16, 'unseen': .09}.get(wk['who'], .12))
 
 # footsteps in the attic: heavy, slow, muffled thumps over the line "the family heard footsteps in the attic", then a creak
 w = next(x for x in L['l6']['words'] if x['w'].startswith('footsteps'))
@@ -43,14 +43,20 @@ creak = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.5 + .5 * np.sign(np.sin(2 * np
 put(onepole_lp(creak, 1500), w['t0'] + 2.9, pan=-.4, gain=.07)
 
 # the front door: a long hinge creak as it opens (same instants as scene.js), and a low thud with a latch click as it shuts
-d0 = L['l8']['t0'] - 1.3
+d0 = TL['night']
 n = int(.9 * SR); tt = np.arange(n) / SR; f = 210 + 90 * np.sin(tt * 3.1) - 40 * tt
 hinge = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.55 + .45 * np.sign(np.sin(2 * np.pi * (22 + 9 * tt) * tt))) * env(n, .08, .3)
 put(onepole_lp(hinge, 1800), d0, pan=-.15, gain=.05)
 n = int(.6 * SR); tt = np.arange(n) / SR
 thud = np.sin(2 * np.pi * 70 * tt) * np.exp(-tt * 14) + onepole_lp(rng.standard_normal(n), 260) * env(n, .002, .06) * 2.5
-put(thud / np.abs(thud).max(), L['l8']['t0'] + 3.75, pan=-.15, gain=.32)
-n = int(.03 * SR); put(hp(rng.standard_normal(n), 2500) * env(n, .0005, .006), L['l8']['t0'] + 3.82, pan=-.15, gain=.08)
+put(thud / np.abs(thud).max(), TL['night'] + 5.05, pan=-.15, gain=.32)
+n = int(.03 * SR); put(hp(rng.standard_normal(n), 2500) * env(n, .0005, .006), TL['night'] + 5.12, pan=-.15, gain=.08)
+# the six markers set down in the snow: a soft wooden tap each
+w6 = next(x for x in L['l8']['words'] if x['w'].startswith('six'))['t0']
+for i in range(6):
+    n = int(.12 * SR); tt = np.arange(n) / SR
+    tap = (np.sin(2 * np.pi * 820 * tt) * .6 + np.sin(2 * np.pi * 1340 * tt) * .3) * np.exp(-tt * 55) + hp(rng.standard_normal(n), 1200) * env(n, .0005, .01) * .3
+    put(tap, w6 + i * .2 + .05, pan=-.3 + i * .12, gain=.06)
 
 # the stove crackling while the chimney smokes
 t0, t1 = L['l9']['t0'] - .3, L['l10']['t1'] + 1.0; t = t0
