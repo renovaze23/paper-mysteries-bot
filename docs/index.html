@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paper Mysteries">
+<meta name="theme-color" content="#16110f">
+<title>Paper Mysteries studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet night workshop; the bots are the crew, you are the director.
+   IDEA: a director's desk of cut paper: each film is a card pinned to a dark board.
+   PICTURE: the "make a film" ticket at the top, the work in progress, then the finished films.
+   COLOUR and TYPE: soot board, bone paper, oxblood ink, one brass accent; IM Fell English for titles, Work Sans for the rest.
+   LAYOUT: one column on a phone, two above 900px (make + progress | films). */
+:root{--bg:#16110f;--board:#211916;--paper:#efe6d6;--paper2:#e3d6bf;--ink:#231a15;--muted:#7c6a5c;--ox:#8e1f1f;--brass:#c79a3a;--ok:#3c7a4a;--line:#3a2d27;--txt:#efe6d6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:21px}
+header{display:flex;align-items:center;gap:14px;padding:22px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+header svg{flex:none;width:52px;height:52px}
+header p{margin:2px 0 0;color:#b9a796;font-size:14px}
+header .sp{flex:1}
+header button{flex:none;white-space:nowrap}
+main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px;display:grid;gap:22px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.col{display:grid;gap:22px}
+.card{background:var(--paper);color:var(--ink);border-radius:4px;padding:20px;position:relative;
+ box-shadow:0 1px 0 #fff8 inset,0 10px 24px #0007,0 2px 0 #0004;clip-path:polygon(0 3px,6% 0,22% 2px,40% 0,61% 3px,80% 0,100% 2px,100% calc(100% - 2px),83% 100%,60% calc(100% - 3px),38% 100%,17% calc(100% - 2px),0 100%)}
+.card.dark{background:var(--board);color:var(--txt);box-shadow:0 0 0 1px var(--line) inset;clip-path:none}
+.ticket{border-top:6px solid var(--ox)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #b9a78f;border-radius:3px;background:#fbf7ef;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:3px;border:0;cursor:pointer;background:var(--ox);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.ghost,.btn.ghost{background:transparent;color:inherit;box-shadow:0 0 0 1px currentColor inset}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.dark .hint{color:#a8968a}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tabs button{background:transparent;color:var(--muted);box-shadow:0 0 0 1px #c9b9a0 inset;min-height:38px;padding:6px 12px;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.run{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.run:first-of-type{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;background:#6d5e55}
+.dot.in_progress,.dot.queued,.dot.waiting,.dot.pending{background:var(--brass);animation:pulse 1.6s infinite}
+.dot.success{background:#5aa46a}.dot.failure,.dot.timed_out,.dot.startup_failure{background:#d0473f}.dot.cancelled{background:#8a7c72}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none!important}}
+.run b{font-weight:600}.run small{color:#a8968a;display:block;font-size:13px}
+.run a{color:var(--brass);font-size:14px;white-space:nowrap}
+.steps{grid-column:2/4;font-size:13px;color:#cdbcad;margin:2px 0 0;padding:0;list-style:none}
+.steps li::before{content:"✓ ";color:#5aa46a}.steps li.now::before{content:"● ";color:var(--brass)}
+.film{padding:16px 0;border-top:1px dashed #b9a78f}
+.film:first-of-type{border-top:0;padding-top:4px}
+.film h3{margin:6px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:2px;background:var(--paper2);margin-right:6px;white-space:nowrap}
+.tag.ok{background:#d6e8d6;color:#1f4d2a}.tag.bad{background:#f3d3cc;color:#7a1a12}
+.copy{display:grid;gap:8px;margin-top:10px}
+.copy div{background:#fbf7ef;border:1px solid #d8c9b1;border-radius:3px;padding:8px 10px}
+.copy span{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.copy p{margin:2px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;max-height:9em;overflow:auto}
+video{width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:4px;display:block;margin-top:10px}
+.empty{color:var(--muted);font-style:italic}
+.dark .empty{color:#a8968a}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:6px 0;border-top:1px solid #d8c9b1;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+ul.plain .tag{flex:none;margin:0}
+ul.plain li:first-child{border-top:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:3px;box-shadow:0 8px 24px #000a;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+#toast.err{background:#f3d3cc;color:#7a1a12}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+a{color:var(--ox)}
+.dark a{color:var(--brass)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M6 8l38-3 3 40-39 2z" fill="#efe6d6"/><path d="M14 38c2-12 8-20 12-21 4 1 10 9 12 21z" fill="#231a15"/><circle cx="26" cy="15" r="6" fill="#231a15"/><path d="M19 9h14l-2-5H21z" fill="#8e1f1f"/></svg>
+ <div><h1>Paper Mysteries studio</h1><p>Your 12 bots make the films on GitHub. You direct from here.</p></div>
+ <div class="sp"></div>
+ <button class="ghost small" id="setBtn" type="button">Settings</button>
+</header>
+
+<main>
+ <section class="card" id="setup" hidden>
+  <h2>Connect to your bot</h2>
+  <p>This page talks to your GitHub repository for you. It needs a GitHub key, called a token. The token is kept only in this browser on this phone, and is sent only to GitHub.</p>
+  <ol>
+   <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
+   <li>Name it "Paper Mysteries studio". Expiration: 1 year.</li>
+   <li>Repository access: <b>Only select repositories</b> → your bot's repository.</li>
+   <li>Permissions → Repository: <b>Actions</b>, <b>Contents</b> and <b>Variables</b>: all three on <b>Read and write</b>.</li>
+   <li>Tap <b>Generate token</b>, copy it and paste it below.</li>
+  </ol>
+  <form id="setupForm">
+   <label for="tok">GitHub token</label>
+   <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" required>
+   <label for="repo">Repository</label>
+   <input id="repo" autocomplete="off" placeholder="owner/name" required>
+   <div class="row"><button type="submit">Connect</button><button class="ghost" type="button" id="forget">Forget this token</button></div>
+   <p class="hint" id="setupMsg"></p>
+  </form>
+ </section>
+
+ <div class="col" id="left" hidden>
+  <section class="card ticket">
+   <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="one">One film</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="many">Several films</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="auto">Automatic</button>
+   </div>
+
+   <form id="oneForm" data-pane="one">
+    <h2>Make a film</h2>
+    <label for="topic">Topic</label>
+    <input id="topic" placeholder="Leave empty and the bots choose one">
+    <label for="notes">Notes for the director (optional)</label>
+    <textarea id="notes" placeholder="e.g. make the ending creepier, use the ship set"></textarea>
+    <div class="row"><button type="submit">Make the film</button></div>
+    <p class="hint">Takes about 1.5–2 hours. You can close this page; the film appears under Finished films.</p>
+   </form>
+
+   <form id="manyForm" data-pane="many" hidden>
+    <h2>Make several films</h2>
+    <label for="count">How many films, one after another</label>
+    <select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+    <div class="row"><button type="submit">Make them</button></div>
+    <p class="hint">The bots pick a different topic for each film.</p>
+   </form>
+
+   <form id="autoForm" data-pane="auto" hidden>
+    <h2>Make films by themselves</h2>
+    <label for="aOn">Automatic films</label>
+    <select id="aOn"><option value="off">Off</option><option value="on">On</option></select>
+    <label for="aDays">On which days</label>
+    <select id="aDays"><option value="Mon,Thu">Monday and Thursday</option><option value="Mon,Wed,Fri">Mon, Wed and Fri</option><option value="daily">Every day</option><option value="Sat">Saturday only</option></select>
+    <label for="aN">Films each time</label>
+    <select id="aN"><option>1</option><option>2</option><option>3</option></select>
+    <div class="row"><button type="submit">Save</button></div>
+    <p class="hint">Starts at 02:00 UTC on those days.</p>
+   </form>
+  </section>
+
+  <section class="card dark">
+   <h2>In the workshop</h2>
+   <div id="runs"><p class="empty">Loading…</p></div>
+   <div class="row">
+    <button class="ghost small" type="button" id="refresh">Refresh</button>
+    <button class="ghost small" type="button" id="resumeBtn">Continue waiting films</button>
+    <button class="ghost small" type="button" id="findBtn">Find a missing film</button>
+   </div>
+   <p class="hint">Updates every 30 seconds. A film that ran out of free AI for the day waits and continues by itself the next morning.</p>
+  </section>
+
+  <section class="card">
+   <h2>Topics already made</h2>
+   <p class="hint" id="waitLine"></p>
+   <ul class="plain" id="hist"><li class="empty">Loading…</li></ul>
+  </section>
+ </div>
+
+ <section class="card" id="filmsCard" hidden>
+  <h2>Finished films</h2>
+  <p class="hint">Private drafts: only you can see them. Copy the words, save the video, post it on YouTube as a Short (category Education, not made for kids).</p>
+  <div id="films"><p class="empty">Loading…</p></div>
+ </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const guessRepo = () => { const h = location.hostname.match(/^([^.]+)\.github\.io$/); const p = location.pathname.split('/').filter(Boolean)[0];
+  return h && p ? `${h[1]}/${p}` : 'renovaze23/paper-mysteries-bot'; };
+let TOKEN = store.get('pm_token'), REPO = store.get('pm_repo') || guessRepo(), BRANCH = 'main', timer = null;
+
+function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 4000); }
+
+async function gh(path, opt = {}){
+  const r = await fetch('https://api.github.com/' + path, {...opt, headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer ' + TOKEN, ...(opt.body ? {'Content-Type':'application/json'} : {}), ...(opt.headers || {})}});
+  if (!r.ok){ let m = ''; try{ m = (await r.json()).message }catch{} const e = new Error(r.status === 401 ? 'GitHub did not accept the token. Open Settings and paste a new one.' : r.status === 403 || r.status === 404 ? `GitHub refused (${m || r.status}). Check the token's permissions in Settings.` : (m || 'GitHub error ' + r.status)); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const dispatch = (wf, inputs) => gh(`repos/${REPO}/actions/workflows/${wf}/dispatches`, {method:'POST', body:JSON.stringify({ref:BRANCH, inputs})});
+async function readFile(p){ const f = await gh(`repos/${REPO}/contents/${p}?ref=${BRANCH}`); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')), c => c.charCodeAt(0)))); }
+
+function busy(btn, on){ if (!btn) return; btn.disabled = on; if (on){ btn._t = btn.textContent; btn.textContent = 'Working…'; } else if (btn._t) btn.textContent = btn._t; }
+async function act(btn, fn, ok){ busy(btn, true); try{ await fn(); toast(ok); setTimeout(loadRuns, 4000); }catch(e){ toast(e.message, true); } finally{ busy(btn, false); } }
+
+/* ---------- setup ---------- */
+function showSetup(on){ $('#setup').hidden = !on; $('#left').hidden = on; $('#filmsCard').hidden = on; $('#tok').value = ''; $('#repo').value = REPO; }
+$('#setBtn').addEventListener('click', () => showSetup($('#setup').hidden));
+$('#forget').addEventListener('click', () => { store.set('pm_token', null); TOKEN = null; $('#setupMsg').textContent = 'Token removed from this browser.'; });
+$('#setupForm').addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.submitter; TOKEN = $('#tok').value.trim(); REPO = $('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
+  busy(b, true); $('#setupMsg').textContent = '';
+  try{ const r = await gh(`repos/${REPO}`); BRANCH = r.default_branch || 'main'; store.set('pm_token', TOKEN); store.set('pm_repo', REPO); showSetup(false); start(); toast('Connected'); }
+  catch(err){ $('#setupMsg').textContent = err.message; }
+  finally{ busy(b, false); }
+});
+
+/* ---------- make ---------- */
+document.querySelectorAll('[data-tab]').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === t));
+  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t.dataset.tab);
+  if (t.dataset.tab === 'auto') loadAuto();
+}));
+$('#oneForm').addEventListener('submit', e => { e.preventDefault();
+  act(e.submitter, () => dispatch('make-film.yml', {topic:$('#topic').value.trim(), notes:$('#notes').value.trim()}).then(() => { $('#topic').value = ''; $('#notes').value = ''; }), 'Film started. The bots are on it.'); });
+$('#manyForm').addEventListener('submit', e => { e.preventDefault(); act(e.submitter, () => dispatch('schedule.yml', {films:$('#count').value}), `${$('#count').value} film(s) started.`); });
+$('#resumeBtn').addEventListener('click', e => act(e.currentTarget, () => dispatch('resume-waiting.yml', {}), 'Waiting films are continuing.'));
+$('#findBtn').addEventListener('click', e => act(e.currentTarget, () => dispatch('get-film.yml', {run:''}), 'Looking for the missing film. It appears below in a few minutes.'));
+
+async function getVar(n){ try{ return (await gh(`repos/${REPO}/actions/variables/${n}`)).value }catch(e){ if (e.status === 404) return null; throw e; } }
+async function setVar(n, v){ try{ await gh(`repos/${REPO}/actions/variables/${n}`, {method:'PATCH', body:JSON.stringify({name:n, value:v})}); }
+  catch(e){ if (e.status !== 404) throw e; await gh(`repos/${REPO}/actions/variables`, {method:'POST', body:JSON.stringify({name:n, value:v})}); } }
+async function loadAuto(){
+  try{ const [on, days, n] = await Promise.all(['AUTO_SCHEDULE','AUTO_DAYS','AUTO_FILMS'].map(getVar));
+    $('#aOn').value = on === 'on' ? 'on' : 'off';
+    if (days){ if (![...$('#aDays').options].some(o => o.value === days)) $('#aDays').add(new Option(days, days)); $('#aDays').value = days; }
+    $('#aN').value = ['1','2','3'].includes(n) ? n : '1';
+  }catch(e){ toast(e.message, true); }
+}
+$('#autoForm').addEventListener('submit', e => { e.preventDefault();
+  act(e.submitter, async () => { await setVar('AUTO_SCHEDULE', $('#aOn').value); await setVar('AUTO_DAYS', $('#aDays').value); await setVar('AUTO_FILMS', $('#aN').value); }, 'Saved.'); });
+
+/* ---------- progress ---------- */
+const WF = {'1. Make a film':'Film', '2. Make several films':'Several films', '3. Find a missing film':'Find a missing film', 'Continue waiting films':'Continue waiting films'};
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m/60)} h ${m%60} min` : `${Math.floor(m/1440)} d`; };
+const SAY = {success:'Done', failure:'Failed', cancelled:'Stopped', timed_out:'Ran out of time', skipped:'Skipped (not a film day)', in_progress:'Working', queued:'Waiting to start', waiting:'Waiting', pending:'Waiting to start', startup_failure:'Could not start'};
+async function loadRuns(){
+  try{
+    const r = await gh(`repos/${REPO}/actions/runs?per_page=12`);
+    const runs = r.workflow_runs.filter(x => WF[x.name]).slice(0, 8);
+    if (!runs.length){ $('#runs').innerHTML = '<p class="empty">Nothing yet. Make your first film above.</p>'; return; }
+    const html = await Promise.all(runs.map(async x => {
+      const st = x.status === 'completed' ? x.conclusion : x.status;
+      let steps = '';
+      if (x.status !== 'completed'){
+        try{ const j = (await gh(`repos/${REPO}/actions/runs/${x.id}/jobs`)).jobs.find(j => j.status === 'in_progress') ;
+          if (j){ const done = j.steps.filter(s => s.status === 'completed' && s.conclusion === 'success' && !/^(Set up|Post |Run actions)/.test(s.name)).slice(-2), now = j.steps.find(s => s.status === 'in_progress');
+            steps = `<ul class="steps">${done.map(s => `<li>${esc(s.name)}</li>`).join('')}${now ? `<li class="now">${esc(now.name)}</li>` : ''}</ul>`; } }catch{}
+      }
+      const what = x.event === 'repository_dispatch' ? 'Film (continuing a long one)' : x.display_title && x.display_title !== x.name ? x.display_title : WF[x.name];
+      return `<div class="run"><span class="dot ${esc(st)}" aria-hidden="true"></span><div><b>${esc(SAY[st] || st)}</b> · ${esc(what)}<small>started ${esc(ago(x.run_started_at || x.created_at))} ago</small></div><a href="${esc(x.html_url)}" target="_blank" rel="noopener">Log</a>${steps}</div>`;
+    }));
+    $('#runs').innerHTML = html.join('');
+  }catch(e){ $('#runs').innerHTML = `<p class="empty">${esc(e.message)}</p>`; if (e.status === 401) showSetup(true); }
+}
+
+/* ---------- history ---------- */
+async function loadHist(){
+  try{ const h = await readFile('data/history.json');
+    $('#hist').innerHTML = h.slice().reverse().map(x => `<li><span>${esc(x.topic)}</span><span class="tag ${x.score >= 80 ? 'ok' : x.score ? 'bad' : ''}">${x.score ? esc(x.score) + '/100' : esc(x.date || 'by hand')}</span></li>`).join('') || '<li class="empty">None yet.</li>';
+  }catch(e){ $('#hist').innerHTML = `<li class="empty">${esc(e.message)}</li>`; }
+  try{ const w = await readFile('data/waiting.json'); $('#waitLine').textContent = w.length ? `Waiting for tomorrow's free AI: ${w.map(x => x.topic || x.job).join(', ')}` : ''; }catch{}
+}
+
+/* ---------- films ---------- */
+function parse(body){
+  const out = {}; const re = /###\s*(Title|Description|Tags|Comment to pin)\s*\n```[^\n]*\n([\s\S]*?)\n?```/g; let m;
+  while ((m = re.exec(body))) out[m[1]] = m[2].trim();
+  const s = body.match(/Score \*\*(\d+)\/100\*\*/); out.score = s ? +s[1] : null;
+  out.sound = /sound check PASS/.test(body); out.picture = /picture check PASS/.test(body);
+  const w = body.match(/NOT READY: watch it before posting\.\*\*\s*([^\n]*)/); out.why = w ? w[1] : '';
+  return out;
+}
+let FILMS = [];
+async function loadFilms(){
+  try{
+    FILMS = (await gh(`repos/${REPO}/releases?per_page=20`)).filter(r => r.assets.some(a => a.name.endsWith('.mp4')));
+    if (!FILMS.length){ $('#films').innerHTML = '<p class="empty">No films yet. The first one appears here when the bots finish.</p>'; return; }
+    $('#films').innerHTML = FILMS.map((r, i) => { const p = parse(r.body || ''), ready = !/^NOT READY/.test(r.name), a = r.assets.find(a => a.name.endsWith('.mp4'));
+      const box = (k, label) => p[k] ? `<div><span>${label}</span><p>${esc(p[k])}</p><button class="ghost small" type="button" data-copy="${i}|${k}">Copy ${label.toLowerCase()}</button></div>` : '';
+      return `<article class="film">
+        <span class="tag ${ready ? 'ok' : 'bad'}">${ready ? 'Ready to post' : 'Not ready: watch first'}</span>${p.score != null ? `<span class="tag">${p.score}/100</span>` : ''}<span class="tag">${esc(r.tag_name)}</span>
+        <h3>${esc(p.Title || r.name)}</h3>
+        ${p.why ? `<p class="hint">${esc(p.why)}</p>` : ''}
+        <div class="row"><button type="button" data-vid="${i}">Watch and save video</button><a class="btn ghost" href="${esc(r.html_url)}" target="_blank" rel="noopener">Open on GitHub</a><span class="hint">${(a.size/1e6).toFixed(0)} MB</span></div>
+        <div id="v${i}"></div>
+        <details><summary>Words to copy</summary><div class="copy">${box('Title','Title')}${box('Description','Description')}${box('Tags','Tags')}${box('Comment to pin','Pinned comment')}</div></details>
+      </article>`; }).join('');
+  }catch(e){ $('#films').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+$('#films').addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]'), v = e.target.closest('[data-vid]');
+  if (c){ const [i, k] = c.dataset.copy.split('|'); const p = parse(FILMS[i].body || '');
+    try{ await navigator.clipboard.writeText(p[k]); toast('Copied'); }catch{ toast('Could not copy: press and hold the text instead.', true); } }
+  if (v){ const i = +v.dataset.vid, r = FILMS[i], a = r.assets.find(a => a.name.endsWith('.mp4')), box = $('#v' + i);
+    busy(v, true); box.innerHTML = '<p class="hint">Downloading the film…</p>';
+    try{ const res = await fetch(a.url, {headers:{Accept:'application/octet-stream', Authorization:'Bearer ' + TOKEN}});
+      if (!res.ok) throw new Error('download failed');
+      const file = new File([await res.blob()], `${r.tag_name}.mp4`, {type:'video/mp4'}), url = URL.createObjectURL(file);
+      box.innerHTML = `<video controls playsinline src="${url}"></video><div class="row"><a class="btn" href="${url}" download="${esc(r.tag_name)}.mp4">Save video</a><button class="ghost small" type="button" data-share="${i}">Share…</button></div><p class="hint">On iPhone: tap Share…, then Save Video. Or press and hold the video.</p>`;
+      box._file = file;
+      v.hidden = true;
+    }catch{ box.innerHTML = `<p class="hint">This browser could not load the video here. Tap <b>Open on GitHub</b>, sign in, and tap final.mp4.</p>`; }
+    finally{ busy(v, false); } }
+  const s = e.target.closest('[data-share]');
+  if (s){ const f = $('#v' + s.dataset.share)._file;
+    try{ if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else toast('Use Save video instead.', true); }catch{} }
+});
+
+/* ---------- start ---------- */
+function start(){ loadRuns(); loadFilms(); loadHist(); clearInterval(timer);
+  timer = setInterval(() => { if (!document.hidden) loadRuns(); }, 30000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TOKEN) { loadRuns(); loadFilms(); } });
+if (TOKEN) { showSetup(false); start(); } else showSetup(true);
+}
+</script>
+</body>
+</html>

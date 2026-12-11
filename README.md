@@ -3,7 +3,14 @@
 Makes **Paper Mysteries** YouTube Shorts for you, for free: paper cut-out, 9:16 creepy-history films.
 A team of AI bots picks a topic, writes, animates, voices, mixes and checks the film. **You post it yourself.**
 
-## How to use it (from your phone)
+## Easier: the web app (Paper Mysteries studio)
+A phone-friendly page with buttons for everything below: make one film or several, turn automatic films on or off, watch the bots work, then watch, save and copy the words of each finished film. It is `docs/index.html` and runs your same bots on GitHub.
+
+**Turn it on once:** repository **Settings** → **Pages** → Source: **Deploy from a branch** → Branch **main**, folder **/docs** → **Save**.
+After a minute it is at `https://<your-name>.github.io/paper-mysteries-bot/`. Open it in Safari → Share → **Add to Home Screen**.
+The first time, it asks for a GitHub token and shows the steps (permissions: Actions, Contents, Variables: Read and write). The token stays on your phone.
+
+## How to use it (from your phone, without the web app)
 
 **Make a film**
 1. GitHub app → this repository → **Actions** → **1. Make a film** → **Run workflow** → **Run workflow**.
