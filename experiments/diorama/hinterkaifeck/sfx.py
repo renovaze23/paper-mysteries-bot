@@ -1,4 +1,5 @@
-# Sound effects and a music-box motif for the teaser, made from scratch (no samples): footsteps in the snow and on floorboards,
+# Sound for the teaser besides the voice: recorded-sounding effects and beds made once with ElevenLabs (sfx/, see sfx_gen.py) and
+# a few sounds made from scratch here: footsteps in the snow and on floorboards,
 # thumps in the attic, doors, the model's fronts folding, the blows, the barn door broken in, the stove kept burning. Writes fx.wav (48 kHz stereo) on the timeline in timeline.json.
 import json, os, wave
 import numpy as np
@@ -23,6 +24,27 @@ def reverb(x, secs=1.4, wet=.35):
     return x * (1 - wet) + y * wet
 
 E = TL['ev']
+def samp(name):     # a recording from sfx/, mono, peak 1
+    import subprocess
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(here, 'sfx', name + '.wav'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                      capture_output=True, check=True).stdout, np.float32).astype(float)
+    return x / (np.abs(x).max() + 1e-9)
+def fades(x, fi=.05, fo=.3):
+    n = len(x); e = np.ones(n); a, b = int(fi * SR), int(fo * SR)
+    if a: e[:a] = np.linspace(0, 1, a)
+    if b: e[n - b:] *= np.linspace(1, 0, b)
+    return x * e
+def bed(name, t0, t1, gain, fi=1.5, fo=1.5, pan=0.0, off=0.0):   # a loop laid between t0 and t1
+    x = samp(name); n = int((t1 - t0) * SR); k = int(off * SR) % len(x); y = np.tile(x, n // len(x) + 3)[k:k + n]
+    put(fades(y, fi, fo), t0, pan=pan, gain=gain)
+def once(name, t, gain, pan=0.0, fi=.01, fo=.3, cut=None):
+    x = samp(name); x = x[:int(cut * SR)] if cut else x; put(fades(x, fi, fo), t, pan=pan, gain=gain)
+# single crunches cut out of the snow-steps recording at its onsets
+_sn = samp('snow_steps'); _e = np.convolve(np.abs(_sn), np.ones(960) / 960, 'same'); CRUNCH = []; _last = -1e9
+for i in range(1, len(_e) - 1):
+    if _e[i] > .35 * _e.max() and _e[i] >= _e[i - 1] and _e[i] >= _e[i + 1] and i - _last > .3 * SR:
+        g = _sn[max(0, i - int(.04 * SR)): i + int(.32 * SR)]; CRUNCH.append(fades(g / np.abs(g).max(), .005, .12)); _last = i
+print('snow crunches', len(CRUNCH))
 # footsteps: a crunch in the snow outside, a knock on floorboards indoors (the walks that leave no prints)
 # each lands where the puppet's foot is planted (half a stride after each step start), so sound and picture agree
 for wk in TL['walks']:
@@ -30,22 +52,16 @@ for wk in TL['walks']:
     for k, t in enumerate(wk['steps']):
         if t + half > wk['t1']: break
         if wk['prints']:
-            n = int(.2 * SR); g = rng.standard_normal(n) * (rng.random(n) < .35)
-            s = hp(onepole_lp(g, 3800), 500) * env(n, .006, .06) + onepole_lp(rng.standard_normal(n), 300) * env(n, .004, .03) * .6
-            put(s / (np.abs(s).max() + 1e-9), t + half, pan=(-.25 if k % 2 else .25), gain={'andreas': .16}.get(wk['who'], .12))
+            g = CRUNCH[(k * 3 + len(wk['who'])) % len(CRUNCH)]
+            put(g, t + half - .03, pan=(-.25 if k % 2 else .25), gain={'andreas': .30}.get(wk['who'], .24))
         else:
             n = int(.18 * SR); tt = np.arange(n) / SR
             s = np.sin(2 * np.pi * (150 + 20 * (k % 3)) * tt) * np.exp(-tt * 38) + onepole_lp(rng.standard_normal(n), 900) * env(n, .001, .02) * 1.5
             put(s / np.abs(s).max(), t + half, pan=(-.2 if k % 2 else .2), gain=.10)
 
-# footsteps in the attic: heavy, slow, muffled thumps while the shadow crosses the window, then a creak
-for j, dt in enumerate([.05, .75, 1.45, 2.15]):
-    n = int(.5 * SR); tt = np.arange(n) / SR
-    s = np.sin(2 * np.pi * 58 * tt) * np.exp(-tt * 11) + onepole_lp(rng.standard_normal(n), 180) * env(n, .003, .05) * 3
-    put(s / np.abs(s).max(), E['atticSteps'][0] + dt, pan=-.3 + j * .2, gain=.42)
-n = int(.6 * SR); tt = np.arange(n) / SR; f = 330 - 60 * tt
-creak = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 34 * tt))) * env(n, .05, .25)
-put(onepole_lp(creak, 1500), E['atticSteps'][1] + .3, pan=-.4, gain=.07)
+# footsteps in the attic: the floorboards recording, held while the shadow paces behind the window; it ends before the maid's steps
+a0, a1 = E['atticSteps']; once('attic_steps', a0 - .1, .75, pan=-.2, cut=a1 - a0 + .3, fo=.6)
+once('house_creak', a0 + 1.2, .35, pan=-.4, cut=a1 - a0 - 1.0, fo=.8)
 
 def hinge_creak(t, pan, gain, dur=.9, f0=210):
     n = int(dur * SR); tt = np.arange(n) / SR; f = f0 + 90 * np.sin(tt * 3.1) - 40 * tt
@@ -98,21 +114,22 @@ def moo(t, pan, gain, f0=118, dur=1.3):     # a cow, uneasy
     put(onepole_lp(s, 900) / np.abs(s).max(), t, pan=pan, gain=gain)
 V = E['victims']
 moo(V['andreas'] - 3.0, -.5, .10); moo(V['andreas'] - 1.4, -.4, .08, f0=104, dur=1.0)
-for i, h in enumerate(E['hits']):
-    pan = [.2, .15, .1, -.25][i]
+for i, h in enumerate(E['hits'][:4]):
+    pan = [.2, .15, .1, -.25][i]; once('thud', h, .55, pan=pan)
     whoosh(h, pan, .22); blow(h, pan, .6 if i != 1 else .5); splat(h, pan, .2)
-for name, h in V.items(): fall(h + .38, {'andreas': .2, 'cazilia': .1, 'viktoria': -.25}[name], .34)
+for name, h in V.items():
+    pn = {'andreas': .2, 'cazilia': .1, 'viktoria': -.25, 'maria': .15}[name]; fall(h + .38, pn, .2); once('body_fall', h + .32, .5, pan=pn)
 n = int(.5 * SR); tt = np.arange(n) / SR                  # his lantern hits the boards and rolls
 clat = hp(rng.standard_normal(n), 2000) * env(n, .001, .03) + np.sin(2 * np.pi * 1900 * tt) * np.exp(-tt * 30) * .3
-put(clat / np.abs(clat).max(), V['andreas'] + .3, pan=.15, gain=.12)
+put(clat / np.abs(clat).max(), V['andreas'] + .3, pan=.15, gain=.05); once('lantern', V['andreas'] + .28, .45, pan=.15)
 moo(V['andreas'] + .9, -.5, .12, f0=130, dur=1.6); moo(V['cazilia'] + .7, -.45, .1, f0=112)
 for (d0, d1), pan in zip(E['drags'], [.3, .0]): drag(d0, d1, pan, .16)
 rustle(E['hayCover'][0], E['hayCover'][1] - E['hayCover'][0] + .4, .35, .16)
-blow(E['maidKilled'] + .05, .15, .5); fall(E['maidKilled'] + .38, .15, .26)
+whoosh(E['maidKilled'], .15, .2); blow(E['maidKilled'] + .05, .15, .5); once('thud', E['maidKilled'], .5, pan=.15)
 
 # the evidence markers set down one by one: a soft wooden tap each (the same instants as scene.js)
 wd = lambda lid, w: next(x for x in L[lid]['words'] if x['w'].lower().startswith(w))['t0']
-for i, t in enumerate([wd('l13', 'found') + .2 + i * .25 for i in range(4)] + [wd('l10', 'maid') + .2, wd('l10', 'child') + .1]):
+for i, t in enumerate([wd('l13', 'found') + .2 + i * .25 for i in range(4)] + [E['maidKilled'] + 1.8, L['c2']['t1'] + .2]):
     n = int(.12 * SR); tt = np.arange(n) / SR
     tap = (np.sin(2 * np.pi * 820 * tt) * .6 + np.sin(2 * np.pi * 1340 * tt) * .3) * np.exp(-tt * 55) + hp(rng.standard_normal(n), 1200) * env(n, .0005, .01) * .3
     put(tap, t + .05, pan=-.3 + i * .12, gain=.06)
@@ -122,6 +139,38 @@ n = int(1.2 * SR); tt = np.arange(n) / SR
 crash = np.sin(2 * np.pi * 45 * tt) * np.exp(-tt * 6) + hp(rng.standard_normal(n), 1400) * env(n, .001, .08) * 1.1 + onepole_lp(rng.standard_normal(n), 500) * env(n, .002, .25) * 1.2
 crash = reverb(crash / np.abs(crash).max(), 1.2, .3); put(crash / np.abs(crash).max(), E['barnDoor'], pan=.1, gain=.55)
 thud(E['barnDoor'] + .42, .25, .25, f0=60)
+
+# ---- the recorded layer: places, the weather, and the dread ----
+T0 = lambda lid: L[lid]['t0']; T1 = lambda lid: L[lid]['t1']; WK = {w['who']: w for w in TL['walks']}
+bed('wind', 0, D, .16, fi=2.0, fo=3.0)                                           # the winter wind, all the way through
+bed('wind', E['atticSteps'][0] - 1, E['maidDoor'][1], .14, off=11, pan=-.3)      # stronger outside at night
+bed('forest', 0, E['trail'][1] + 1, .22, fi=1.0, fo=2.5)                          # crows over the woods, by day
+bed('clock', E['houseOpen1'][0], E['houseClose1'][1] + .5, .35, fi=.6, fo=1.0)   # the kitchen clock, while the keys are looked for
+once('search', E['keySearch'][0] + 1.0, .5, pan=-.2, fo=.6)                      # drawers pulled out, things pushed aside
+once('owl', T0('l6') - .6, .3, pan=-.6)
+once('dog', E['maidDoor'][0] - 1.4, .22, pan=.7)
+once('barn_door', WK['andreas_barn']['t0'] - .6, .4, pan=.3)                     # he goes out to the barn
+bed('barn', E['nightOpen'][0], E['barnDark'] + 2.5, .55, fi=1.2, fo=2.2)         # cows, straw, the beams
+once('drone', T0('l8') - 1.0, .45, fi=2.0, fo=1.0, cut=E['hits'][0] - T0('l8') + 1.1)   # the dread builds to the first blow
+once('stinger', E['hits'][0] - .02, .4)
+bed('heartbeat', E['hits'][0] + 1.5, E['hayCover'][1] + 4.5, .45, fi=1.5, fo=2.0)  # under the rest of the barn
+once('cow', V['andreas'] + 1.2, .35, pan=-.5); once('cow', V['viktoria'] + 1.4, .3, pan=-.6)
+once('stinger', T0('l9') - .05, .5)                                              # 'None of them came back'
+x = samp('drone'); n = int((E['maidKilled'] - T0('l10') + .2) * SR); put(fades(x[int(4 * SR):int(4 * SR) + n], 2.0, .15), T0('l10'), gain=.38)   # into the house
+bed('clock', T0('m1') - .5, L['c2']['t1'] + 2.0, .3, fi=1.0, fo=1.5)              # the house at night: only the clock
+once('stairs', WK['killer_up']['t0'], .6, pan=-.1, fo=.4)                        # up the stairs
+once('maid_gasp', WK['killer_up']['t1'] + .1, .4, pan=.15, fo=.2)
+once('stinger', E['maidKilled'] + .02, .3)
+bed('heartbeat', WK['killer_cot']['t0'], E['cry'][0] + .5, .35, fi=1.0, fo=1.0)
+x = samp('child_cry'); n = len(x); dk = np.ones(n); w0 = int(n * .45); dk[w0:] = np.linspace(1, 0, n - w0) ** 1.6   # the crying dies away
+put(onepole_lp(x * dk, 4200), E['cry'][0], pan=-.25, gain=.5)
+once('house_creak', L['c2']['t1'] + .3, .3, pan=.3)
+once('owl', E['strangerIn'] - 1.0, .25, pan=.6)
+once('riser', T0('l12') - 3.0, .3, fo=.05); once('stinger', T0('l12') - .05, .5)  # 'The killer was still living there'
+once('dog', E['dawn'][1] - .5, .25, pan=-.7)
+once('barn_door', E['barnDoor'] - .2, .3, pan=.1)
+bed('barn', E['barnDoor'], E['houseOpen2'][0] + 1.5, .3, fi=.4, fo=1.5, off=7)
+once('drone', T0('l15') - 1.0, .3, fi=2.0, fo=3.0, cut=D - T0('l15'))
 
 # the stove crackling in the days the killer kept it burning
 t0, t1 = L['l11']['t0'] - 1.0, L['l12']['t1'] + .5; t = t0
