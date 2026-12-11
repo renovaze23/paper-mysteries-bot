@@ -1,0 +1,188 @@
+{
+ "cast": {
+  "andreas": {
+   "name": "Andreas Gruber",
+   "role": "Patriarch and farmer of Hinterkaifeck",
+   "kind": "jerkin",
+   "main": "#4a3c2c",
+   "trouser": "#2b2b2b",
+   "hat": "flatcap",
+   "hatCol": "#3b332a",
+   "skin": "#e0b896",
+   "hair": "#999999",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true
+   }
+  },
+  "caezilia_sr": {
+   "name": "Cäzilia Gruber",
+   "role": "Elderly wife of Andreas",
+   "kind": "dress",
+   "main": "#3d424b",
+   "trouser": "#25272b",
+   "hat": "coif",
+   "hatCol": "#1e1e24",
+   "skin": "#d9ab87",
+   "hair": "#aaaaaa",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "viktoria": {
+   "name": "Viktoria Gabriel",
+   "role": "Widowed adult daughter",
+   "kind": "dress",
+   "main": "#8c3b3b",
+   "trouser": "#542424",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#f3cbb3",
+   "hair": "#231812",
+   "hairStyle": "long",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "caezilia_jr": {
+   "name": "Cäzilia Gabriel",
+   "role": "7-year-old granddaughter",
+   "kind": "dress",
+   "main": "#b8892a",
+   "trouser": "#314f41",
+   "hat": "feather",
+   "hatCol": "#000000",
+   "skin": "#f6d5c2",
+   "hair": "#b58750",
+   "hairStyle": "fringe",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "josef": {
+   "name": "Josef Gruber",
+   "role": "2-year-old toddler",
+   "kind": "gown",
+   "main": "#dedede",
+   "trouser": "#cfcfcf",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#fae0d0",
+   "hair": "#cca060",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "maria": {
+   "name": "Maria Baumgartner",
+   "role": "The newly hired maid",
+   "kind": "dress",
+   "main": "#3b5a7a",
+   "trouser": "#263a4e",
+   "hat": "cloche",
+   "hatCol": "#e8e0d5",
+   "skin": "#eed2bc",
+   "hair": "#523722",
+   "hairStyle": "bob",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "schlittenbauer": {
+   "name": "Lorenz Schlittenbauer",
+   "role": "Neighbor and prime suspect who entered the farm",
+   "kind": "reefer",
+   "main": "#6b5438",
+   "trouser": "#1a1a1a",
+   "hat": "knit",
+   "hatCol": "#2c2520",
+   "skin": "#dcb295",
+   "hair": "#382920",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false
+   }
+  },
+  "killer": {
+   "name": "Unknown Killer",
+   "role": "The unidentified murderer of Hinterkaifeck",
+   "kind": "jerkin",
+   "main": "#1a1a1a",
+   "trouser": "#101010",
+   "hat": "flatcap",
+   "hatCol": "#151515",
+   "skin": "#b0a090",
+   "hair": "#222222",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": false
+   }
+  },
+  "soldier": {
+   "face": {
+    "beard": false,
+    "bigNose": false,
+    "moustache": true
+   },
+   "hair": "#382920",
+   "hairStyle": "tufts",
+   "hat": "knit",
+   "hatCol": "#252b24",
+   "kind": "suit",
+   "main": "#3f4a3e",
+   "name": "Karl Gabriel",
+   "role": "Missing World War 1 soldier",
+   "skin": "#e0b896",
+   "trouser": "#2d342c"
+  },
+  "villager_man": {
+   "face": {
+    "beard": true,
+    "bigNose": false,
+    "moustache": false
+   },
+   "hair": "#555555",
+   "hairStyle": "tufts",
+   "hat": "flatcap",
+   "hatCol": "#3b332a",
+   "kind": "jerkin",
+   "main": "#5a4d3e",
+   "name": "Villager",
+   "role": "Bavarian villager",
+   "skin": "#d9ab87",
+   "trouser": "#2b2b2b"
+  }
+ },
+ "sets": {
+  "snow_village": {
+   "prints": "boot"
+  },
+  "interiors": {
+   "clock": [
+    10,
+    15
+   ],
+   "coat_peg": 0,
+   "peg_names": "Gruber"
+  },
+  "farm": {}
+ }
+}

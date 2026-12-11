@@ -1,0 +1,83 @@
+{
+ "topic": "Hinterkaifeck Farm Murders",
+ "year": 1922,
+ "date": "1922-03-31",
+ "place": "Hinterkaifeck, Bavaria, Germany",
+ "lat": 0.0,
+ "lon": 0.0,
+ "people": [
+  {
+   "id": "andreas_gruber",
+   "name": "Andreas Gruber",
+   "role": "Patriarch and farmer",
+   "look": "63-year-old German farmer, heavy work clothes, thick mustache, rugged weather-beaten appearance"
+  },
+  {
+   "id": "caezilia_gruber_sr",
+   "name": "Cäzilia Gruber",
+   "role": "Wife of Andreas",
+   "look": "72-year-old farm woman, traditional apron, hair tied back, dark headscarf"
+  },
+  {
+   "id": "viktoria_gabriel",
+   "name": "Viktoria Gabriel",
+   "role": "Widowed daughter of Andreas and Cäzilia",
+   "look": "35-year-old Bavarian woman, simple wool dress, dark hair"
+  },
+  {
+   "id": "caezilia_gabriel_jr",
+   "name": "Cäzilia Gabriel",
+   "role": "7-year-old daughter of Viktoria",
+   "look": "7-year-old girl, simple cotton dress, braided hair"
+  },
+  {
+   "id": "josef_gruber",
+   "name": "Josef Gruber",
+   "role": "2-year-old son of Viktoria",
+   "look": "Toddler in a nightgown"
+  },
+  {
+   "id": "maria_baumgartner",
+   "name": "Maria Baumgartner",
+   "role": "New maid",
+   "look": "44-year-old maid, plain working dress, bonnet, carrying travel bundle"
+  },
+  {
+   "id": "lorenz_schlittenbauer",
+   "name": "Lorenz Schlittenbauer",
+   "role": "Neighbor and prime suspect",
+   "look": "Middle-aged German farmer, heavy coat, cap, dark working boots"
+  }
+ ],
+ "facts": [
+  "Footprints in fresh snow led from the woods into the machine room, but no tracks led back out.",
+  "The killer lived in the home with six dead bodies for over three days, feeding the farm animals, eating bread, and cooking meat.",
+  "A large sum of cash was left untouched inside the home, ruling out robbery as a motive.",
+  "Seven-year-old Cäzilia survived the initial attack for hours, pulling out tufts of her own hair while lying in the straw.",
+  "A passing artisan saw bad-smelling smoke from the chimney at night and was blinded by a lantern held by an unseen figure.",
+  "The murder weapon, a blood-stained mattock, was hidden in the attic and only found in 1923 during demolition.",
+  "Four victims were lured one by one into the barn and struck down, while the maid and toddler were killed in their beds.",
+  "The victims' heads were completely severed and sent to Munich for forensic examination."
+ ],
+ "theories": [
+  "Neighbor Lorenz Schlittenbauer committed the murders",
+  "Viktoria's husband Karl Gabriel survived World War I and returned",
+  "Freikorps members Adolf and Anton Gump carried out the massacre"
+ ],
+ "legend": [
+  "The previous maid quit six months earlier because she claimed the farm was haunted.",
+  "A Soviet officer confessed to German POWs after World War II that he committed the murders.",
+  "A stranger shouted to a local in 1927 that he was the killer before fleeing into the woods."
+ ],
+ "unexplained": "Who murdered the six occupants of Hinterkaifeck, why the killer stayed for days to feed the cattle, and what was burned in the oven that caused a revolting smell.",
+ "sources": [
+  {
+   "title": "Hinterkaifeck murders",
+   "url": "https://en.wikipedia.org/wiki/Hinterkaifeck_murders"
+  },
+  {
+   "title": "List of unsolved historical mysteries and proposed explanations",
+   "url": "https://en.wikipedia.org/wiki/List_of_unsolved_historical_mysteries_and_proposed_explanations"
+  }
+ ]
+}

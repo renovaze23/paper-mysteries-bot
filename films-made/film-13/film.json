@@ -1,0 +1,942 @@
+{
+ "title": "The Phantom Who Lived With His Victims 🏚️ #shorts",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "music": {
+  "key": "D minor"
+ },
+ "sets": {
+  "snow_village": {
+   "prints": "boot"
+  },
+  "interiors": {
+   "clock": [
+    10,
+    15
+   ],
+   "coat_peg": 0,
+   "peg_names": "Gruber"
+  },
+  "farm": {}
+ },
+ "cast": {
+  "andreas": {
+   "name": "Andreas Gruber",
+   "role": "Patriarch and farmer of Hinterkaifeck",
+   "kind": "jerkin",
+   "main": "#4a3c2c",
+   "trouser": "#2b2b2b",
+   "hat": "flatcap",
+   "hatCol": "#3b332a",
+   "skin": "#e0b896",
+   "hair": "#999999",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": true
+   }
+  },
+  "caezilia_sr": {
+   "name": "Cäzilia Gruber",
+   "role": "Elderly wife of Andreas",
+   "kind": "dress",
+   "main": "#3d424b",
+   "trouser": "#25272b",
+   "hat": "coif",
+   "hatCol": "#1e1e24",
+   "skin": "#d9ab87",
+   "hair": "#aaaaaa",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "viktoria": {
+   "name": "Viktoria Gabriel",
+   "role": "Widowed adult daughter",
+   "kind": "dress",
+   "main": "#8c3b3b",
+   "trouser": "#542424",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#f3cbb3",
+   "hair": "#231812",
+   "hairStyle": "long",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "caezilia_jr": {
+   "name": "Cäzilia Gabriel",
+   "role": "7-year-old granddaughter",
+   "kind": "dress",
+   "main": "#b8892a",
+   "trouser": "#314f41",
+   "hat": "feather",
+   "hatCol": "#000000",
+   "skin": "#f6d5c2",
+   "hair": "#b58750",
+   "hairStyle": "fringe",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "josef": {
+   "name": "Josef Gruber",
+   "role": "2-year-old toddler",
+   "kind": "gown",
+   "main": "#dedede",
+   "trouser": "#cfcfcf",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#fae0d0",
+   "hair": "#cca060",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "maria": {
+   "name": "Maria Baumgartner",
+   "role": "The newly hired maid",
+   "kind": "dress",
+   "main": "#3b5a7a",
+   "trouser": "#263a4e",
+   "hat": "cloche",
+   "hatCol": "#e8e0d5",
+   "skin": "#eed2bc",
+   "hair": "#523722",
+   "hairStyle": "bob",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "bigNose": false
+   }
+  },
+  "schlittenbauer": {
+   "name": "Lorenz Schlittenbauer",
+   "role": "Neighbor and prime suspect who entered the farm",
+   "kind": "reefer",
+   "main": "#6b5438",
+   "trouser": "#1a1a1a",
+   "hat": "knit",
+   "hatCol": "#2c2520",
+   "skin": "#dcb295",
+   "hair": "#382920",
+   "hairStyle": "slick",
+   "face": {
+    "beard": false,
+    "moustache": true,
+    "bigNose": false
+   }
+  },
+  "killer": {
+   "name": "Unknown Killer",
+   "role": "The unidentified murderer of Hinterkaifeck",
+   "kind": "jerkin",
+   "main": "#1a1a1a",
+   "trouser": "#101010",
+   "hat": "flatcap",
+   "hatCol": "#151515",
+   "skin": "#b0a090",
+   "hair": "#222222",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "bigNose": false
+   }
+  },
+  "soldier": {
+   "face": {
+    "beard": false,
+    "bigNose": false,
+    "moustache": true
+   },
+   "hair": "#382920",
+   "hairStyle": "tufts",
+   "hat": "knit",
+   "hatCol": "#252b24",
+   "kind": "suit",
+   "main": "#3f4a3e",
+   "name": "Karl Gabriel",
+   "role": "Missing World War 1 soldier",
+   "skin": "#e0b896",
+   "trouser": "#2d342c"
+  },
+  "villager_man": {
+   "face": {
+    "beard": true,
+    "bigNose": false,
+    "moustache": false
+   },
+   "hair": "#555555",
+   "hairStyle": "tufts",
+   "hat": "flatcap",
+   "hatCol": "#3b332a",
+   "kind": "jerkin",
+   "main": "#5a4d3e",
+   "name": "Villager",
+   "role": "Bavarian villager",
+   "skin": "#d9ab87",
+   "trouser": "#2b2b2b"
+  }
+ },
+ "keywords": [
+  "killer",
+  "bodies",
+  "Hinterkaifeck",
+  "slaughtered",
+  "footprints",
+  "haunted",
+  "untouched",
+  "attic",
+  "cattle"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "text": "For three days, a killer lived in a house with six dead bodies.",
+   "say": "For three days, a killer lived in a house with six dead bodies."
+  },
+  {
+   "id": "l2",
+   "text": "In April 1922, villagers entered the quiet Hinterkaifeck farm in Bavaria.",
+   "say": "In April nineteen twenty-two, villagers entered the quiet Hinterkaifeck farm in Bavaria."
+  },
+  {
+   "id": "l3",
+   "text": "Four family members were lured into the barn and struck down.",
+   "say": "Four family members were lured into the barn and struck down."
+  },
+  {
+   "id": "l4",
+   "text": "The maid and a 2-year-old toddler were slaughtered in their beds.",
+   "say": "The maid and a two-year-old toddler were slaughtered in their beds."
+  },
+  {
+   "id": "l5",
+   "text": "Footprints led from the woods to the home, but none returned.",
+   "say": "Footprints led from the woods to the home, but none returned."
+  },
+  {
+   "id": "l6",
+   "text": "One story says a former maid quit, believing the farm was haunted.",
+   "say": "One story says a former maid quit, believing the farm was haunted."
+  },
+  {
+   "id": "l7",
+   "text": "Yet the killer stayed, feeding the livestock and cooking hot meals.",
+   "say": "Yet the killer stayed, feeding the livestock and cooking hot meals."
+  },
+  {
+   "id": "l8",
+   "text": "Large piles of cash were left untouched inside the bedrooms.",
+   "say": "Large piles of cash were left untouched inside the bedrooms."
+  },
+  {
+   "id": "l9",
+   "text": "7-year-old Cäzilia survived for hours, pulling out her own hair.",
+   "say": "Seven-year-old Cäzilia survived for hours, pulling out her own hair."
+  },
+  {
+   "id": "l10",
+   "text": "Suspects included a neighbor and a missing World War 1 soldier.",
+   "say": "Suspects included a neighbor and a missing World War One soldier."
+  },
+  {
+   "id": "l11",
+   "text": "The murder weapon was hidden in the attic for over a year.",
+   "say": "The murder weapon was hidden in the attic for over a year."
+  },
+  {
+   "id": "l12",
+   "text": "Who murdered six people, then stayed behind to feed their cattle?",
+   "say": "Who murdered six people, then stayed behind to feed their cattle?"
+  }
+ ],
+ "shots": [
+  {
+   "line": "l1",
+   "shows": "The intruder stays hidden inside the Hinterkaifeck kitchen.",
+   "set": "interiors",
+   "view": "kitchen_wide",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "range",
+     "emo": "smug",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   },
+   "overlay": {
+    "type": "calendar",
+    "from": "1922-03-31",
+    "days": 3
+   }
+  },
+  {
+   "line": "l1",
+   "from_word": "lived",
+   "shows": "The killer warms himself at the kitchen stove while days pass.",
+   "set": "interiors",
+   "view": "kitchen_range",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "calm",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   }
+  },
+  {
+   "line": "l1",
+   "from_word": "with",
+   "shows": "Inside the dark barn, six victims lie motionless in the straw.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "andreas",
+     "spot": "floor",
+     "emo": "dead",
+     "action": "lie"
+    },
+    {
+     "who": "viktoria",
+     "spot": "a",
+     "emo": "dead",
+     "action": "lie"
+    },
+    {
+     "who": "caezilia_sr",
+     "spot": "b",
+     "emo": "dead",
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "handheld": 2
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "word": "bodies"
+    }
+   ]
+  },
+  {
+   "line": "l2",
+   "from_word": "In",
+   "shows": "Map of Bavaria pinpointing the isolated Hinterkaifeck farm.",
+   "set": "farm",
+   "view": "farmyard",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "overlay": {
+    "type": "map",
+    "lat": 48.59,
+    "lon": 11.32,
+    "span": 2,
+    "label": "Hinterkaifeck Farm",
+    "sea": "Bavaria"
+   }
+  },
+  {
+   "line": "l2",
+   "from_word": "villagers",
+   "shows": "Schlittenbauer and a Bavarian villager approach the quiet barn.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "door",
+     "emo": "scared",
+     "action": "point"
+    },
+    {
+     "who": "villager_man",
+     "spot": "a",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "schlittenbauer"
+   }
+  },
+  {
+   "line": "l3",
+   "from_word": "Four",
+   "shows": "Portraits drop showing four Gruber family members who entered the barn.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "andreas",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "walk"
+    },
+    {
+     "who": "viktoria",
+     "spot": "b",
+     "emo": "worried",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "andreas",
+     "caezilia_sr",
+     "viktoria",
+     "caezilia_jr"
+    ],
+    "words": [
+     "Four",
+     "family",
+     "members",
+     "were"
+    ]
+   }
+  },
+  {
+   "line": "l3",
+   "from_word": "lured",
+   "shows": "Andreas Gruber is lured deep into the dark barn by an uninvited voice.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "andreas",
+     "spot": "door",
+     "emo": "scared",
+     "action": "cower"
+    },
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "angry",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   }
+  },
+  {
+   "line": "l3",
+   "from_word": "struck",
+   "shows": "The killer strikes Andreas Gruber down inside the barn.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "angry",
+     "action": "stab"
+    },
+    {
+     "who": "andreas",
+     "spot": "b",
+     "emo": "shock",
+     "action": "cower"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "shake_word": "struck"
+   },
+   "fx": [
+    "lightning:struck"
+   ]
+  },
+  {
+   "line": "l4",
+   "from_word": "The",
+   "shows": "Portraits drop of maid Maria and toddler Josef inside the bedroom.",
+   "set": "interiors",
+   "view": "bedroom",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "maria",
+     "spot": "a",
+     "emo": "scared",
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "maria"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "maria",
+     "josef"
+    ],
+    "words": [
+     "maid",
+     "toddler"
+    ]
+   }
+  },
+  {
+   "line": "l4",
+   "from_word": "slaughtered",
+   "shows": "Toddler Josef lies dead in his bed after the assault.",
+   "set": "interiors",
+   "view": "bedroom",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "josef",
+     "spot": "a",
+     "emo": "dead",
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "shake_word": "slaughtered"
+   }
+  },
+  {
+   "line": "l5",
+   "from_word": "Footprints",
+   "shows": "Single trail of footprints leading out from the dark wood.",
+   "set": "snow_village",
+   "view": "wood_edge",
+   "mood": "dusk",
+   "opts": {
+    "prints": "boot"
+   },
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "footprint",
+      "label": "Footprints",
+      "word": "Footprints"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l5",
+   "from_word": "but",
+   "shows": "Footprints walk up to the wall with no tracks returning.",
+   "set": "snow_village",
+   "view": "wall_foot",
+   "mood": "dawn",
+   "opts": {
+    "prints": "boot"
+   },
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   }
+  },
+  {
+   "line": "l6",
+   "from_word": "One",
+   "shows": "The former maid flees the farm in terror late at night.",
+   "set": "farm",
+   "view": "farmyard",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "maria",
+     "spot": "a",
+     "emo": "scared",
+     "action": "run"
+    }
+   ],
+   "camera": {
+    "move": "pan_right"
+   },
+   "sfx": [
+    {
+     "type": "doorbang",
+     "word": "quit"
+    }
+   ]
+  },
+  {
+   "line": "l6",
+   "from_word": "believing",
+   "shows": "Andreas Gruber worries as rumors spread that the farm is haunted.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "fog",
+   "cast": [
+    {
+     "who": "andreas",
+     "spot": "a",
+     "emo": "worried",
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "ghost",
+      "label": "Haunted Farm",
+      "word": "haunted"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l7",
+   "from_word": "Yet",
+   "shows": "The killer stays behind in the stable, feeding the cattle.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "calm",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   }
+  },
+  {
+   "line": "l7",
+   "from_word": "and",
+   "shows": "The killer cooks warm meals on the kitchen range.",
+   "set": "interiors",
+   "view": "kitchen_range",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "smug",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   }
+  },
+  {
+   "line": "l8",
+   "from_word": "Large",
+   "shows": "Large stacks of cash left completely untouched inside the room.",
+   "set": "interiors",
+   "view": "bedroom",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "shock",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "money",
+      "label": "Gold & Cash",
+      "word": "cash"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l8",
+   "from_word": "inside",
+   "shows": "Schlittenbauer inspects the untouched bedroom drawers.",
+   "set": "interiors",
+   "view": "bedroom",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   }
+  },
+  {
+   "line": "l9",
+   "from_word": "7-year-old",
+   "shows": "7-year-old Cäzilia lies traumatized in the barn straw.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "caezilia_jr",
+     "spot": "floor",
+     "emo": "dazed",
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2
+   }
+  },
+  {
+   "line": "l9",
+   "from_word": "pulling",
+   "shows": "Cäzilia survived for hours, pulling out her own hair in distress.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "caezilia_jr",
+     "spot": "floor",
+     "emo": "sad",
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "frame": {
+    "type": "medium",
+    "on": "caezilia_jr"
+   }
+  },
+  {
+   "line": "l10",
+   "from_word": "Suspects",
+   "shows": "Neighbor Lorenz Schlittenbauer stands under heavy suspicion.",
+   "set": "town",
+   "view": "street_day",
+   "mood": "day",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "worried",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "schlittenbauer"
+    ],
+    "words": [
+     "neighbor"
+    ]
+   }
+  },
+  {
+   "line": "l10",
+   "from_word": "and",
+   "shows": "Newspaper reports on missing World War 1 soldier Karl Gabriel.",
+   "set": "town",
+   "view": "square_day",
+   "mood": "day",
+   "cast": [
+    {
+     "who": "soldier",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "overlay": {
+    "type": "newspaper",
+    "masthead": "Bavarian News",
+    "date": "1922-04-10",
+    "headline": "MISSING SOLDIER SUSPECT",
+    "subhead": "Is Karl Gabriel still alive?"
+   }
+  },
+  {
+   "line": "l11",
+   "from_word": "The",
+   "shows": "The hidden mattock murder weapon discovered under floorboards.",
+   "set": "farm",
+   "view": "stable_floor",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "kneel"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   }
+  },
+  {
+   "line": "l11",
+   "from_word": "for",
+   "shows": "The weapon remained hidden in the attic for over a full year.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "shock",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift"
+   },
+   "overlay": {
+    "type": "calendar",
+    "from": "1922-04-01",
+    "to": "1923-04-01",
+    "days": 365
+   }
+  },
+  {
+   "line": "l12",
+   "from_word": "Who",
+   "shows": "The shadowy killer looming in the night over Hinterkaifeck.",
+   "set": "farm",
+   "view": "farmyard",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   }
+  },
+  {
+   "line": "l12",
+   "from_word": "then",
+   "shows": "UNSOLVED stamp falls over the mysterious Hinterkaifeck barn.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "door",
+     "emo": "calm",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in"
+   },
+   "overlay": {
+    "type": "stamp",
+    "stamp": {
+     "text": "UNSOLVED"
+    }
+   }
+  }
+ ]
+}
