@@ -218,7 +218,7 @@ const WESTL = (() => {
 })();
 
 // ---------- the ship that comes to the island, and the views ----------
-const SHIP = makeSteamer({ name: (E.opts.ship_name || 'HESPERUS').toUpperCase(), hull: '#16181a', bottom: '#6a2a1e', house: '#efe8d8', funnel: '#d4a85a', stripe: '#d9b04a', seed: 11 }); G.add(SHIP.G);
+const SHIP = makeSteamer({ name: String(E.opts.ship_name || 'HESPERUS').toUpperCase(), hull: '#16181a', bottom: '#6a2a1e', house: '#efe8d8', funnel: '#d4a85a', stripe: '#d9b04a', seed: 11 }); G.add(SHIP.G);
 const heading = (Gr, dx, dz) => { Gr.rotation.y = Math.atan2(dx, dz); };
 const d = HOUSE.doorW, gx = COMPOUND.gx, zb = COMPOUND.zb, fl = COMPOUND.flag.position, s = WESTL.slab;
 const shipAt = (t, x, z, hx, hz, k = 1, lit = 0, wh = -1) => { SHIP.G.visible = true; SHIP.G.position.set(x, SEAY, z); heading(SHIP.G, hx, hz); SHIP.float(t, { pitch: k, roll: k }); SHIP.lights(lit); SHIP.fx(t, .8, wh); };
