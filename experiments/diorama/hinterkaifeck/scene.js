@@ -312,8 +312,12 @@ composer.addPass(new OutputPass());
 const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 }, fade: { value: 1 } }, vertexShader: VS,
   fragmentShader: `uniform sampler2D tDiffuse; uniform float t, fade; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + t * 17.) * 43758.5453); }
-    void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.299,.587,.114));
+    void main(){ vec2 q = vUv - .5; float ca = .0022 * dot(q, q) * 4.;                       // a real lens: colours part a little towards the edges
+      vec4 c = texture2D(tDiffuse, vUv); c.r = texture2D(tDiffuse, vUv - q * ca).r; c.b = texture2D(tDiffuse, vUv + q * ca).b;
+      float l = dot(c.rgb, vec3(.299,.587,.114));
       c.rgb = mix(vec3(l), c.rgb, .92); c.rgb = mix(c.rgb, c.rgb * vec3(.94, 1., 1.07), .5);   // a little cooler
+      c.rgb *= mix(vec3(.93, .98, 1.08), vec3(1.05, 1., .94), smoothstep(.12, .7, l));          // cold shadows, warm light, as on film
+      c.rgb = mix(c.rgb, c.rgb * c.rgb * (3. - 2. * c.rgb), .18);                              // a soft film curve
       float d = distance(vUv, vec2(.5)); c.rgb *= 1. - .45 * smoothstep(.3, .85, d);
       c.rgb += (h(vUv * 900.) - .5) * .035; c.rgb *= fade; gl_FragColor = c; }` });
 composer.addPass(grade);
@@ -395,18 +399,34 @@ const uAt = t => { let s = 0, n = 0; for (let k = -8; k <= 8; k++) { s += idxAt(
 
 // ---------- captions ----------
 const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
-const FS = Math.round(W * .056);
-function wrap(words, maxW) { const rows = [[]]; ox.font = `700 ${FS}px Georgia, "DejaVu Serif", serif`;
-  for (const w of words) { const row = rows[rows.length - 1], test = [...row, w].map(x => x.w).join(' '); if (row.length && ox.measureText(test).width > maxW) rows.push([w]); else row.push(w); } return rows; }
+const FS = Math.round(W * .084), CFONT = fs => `700 ${fs}px Georgia, "DejaVu Serif", serif`;
+// short chunks, as in Paper Mysteries: one line of two or three words, broken at punctuation first; each word pops in as it is said
+function chunkLine(words, fits) {     // phrases end at punctuation; each phrase is cut into the cheapest run of 2-3 word pieces
+  const phrases = []; let cur = []; words.forEach(w => { cur.push(w); if (/[,.;:!?…]$/.test(w.w)) { phrases.push(cur); cur = []; } }); if (cur.length) phrases.push(cur);
+  const cost = c => (c.length === 1 ? 4 : c.length === 2 ? .4 : c.length === 3 ? 0 : 20) + (fits(c) ? 0 : 30);
+  return phrases.flatMap(p => { const best = [[0, []]];
+    for (let i = 1; i <= p.length; i++) { best[i] = [1e9, []];
+      for (let k = 1; k <= Math.min(4, i); k++) { const c = p.slice(i - k, i), v = best[i - k][0] + cost(c) + (p.length === 1 ? -4 : 0);
+        if (v < best[i][0]) best[i] = [v, [...best[i - k][1], c]]; } }
+    return best[p.length][1]; }); }
+ox.font = CFONT(FS);
+const CHUNKS = TL.lines.flatMap(l => { const out = chunkLine(l.words, c => ox.measureText(c.map(x => x.w).join(' ')).width <= W * .84);
+  return out.map((ws, k) => ({ ws, t0: ws[0].t0 - .04, t1: k + 1 < out.length ? out[k + 1][0].t0 - .04 : ws[ws.length - 1].t1 + .45 })); });
 function captions(t) {
-  const l = TL.lines.find(l => t >= l.t0 - .15 && t < l.t1 + .35); if (!l) return;
-  const a = ss(l.t0 - .15, l.t0 + .1, t) * (1 - ss(l.t1 + .15, l.t1 + .35, t));
-  const rows = wrap(l.words, W * .82), lh = FS * 1.3, y0 = H * .785 - (rows.length - 1) * lh / 2;
+  const c = CHUNKS.find(c => t >= c.t0 && t < c.t1); if (!c) return;
+  let fs = FS; ox.font = CFONT(fs); const full = c.ws.map(w => w.w).join(' ');
+  if (ox.measureText(full).width > W * .86) { fs = Math.floor(fs * W * .86 / ox.measureText(full).width); ox.font = CFONT(fs); }
+  const sp = ox.measureText(' ').width, ws = c.ws.map(w => ox.measureText(w.w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  const y = H * .76, fade = 1 - ss(c.t1 - .12, c.t1, t); let x = (W - tot) / 2;
   ox.textBaseline = 'middle'; ox.lineJoin = 'round';
-  rows.forEach((row, ri) => { const full = row.map(x => x.w).join(' '); let x = (W - ox.measureText(full).width) / 2; const y = y0 + ri * lh;
-    for (const w of row) { const said = t >= w.t0, now = t >= w.t0 && t < w.t1 + .05;
-      ox.globalAlpha = a; ox.lineWidth = FS * .16; ox.strokeStyle = 'rgba(0,0,0,.85)'; ox.strokeText(w.w, x, y);
-      ox.fillStyle = now ? '#ffd27a' : '#f4efe6'; ox.fillText(w.w, x, y); x += ox.measureText(w.w + ' ').width; } });
+  c.ws.forEach((w, i) => { const age = t - w.t0 + .04;
+    if (age >= 0) { const k = age < .07 ? .6 + age / .07 * .5 : 1 + .1 * Math.exp(-(age - .07) * 16) * Math.cos((age - .07) * 28);
+      const now = t < w.t1 + .05;
+      ox.save(); ox.globalAlpha = fade * Math.min(1, age / .05 + .3); ox.translate(x + ws[i] / 2, y); ox.scale(k, k);
+      ox.lineWidth = fs * .2; ox.strokeStyle = 'rgba(10,7,5,.92)'; ox.strokeText(w.w, -ws[i] / 2, fs * .05);
+      ox.lineWidth = fs * .14; ox.strokeText(w.w, -ws[i] / 2, 0);
+      ox.fillStyle = now ? '#ffcf5a' : '#fbf5ea'; ox.fillText(w.w, -ws[i] / 2, 0); ox.restore(); }
+    x += ws[i] + sp; });
   ox.globalAlpha = 1; }
 function titles(t) {
   const a = ss(.3, 1.2, t) * (1 - ss(4.2, 5.2, t)), b = ss(DUR - 2.6, DUR - 1.8, t);
@@ -550,6 +570,20 @@ function stage(t) {
   return look; }
 
 const moonIn = new THREE.PointLight('#9fb4e8', 0, 10, 1.2); moonIn.position.set(.4, FLOOR2 + 2.2, 6.4); scene.add(moonIn);
+// moonlight through the west window of the upstairs bedroom (the boy's cot), casting the killer's shadow on the wall
+const moonW = new THREE.SpotLight('#a9bfef', 0, 9, .62, .7, 1.4); moonW.position.set(-4.7, FLOOR2 + 2.5, 2.0); moonW.target.position.set(-1.4, FLOOR2 + .2, 2.7);
+moonW.castShadow = true; moonW.shadow.mapSize.set(1024, 1024); moonW.shadow.bias = -.0006; scene.add(moonW, moonW.target);
+// dust hanging in the light: round the barn lantern, and in the moonbeam upstairs
+function motes(n, box, color, size) { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), ph = [];
+  for (let i = 0; i < n; i++) { p.set([box[0] + rnd() * (box[3] - box[0]), box[1] + rnd() * (box[4] - box[1]), box[2] + rnd() * (box[5] - box[2])], i * 3); ph.push(rnd() * 6.28); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color, size, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.userData = { p0: p.slice(), ph, box }; scene.add(m); return m; }
+const barnDust = motes(260, [7.6, .2, 3.2, 12.4, 3.4, 6.2], '#ffcf8a', .035), moonDust = motes(90, [-3.4, FLOOR2 + .3, 1.8, -.6, FLOOR2 + 2.6, 4.2], '#c9d8ff', .018);
+function drift(m, t, a) { m.material.opacity = a; m.visible = a > .01; if (!m.visible) return; const P = m.geometry.attributes.position, { p0, ph, box } = m.userData;
+  for (let i = 0; i < ph.length; i++) { const k = ph[i]; P.array[i * 3] = p0[i * 3] + .18 * Math.sin(t * .23 + k);
+    P.array[i * 3 + 1] = box[1] + ((p0[i * 3 + 1] - box[1] - t * .03 * (1 + (k % 1))) % (box[4] - box[1]) + (box[4] - box[1])) % (box[4] - box[1]);
+    P.array[i * 3 + 2] = p0[i * 3 + 2] + .14 * Math.cos(t * .19 + k * 1.7); } P.needsUpdate = true; }
 const flick = (t, k = 1) => .86 + .08 * Math.sin(t * 11 * k) + .06 * Math.sin(t * 23.7 * k + 1);
 const BG = [new THREE.Color('#141a24'), new THREE.Color('#7d8896')], hemi = scene.children.find(o => o.isHemisphereLight);
 function scenery(t) {
@@ -571,6 +605,8 @@ function scenery(t) {
   const dark = 1 - ss(E.barnDark, E.barnDark + .7, t) + ss(E.strangerIn - .6, E.strangerIn, t);   // the lantern goes out after the girl
   const barn = dark * night * flick(t, 1.3) * (1 - .6 * E.blows.reduce((a, b) => a + Math.exp(-((t - b[0]) ** 2) / .02), 0));   // it shudders at each blow
   IN.barnL.intensity = 5.5 * barn + 3.5 * ss(E.barnDoor, E.barnDoor + .8, t); IN.lanternGlass.emissiveIntensity = 2.2 * barn;
+  drift(barnDust, t, .55 * Math.min(1, barn) + .3 * ss(E.barnDoor, E.barnDoor + .8, t) * (1 - day * .5));
+  moonW.intensity = 26 * after; drift(moonDust, t, .22 * after);
   // windows: lit while the family is up; dark after; only the kitchen glows in the days the stove is kept burning
   const lit = 1 - ss(E.lightsOut, E.lightsOut + .3, t);
   W1.forEach((m, i) => { m.emissiveIntensity = (1.6 * lit + (i === 0 ? .9 * burning : 0)) * (1 - day) * (.93 + .07 * Math.sin(t * 9 + i * 2)); });
@@ -596,7 +632,9 @@ function scenery(t) {
   // smoke from the chimney while someone keeps the stove burning
   puffs.forEach((p, i) => { const age = ((t * .42 + i / puffs.length) % 1); p.position.set(1.5 + age * 2.6 + Math.sin(age * 6 + i) * .3, 9.7 + age * 7, 3.2 - age * 1.2);
     p.scale.setScalar(.6 + age * 2.2); p.material.opacity = burning * .55 * Math.sin(age * Math.PI); p.visible = burning > 0; });
-  for (let i = 0; i < NS; i++) { const [x, y, z, ph] = snow0[i]; snowPos[i * 3] = x + Math.sin(t * .7 + ph) * .6; snowPos[i * 3 + 1] = ((y - t * 1.6) % 34 + 34) % 34; snowPos[i * 3 + 2] = z + Math.cos(t * .5 + ph) * .6; }
+  for (let i = 0; i < NS; i++) { const [x, y, z, ph] = snow0[i]; snowPos[i * 3] = x + Math.sin(t * .7 + ph) * .6; snowPos[i * 3 + 1] = ((y - t * 1.6) % 34 + 34) % 34; snowPos[i * 3 + 2] = z + Math.cos(t * .5 + ph) * .6;
+    const sx = snowPos[i * 3], sy = snowPos[i * 3 + 1], sz = snowPos[i * 3 + 2];        // none indoors, and none right in front of the lens
+    if ((sx > -5.6 && sx < 16.6 && sz > -.2 && sz < 7.6 && sy < 10) || (sx - camera.position.x) ** 2 + (sy - camera.position.y) ** 2 + (sz - camera.position.z) ** 2 < 6) snowPos[i * 3 + 1] = -60; }
   snowG.attributes.position.needsUpdate = true; }
 
 // the lamps inside throw real shadows (a cube map each), worked out only on frames where the lamp is lit
