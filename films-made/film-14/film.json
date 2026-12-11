@@ -1,0 +1,668 @@
+{
+ "title": "The Ghost Ship with Boiling Coffee ☕️ #shorts",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "music": {
+  "key": "D minor"
+ },
+ "sets": {
+  "open_sea": {
+   "ship_name": "SEA BIRD",
+   "ship_port": "NEWPORT",
+   "ghost": "true",
+   "other_name": "RAIDER"
+  },
+  "interiors": {
+   "clock": [
+    8,
+    0
+   ],
+   "coat_peg": 0,
+   "peg_names": "HUXHAM"
+  }
+ },
+ "cast": {
+  "capt_huxham": {
+   "name": "Captain John Huxham",
+   "role": "Master of the merchant brig Sea Bird",
+   "kind": "suit",
+   "main": "#1e3a5f",
+   "trouser": "#d2c19c",
+   "hat": "bicorne",
+   "hatCol": "#1a1a1a",
+   "skin": "#f2c5a0",
+   "hair": "#4a3728",
+   "hairStyle": "slick",
+   "face": {
+    "beard": true,
+    "moustache": true
+   }
+  },
+  "crewman": {
+   "name": "Ebenezer Cole",
+   "role": "Panicked sailor aboard the Sea Bird; seasoned sailors",
+   "kind": "shirt",
+   "main": "#a8322d",
+   "trouser": "#394a59",
+   "hat": "knit",
+   "hatCol": "#243342",
+   "skin": "#e5b58e",
+   "hair": "#6e4726",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "pirate": {
+   "name": "Coastal Pirate",
+   "role": "Ambushing raider stalking merchant vessels",
+   "kind": "jerkin",
+   "main": "#264639",
+   "trouser": "#42281d",
+   "hat": "hood",
+   "hatCol": "#1c1c1c",
+   "skin": "#cca07a",
+   "hair": "#1a1a1a",
+   "hairStyle": "long",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "mask": true
+   }
+  },
+  "ship_dog": {
+   "name": "Ship's Dog",
+   "role": "The only living creature found waiting on deck",
+   "kind": "dog",
+   "main": "#8f572d",
+   "trouser": "#8f572d",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#8f572d",
+   "hair": "#543118",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  }
+ },
+ "keywords": [
+  "boiling",
+  "1750",
+  "Huxham",
+  "vanished",
+  "undamaged",
+  "longboat",
+  "pirates",
+  "abandon"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Fresh coffee was still boiling on the stove of a completely abandoned ship.",
+   "say": "Fresh coffee was still boiling on the stove of a completely abandoned ship."
+  },
+  {
+   "id": "l2",
+   "text": "In 1750, the merchant brig Sea Bird drifted onto Easton's Beach.",
+   "say": "In seventeen fifty, the merchant brig Sea Bird drifted onto Easton's Beach."
+  },
+  {
+   "id": "l3",
+   "text": "It struck the sand on the exact day it was scheduled to dock.",
+   "say": "It struck the sand on the exact day it was scheduled to dock."
+  },
+  {
+   "id": "l4",
+   "text": "But Captain John Huxham and every single crewman had vanished.",
+   "say": "But Captain John Huxham and every single crewman had vanished."
+  },
+  {
+   "id": "l5",
+   "text": "The only living creatures aboard were a dog and a cat.",
+   "say": "The only living creatures aboard were a dog and a cat."
+  },
+  {
+   "id": "l6",
+   "text": "The hull was totally undamaged, and the valuable cargo sat untouched.",
+   "say": "The hull was totally undamaged, and the valuable cargo sat untouched."
+  },
+  {
+   "id": "l7",
+   "text": "Yet the longboat was missing, proving they deliberately fled into the surf.",
+   "say": "Yet the longboat was missing, proving they deliberately fled into the surf."
+  },
+  {
+   "id": "l8",
+   "text": "One story says breakfast was still warm on the captain's table.",
+   "say": "One story says breakfast was still warm on the captain's table."
+  },
+  {
+   "id": "l9",
+   "text": "Did sudden madness or a terrifying outbreak strike the crew?",
+   "say": "Did sudden madness or a terrifying outbreak strike the crew?"
+  },
+  {
+   "id": "l10",
+   "text": "Or did pirates ambush them within sight of their home harbor?",
+   "say": "Or did pirates ambush them within sight of their home harbor?"
+  },
+  {
+   "id": "l11",
+   "text": "The ship was salvaged and sailed for years without another incident.",
+   "say": "The ship was salvaged and sailed for years without another incident."
+  },
+  {
+   "id": "l12",
+   "text": "Why would seasoned sailors abandon a safe ship on their own doorstep?",
+   "say": "Why would seasoned sailors abandon a safe ship on their own doorstep?"
+  }
+ ],
+ "shots": [
+  {
+   "line": "l1",
+   "shows": "Captain Huxham watching fresh coffee boiling on the stove in the galley.",
+   "set": "interiors",
+   "view": "kitchen_range",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "capt_huxham",
+     "spot": "a",
+     "emo": "curious",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "medium",
+    "on": "capt_huxham"
+   }
+  },
+  {
+   "line": "l1",
+   "from_word": "stove",
+   "shows": "A panicked sailor vanishing from the ship deck.",
+   "set": "open_sea",
+   "view": "deck",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "crewman",
+     "spot": "a",
+     "emo": "shock",
+     "action": "stand",
+     "vanish_word": "abandoned"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   }
+  },
+  {
+   "line": "l2",
+   "shows": "Map of Rhode Island showing Easton's Beach in 1750.",
+   "set": "open_sea",
+   "view": "ship_wide",
+   "mood": "day",
+   "opts": {
+    "ship_name": "SEA BIRD"
+   },
+   "camera": {
+    "move": "drift",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "map",
+    "lat": 41.48,
+    "lon": -71.29,
+    "span": 5.0,
+    "label": "Easton's Beach (1750)",
+    "sea": "Atlantic Ocean"
+   }
+  },
+  {
+   "line": "l2",
+   "from_word": "brig",
+   "shows": "The merchant brig Sea Bird drifting through fog toward the shore.",
+   "set": "open_sea",
+   "view": "ghost_fog",
+   "mood": "fog",
+   "opts": {
+    "ship_name": "SEA BIRD",
+    "ghost": "true"
+   },
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   }
+  },
+  {
+   "line": "l3",
+   "shows": "The Sea Bird striking the sand on the beach.",
+   "set": "open_sea",
+   "view": "ship_wide",
+   "mood": "grey",
+   "opts": {
+    "ship_name": "SEA BIRD"
+   },
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "sfx": [
+    {
+     "type": "wavecrash",
+     "word": "sand"
+    }
+   ]
+  },
+  {
+   "line": "l3",
+   "from_word": "exact",
+   "shows": "A calendar showing the exact scheduled docking date.",
+   "set": "open_sea",
+   "view": "ship_telephoto",
+   "mood": "grey",
+   "camera": {
+    "move": "drift",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "calendar",
+    "from": "1750-06-01",
+    "to": "1750-06-07",
+    "days": 7
+   }
+  },
+  {
+   "line": "l4",
+   "shows": "Captain Huxham standing worriedly at the ship's wheel.",
+   "set": "open_sea",
+   "view": "wheel",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "capt_huxham",
+     "spot": "a",
+     "emo": "worried",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "capt_huxham"
+   }
+  },
+  {
+   "line": "l4",
+   "from_word": "every",
+   "shows": "The crewman vanishing from the aft deck.",
+   "set": "open_sea",
+   "view": "deck_aft",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "crewman",
+     "spot": "a",
+     "emo": "scared",
+     "action": "stand",
+     "vanish_word": "vanished"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   }
+  },
+  {
+   "line": "l5",
+   "shows": "The ship's dog waiting alone on the deserted deck.",
+   "set": "open_sea",
+   "view": "deck",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "ship_dog",
+     "spot": "center",
+     "emo": "sad",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   }
+  },
+  {
+   "line": "l5",
+   "from_word": "a",
+   "shows": "Close view of the ship's dog sitting quietly.",
+   "set": "open_sea",
+   "view": "deck",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "ship_dog",
+     "spot": "a",
+     "emo": "curious",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "medium",
+    "on": "ship_dog"
+   }
+  },
+  {
+   "line": "l6",
+   "shows": "The undamaged hull floating safely in calm water.",
+   "set": "open_sea",
+   "view": "ship_wide",
+   "mood": "day",
+   "camera": {
+    "move": "drift",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "ship",
+      "label": "Undamaged Hull",
+      "word": "undamaged"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l6",
+   "from_word": "and",
+   "shows": "The valuable cargo remaining completely untouched.",
+   "set": "open_sea",
+   "view": "deck",
+   "mood": "day",
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "money",
+      "label": "Cargo Untouched",
+      "word": "untouched"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l7",
+   "shows": "Captain Huxham and a sailor rowing away in the missing longboat.",
+   "set": "open_sea",
+   "view": "boat_rowing",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "crewman",
+     "spot": "a",
+     "emo": "scared",
+     "action": "row"
+    },
+    {
+     "who": "capt_huxham",
+     "spot": "b",
+     "emo": "worried",
+     "action": "row"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "handheld": 1
+   }
+  },
+  {
+   "line": "l7",
+   "from_word": "they",
+   "shows": "Rough waves crashing along the cliff and surf.",
+   "set": "island_lighthouse",
+   "view": "cliff_wave",
+   "mood": "storm",
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "sfx": [
+    {
+     "type": "wavecrash",
+     "word": "surf"
+    }
+   ]
+  },
+  {
+   "line": "l8",
+   "shows": "Captain Huxham looking in shock at warm breakfast on the table.",
+   "set": "interiors",
+   "view": "kitchen_table",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "capt_huxham",
+     "spot": "a",
+     "emo": "shock",
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   }
+  },
+  {
+   "line": "l8",
+   "from_word": "warm",
+   "shows": "A close view of the breakfast left behind on the table.",
+   "set": "interiors",
+   "view": "kitchen_table",
+   "mood": "room",
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   }
+  },
+  {
+   "line": "l9",
+   "shows": "A sailor cowers on deck as madness strikes.",
+   "set": "open_sea",
+   "view": "deck",
+   "mood": "storm",
+   "cast": [
+    {
+     "who": "crewman",
+     "spot": "a",
+     "emo": "scared",
+     "action": "cower"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "skull",
+      "label": "Sudden Madness",
+      "word": "madness"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l9",
+   "from_word": "a",
+   "shows": "A sailor panicking during an outbreak on board.",
+   "set": "open_sea",
+   "view": "deck",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "crewman",
+     "spot": "b",
+     "emo": "shock",
+     "action": "hands_up"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "poison",
+      "label": "Outbreak",
+      "word": "outbreak"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l10",
+   "shows": "A masked coastal pirate brandishing a weapon.",
+   "set": "open_sea",
+   "view": "boarding",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "pirate",
+     "spot": "a",
+     "emo": "angry",
+     "action": "hold:dagger"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "pirate"
+   }
+  },
+  {
+   "line": "l10",
+   "from_word": "within",
+   "shows": "Two ships near the harbor entrance under threat of ambush.",
+   "set": "open_sea",
+   "view": "two_ships",
+   "mood": "day",
+   "camera": {
+    "move": "drift",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "cross",
+      "label": "Pirate Ambush",
+      "word": "harbor"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l11",
+   "shows": "The Sea Bird salvaged and sailing smoothly on the ocean.",
+   "set": "open_sea",
+   "view": "ship_wide",
+   "mood": "day",
+   "opts": {
+    "ship_name": "SEA BIRD"
+   },
+   "camera": {
+    "move": "drift",
+    "handheld": 0
+   }
+  },
+  {
+   "line": "l11",
+   "from_word": "sailed",
+   "shows": "Counter overlay tracking years of peaceful navigation.",
+   "set": "open_sea",
+   "view": "empty_sea",
+   "mood": "day",
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "counter",
+    "value": 10,
+    "unit": "years",
+    "prefix": "For ",
+    "label": "No Incidents"
+   }
+  },
+  {
+   "line": "l12",
+   "shows": "A seasoned sailor pondering at the wheel why the crew abandoned ship.",
+   "set": "open_sea",
+   "view": "wheel",
+   "mood": "grey",
+   "cast": [
+    {
+     "who": "crewman",
+     "spot": "a",
+     "emo": "puzzled",
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "medium",
+    "on": "crewman"
+   }
+  },
+  {
+   "line": "l12",
+   "from_word": "a",
+   "shows": "The abandoned vessel drifting away with an UNSOLVED stamp.",
+   "set": "open_sea",
+   "view": "ghost_fog",
+   "mood": "fog",
+   "opts": {
+    "ship_name": "SEA BIRD",
+    "ghost": "true"
+   },
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "overlay": {
+    "type": "stamp",
+    "text": "UNSOLVED"
+   }
+  }
+ ]
+}

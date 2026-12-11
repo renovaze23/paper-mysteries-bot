@@ -1,0 +1,85 @@
+{
+ "cast": {
+  "capt_huxham": {
+   "name": "Captain John Huxham",
+   "role": "Master of the merchant brig Sea Bird",
+   "kind": "suit",
+   "main": "#1e3a5f",
+   "trouser": "#d2c19c",
+   "hat": "bicorne",
+   "hatCol": "#1a1a1a",
+   "skin": "#f2c5a0",
+   "hair": "#4a3728",
+   "hairStyle": "slick",
+   "face": {
+    "beard": true,
+    "moustache": true
+   }
+  },
+  "crewman": {
+   "name": "Ebenezer Cole",
+   "role": "Panicked sailor aboard the Sea Bird; seasoned sailors",
+   "kind": "shirt",
+   "main": "#a8322d",
+   "trouser": "#394a59",
+   "hat": "knit",
+   "hatCol": "#243342",
+   "skin": "#e5b58e",
+   "hair": "#6e4726",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "pirate": {
+   "name": "Coastal Pirate",
+   "role": "Ambushing raider stalking merchant vessels",
+   "kind": "jerkin",
+   "main": "#264639",
+   "trouser": "#42281d",
+   "hat": "hood",
+   "hatCol": "#1c1c1c",
+   "skin": "#cca07a",
+   "hair": "#1a1a1a",
+   "hairStyle": "long",
+   "face": {
+    "beard": true,
+    "moustache": true,
+    "mask": true
+   }
+  },
+  "ship_dog": {
+   "name": "Ship's Dog",
+   "role": "The only living creature found waiting on deck",
+   "kind": "dog",
+   "main": "#8f572d",
+   "trouser": "#8f572d",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#8f572d",
+   "hair": "#543118",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  }
+ },
+ "sets": {
+  "open_sea": {
+   "ship_name": "SEA BIRD",
+   "ship_port": "NEWPORT",
+   "ghost": "true",
+   "other_name": "RAIDER"
+  },
+  "interiors": {
+   "clock": [
+    8,
+    0
+   ],
+   "coat_peg": 0,
+   "peg_names": "HUXHAM"
+  }
+ }
+}

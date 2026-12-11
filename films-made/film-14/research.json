@@ -1,0 +1,43 @@
+{
+ "topic": "The Ghost Ship SV Sea Bird",
+ "year": 1750,
+ "date": "",
+ "place": "Easton's Beach, Rhode Island",
+ "lat": 0.0,
+ "lon": 0.0,
+ "people": [
+  {
+   "id": "capt_huxham",
+   "name": "John Huxham",
+   "role": "Captain of the SV Sea Bird",
+   "look": "18th-century sea captain in a wool frock coat, tricorne hat, ruffled colonial shirt, and weathered stubble"
+  }
+ ],
+ "facts": [
+  "Fresh coffee was still boiling on the galley stove when the grounded ship was discovered, showing it had been abandoned moments earlier within sight of land.",
+  "The only living creatures found alive aboard the vessel were a dog and a cat.",
+  "The ship's longboat was missing, proving the crew made a deliberate evacuation into the sea.",
+  "The ship ran aground at Easton's Beach on the exact day it was scheduled to arrive in Newport after returning from Honduras.",
+  "The ship was completely seaworthy, later salvaged, renamed the Beach Bird, and put back into merchant service for many more voyages."
+ ],
+ "theories": [
+  "Sudden panic evacuation",
+  "Sickness or outbreak",
+  "Foul play or piracy"
+ ],
+ "legend": [
+  "A fictionalized retelling published in Delaware's Sunday Morning Star on October 11, 1885, distorted and embellished the details.",
+  "Contradictory retellings led several modern historians to dismiss the entire incident as folklore, despite it appearing in historical records."
+ ],
+ "unexplained": "Why an entire crew would abandon an undamaged, seaworthy ship within sight of their home harbor, leaving hot coffee on the stove and their pets behind.",
+ "sources": [
+  {
+   "title": "Ghost ship",
+   "url": "https://en.wikipedia.org/wiki/Ghost_ship"
+  },
+  {
+   "title": "Sea Bird (ship)",
+   "url": "https://en.wikipedia.org/wiki/Sea_Bird_%28ship%29"
+  }
+ ]
+}
