@@ -101,7 +101,11 @@ block(10, 16, -9, 1, 5.8, boards, 3.2, false); // the stable wing
 for (let x = 4.6; x < 16; x += .8) add(new THREE.BoxGeometry(.08, 6.2, .05), mat('#2e2118'), x, 3.1, 7.03, farm).castShadow = false;
 add(new THREE.BoxGeometry(3.4, 4.2, .1), mat('#2a1d14'), 10, 2.1, 7.06, farm);   // barn door
 // the house front: door and windows (their glow is lit and put out by the story)
-add(new THREE.BoxGeometry(1.3, 2.4, .1), mat('#3b2a1e'), -1, 1.2, 7.06, farm);
+// the front door hangs on a hinge, so it can open onto the dark hallway behind it
+const doorHinge = new THREE.Group(); doorHinge.position.set(-1.65, 0, 7.06); farm.add(doorHinge);
+add(new THREE.BoxGeometry(1.3, 2.4, .1), mat('#3b2a1e'), .65, 1.2, 0, doorHinge);
+add(new THREE.BoxGeometry(.07, .07, .1), mat('#b08a4a'), 1.1, 1.15, .07, doorHinge);   // latch
+add(new THREE.PlaneGeometry(1.24, 2.36), new THREE.MeshStandardMaterial({ color: '#0d0907', emissive: '#2a170b', emissiveIntensity: .6, roughness: 1 }), -1, 1.18, 7.008, farm);
 const winMats = [];
 function win(x, y, z, face = 'z') { const m = new THREE.MeshStandardMaterial({ color: '#20242c', emissive: '#ffb45e', emissiveIntensity: 0, roughness: .4 }); winMats.push(m);
   const o = add(new THREE.BoxGeometry(face === 'z' ? 1 : .1, 1.2, face === 'z' ? .1 : 1), m, x, y, z, farm); o.castShadow = false;
@@ -127,10 +131,18 @@ add(new THREE.BoxGeometry(40, .12, .1), mat('#4b3626'), 0, 1.0, 18); add(new THR
 
 // ---------- the footprints: from the forest to the house, none going back ----------
 const trail = new THREE.CatmullRomCurve3([v(-19, 0, -15), v(-15, 0, -7), v(-11.5, 0, 1), v(-8, 0, 8.5), v(-4, 0, 9.8), v(-1, 0, 7.9)]);
-{ const N = 64, g = new THREE.CircleGeometry(.24, 12), m = new THREE.MeshStandardMaterial({ color: '#8d9db8', roughness: 1 });
-  const inst = new THREE.InstancedMesh(g, m, N), o = new THREE.Object3D();
-  for (let i = 0; i < N; i++) { const u = (i + .5) / N, p = trail.getPointAt(u), tg = trail.getTangentAt(u), side = i % 2 ? 1 : -1, n = v(-tg.z, 0, tg.x).multiplyScalar(.28 * side);
-    o.position.set(p.x + n.x, .03, p.z + n.z); o.rotation.set(-Math.PI / 2, 0, -Math.atan2(tg.x, tg.z)); o.scale.set(1, 1.9, 1); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); }
+const printTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
+  g.filter = 'blur(2.5px)'; g.fillStyle = '#ffffff';
+  g.beginPath(); g.ellipse(32, 40, 17, 30, 0, 0, Math.PI * 2); g.fill();          // the sole, toe at the top
+  g.beginPath(); g.ellipse(32, 98, 13, 16, 0, 0, Math.PI * 2); g.fill();          // the heel
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const printMat = new THREE.MeshStandardMaterial({ color: '#7488a8', roughness: 1, alphaMap: printTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+const printGeo = new THREE.PlaneGeometry(.15, .31);
+function printAt(o, x, z, tx, tz) { o.position.set(x, .025, z); o.rotation.set(-Math.PI / 2, 0, Math.atan2(-tx, -tz)); o.updateMatrix(); }
+{ const len = trail.getLength(), N = Math.floor(len / .5), inst = new THREE.InstancedMesh(printGeo, printMat, N), o = new THREE.Object3D();
+  for (let i = 0; i < N; i++) { const u = (i + .5) / N, p = trail.getPointAt(u), tg = trail.getTangentAt(u), side = i % 2 ? 1 : -1, j = Math.sin(i * 12.9898) * .12;
+    const tx = tg.x * Math.cos(j) - tg.z * Math.sin(j), tz = tg.x * Math.sin(j) + tg.z * Math.cos(j);
+    printAt(o, p.x - tg.z * .11 * side, p.z + tg.x * .11 * side, tx, tz); inst.setMatrixAt(i, o.matrix); }
   inst.receiveShadow = true; scene.add(inst); }
 
 // ---------- the forest: dark firs with snow on them ----------
@@ -163,8 +175,23 @@ function walkAt(w, t) { const k = clamp((t - w.t0) / (w.t1 - w.t0)), d = Math.hy
     walk: { amp: ss(w.t0 - .05, w.t0 + .35, t) * (1 - ss(w.t1 - .35, w.t1 + .05, t)), ph: Math.PI * d / w.stride } }; }
 const yawTo = (x, z, px, pz) => Math.atan2(px - x, pz - z);
 const turnAng = (a, b, k) => { let d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return a + d * k; };
-function place(name, on, x, z, yaw, pose, t) { const r = P[name]; r.root.visible = on; if (!on) return;
-  r.root.position.set(x, 0, z); r.root.rotation.y = yaw; r.pose({ t, blink: name !== 'stranger' && r.blinkAt(t), ...pose }); }
+// A paper figure always shows its painted front to the lens (never edge-on); which way it faces, left or right, is a mirrored
+// card. side(t) says which way a figure should face at time t; it is averaged over half a second, so a change of side
+// is the card turning over, like a puppet turning round. turn: up to .6 rad of real rotation toward something it looks at.
+const camAt = t => { const u = uAt(clamp(t, 0, DUR)); return [camC.getPoint(u), lookC.getPoint(u)]; };
+const screenSide = (t, dx, dz) => { const [c, l] = camAt(t), fx = l.x - c.x, fz = l.z - c.z; return Math.sign(-fz * dx + fx * dz) || 1; };
+const smoothSide = (side, t) => { let s = 0; for (let k = -4; k <= 4; k++) s += side(t + k * .06); return s / 9; };
+const wrapA = a => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+function place(name, on, x, z, side, pose, t, { turn = 0, back = false } = {}) { const r = P[name]; r.root.visible = on; if (!on) return;
+  const sx = smoothSide(side, t), face = yawTo(x, z, camera.position.x, camera.position.z) + (back ? Math.PI : 0);
+  r.root.position.set(x, 0, z); r.root.rotation.y = face + turn; r.root.scale.set(FS_ * (Math.abs(sx) < .04 ? .04 * Math.sign(sx || 1) : sx), FS_, FS_);
+  r.pose({ t, blink: name !== 'stranger' && r.blinkAt(t), ...pose }); }
+// walkers leave their own prints, one per footfall (the same instants as the crunches in sfx.py)
+const ownPrints = TL.walks.map(w => { const half = w.stride / w.speed / 2, dx = w.to[0] - w.from[0], dz = w.to[1] - w.from[1], d = Math.hypot(dx, dz);
+  const at = w.steps.map(t => t + half).filter(t => t <= w.t1), inst = new THREE.InstancedMesh(printGeo, printMat, at.length), o = new THREE.Object3D();
+  at.forEach((t, i) => { const k = (t - w.t0) / (w.t1 - w.t0), side = i % 2 ? 1 : -1;
+    printAt(o, lerp(w.from[0], w.to[0], k) - dz / d * .1 * side, lerp(w.from[1], w.to[1], k) + dx / d * .1 * side, dx / d, dz / d); inst.setMatrixAt(i, o.matrix); });
+  inst.count = 0; scene.add(inst); return { inst, at }; });
 const lanternLight = new THREE.PointLight('#ffb25c', 0, 9, 1.6); scene.add(lanternLight);
 const strangerRim = new THREE.SpotLight('#9fb4e8', 0, 14, .35, .8, 1.5); scene.add(strangerRim, strangerRim.target);
 
@@ -208,25 +235,26 @@ const K = [
   [9.2, v(-9, 6.5, 22), v(-.5, 1.2, 8.6)],              // down to the house
   [11.6, v(-1.2, 3.6, 16.6), v(-.3, .75, 8.7)],        // the family at the door
   [15.0, v(-1.5, 3.5, 16.2), v(-.6, .75, 8.6)],
-  [17.6, v(-7.6, 3.4, 15.2), v(-4.6, .8, 8.2)],          // with Andreas, along the trail
-  [20.6, v(-12.6, 3.4, 13.4), v(-8.6, .8, 6.3)],
-  [22.6, v(-13.6, 3.6, 11.4), v(-10.4, .9, 5.0)],        // he stops, lifts the lantern to the forest
-  [24.8, v(-8.4, 3.9, 10.2), v(-17, .6, -8)],              // past him: the snow, no prints leading away
-  [27.2, v(-.4, 3.5, 15.9), v(.4, .8, 8.9)],        // back at the door: the keys
-  [29.8, v(-11, 6, 12.5), v(-5, 5.6, 4.2)],             // up to the attic window
-  [33.0, v(-13.5, 7.6, 9), v(-5, 6.8, 4)],
-  [35.8, v(5.5, 3.6, 18.5), v(-2.6, 1, 14.6)],          // the new maid comes through the gate
-  [39.4, v(3.6, 3.3, 15.6), v(-2.2, 1.1, 10.4)],
-  [41.2, v(1.2, 7.6, 14.6), v(.3, 5.4, 7)],             // up to the windows: the lights go out
-  [44.2, v(.6, 8, 14.4), v(.3, 5.6, 7)],
-  [46.0, v(-1.2, 3.6, 16.2), v(-.6, .9, 8.6)],         // down again: no one at the door
-  [49.2, v(6.5, 7.5, 20), v(4.5, 5.6, 5)],              // the barn, the chimney smoking
-  [52.0, v(8, 8.6, 19.5), v(2.6, 8, 4)],
-  [53.4, v(-5, 7.6, 19), v(-3, 4.4, 6)],
-  [55.0, v(-16.5, 6.6, 12.4), v(-6.5, 3.6, 3.5)],       // the attic light, and who stands below it
-  [57.4, v(-12.6, 4.4, 8.6), v(-6.9, 2.8, 3.1)],
-  [60.0, v(-4, 3.2, 26.6), v(-1.2, .9, 19.2)],          // the inspector at the fence
-  [62.4, v(-4.8, 3.7, 28), v(-1.2, 1, 19)],
+  [17.6, v(-5, 3.3, 16.6), v(-3.6, .8, 9.6)],          // with Andreas, along the trail
+  [20.6, v(-8.6, 3.2, 17), v(-6.4, .8, 10.6)],
+  [23.2, v(-6.0, 3.0, 15.2), v(-8.0, .8, 6.4)],        // he stops, lifts the lantern to the forest
+  [26.4, v(-9.0, 3.6, 9.4), v(-16, .5, -7)],              // past him: the snow, no prints leading away
+  [28.4, v(-.4, 3.5, 15.9), v(.4, .8, 8.9)],        // back at the door: the keys
+  [31.0, v(-11, 6, 12.5), v(-5, 5.6, 4.2)],             // up to the attic window
+  [34.2, v(-13.5, 7.6, 9), v(-5, 6.8, 4)],
+  [37.0, v(5.5, 3.6, 18.5), v(-2.6, 1, 14.6)],          // the new maid comes through the gate
+  [40.6, v(3.6, 3.3, 15.6), v(-2.2, 1.1, 10.4)],
+  [42.8, v(2.4, 3.6, 16.2), v(-.8, 1.3, 8.0)],          // they go in, one by one
+  [45.0, v(1.6, 5.0, 21.5), v(-.2, 3.4, 7)],
+  [47.0, v(1.0, 6.2, 24), v(.2, 4.2, 7)],               // the whole house; its lights go out
+  [48.2, v(-1.2, 3.6, 16.2), v(-.6, .9, 8.6)],         // down again: no one at the door
+  [50.6, v(6.5, 7.5, 20), v(4.5, 5.6, 5)],              // the barn, the chimney smoking
+  [53.2, v(8, 8.6, 19.5), v(2.6, 8, 4)],
+  [54.6, v(-5, 7.6, 19), v(-3, 4.4, 6)],
+  [56.2, v(-16.5, 6.6, 12.4), v(-6.5, 3.6, 3.5)],       // the attic light, and who stands below it
+  [58.6, v(-12.6, 4.4, 8.6), v(-6.9, 2.8, 3.1)],
+  [61.2, v(-4, 3.2, 26.6), v(-1.2, .9, 19.2)],          // the inspector at the fence
+  [63.6, v(-4.8, 3.7, 28), v(-1.2, 1, 19)],
   [DUR, v(-50, 40, 62), v(0, 0, 4)],                    // pull away into the dark
 ];
 const camC = new THREE.CatmullRomCurve3(K.map(k => k[1]), false, 'centripetal'), lookC = new THREE.CatmullRomCurve3(K.map(k => k[2]), false, 'centripetal');
@@ -261,40 +289,53 @@ function titles(t) {
 
 // ---------- one frame: staging (camera, people, lights) then drawing ----------
 const CAMF = [-1.3, 16.4];   // where the camera stands when it meets the family
-const offAt = [L.l8.t0 + .9, L.l8.t0 + 1.4, L.l8.t0 + 1.9, L.l8.t0 + 2.4, L.l8.t0 + 2.9];
+const offAt = [4.0, 4.4, 4.8, 5.2, 5.6].map(d => L.l8.t0 + d);
 function stage(t) {
   const u = uAt(t), look = lookC.getPoint(u);
   camera.position.copy(camC.getPoint(u)); camera.lookAt(look); camera.updateMatrixWorld();
   const fd = camera.position.distanceTo(look); for (const p of [dofH, dofV]) { p.uniforms.focus.value = fd; p.uniforms.maxR.value = 4 + 4 * ss(4, 9, t); }
-  // Andreas: at the door; then along the trail with his lantern; at the forest edge he turns to it and lifts the lantern
-  const wa = WALK.andreas, A = walkAt(wa, t), home = [wa.from[0], wa.from[1]];
-  if (t < wa.t0) place('andreas', true, home[0], home[1], yawTo(home[0], home[1], ...CAMF) - .15,
-      { raise: .18 * ss(L.l2.t0, L.l2.t0 + .6, t), headTurn: .35 * ss(L.l2.t0 + 1, L.l2.t0 + 1.6, t) * (1 - ss(L.l2.t1 - 1, L.l2.t1, t)) }, t);
-  else if (t < L.l5.t0 + 1.2) { const face = yawTo(A.x, A.z, -11, 12) - .25, forest = yawTo(A.x, A.z, -16, -8);
-    place('andreas', true, A.x, A.z, turnAng(face, forest, ss(wa.t1 + .1, wa.t1 + 1.0, t)),
-      { walk: A.walk, raise: .3 + .3 * ss(wa.t1, wa.t1 + 1, t), headTurn: ss(wa.t1 + 1, wa.t1 + 2, t) * .35 * Math.sin((t - wa.t1) * 1.4) }, t); }
-  else place('andreas', false);
+  // Andreas: at the door; then out along the trail with his lantern; he stops, peers toward the forest and lifts the lantern
+  const wa = WALK.andreas, A = walkAt(wa, t), wdx = wa.to[0] - wa.from[0], wdz = wa.to[1] - wa.from[1];
+  const aSide = tt => tt < wa.t0 - .15 ? 1 : screenSide(tt, wdx, wdz);
+  const stop = ss(wa.t1, wa.t1 + .9, t), forestYaw = yawTo(A.x, A.z, -16, -8), camYaw = yawTo(A.x, A.z, camera.position.x, camera.position.z);
+  place('andreas', t < L.l5.t0 + 1.2, A.x, A.z, aSide, {
+      walk: A.walk, raise: t < wa.t0 ? .18 * ss(L.l2.t0, L.l2.t0 + .6, t) : .26 + .42 * stop, lean: -.07 * stop,
+      headTurn: t < wa.t0 ? .35 * ss(L.l2.t0 + 1, L.l2.t0 + 1.6, t) * (1 - ss(L.l2.t1 - 1, L.l2.t1, t)) : stop * .3 * Math.sin((t - wa.t1) * 1.1),
+      headTilt: -.06 * stop }, t, { turn: clamp(wrapA(forestYaw - camYaw), -.6, .6) * stop });
+  for (const op of ownPrints) op.inst.count = op.at.filter(x => x <= t).length;
   P.andreas.lantern.getWorldPosition(lanternLight.position);
   lanternLight.intensity = P.andreas.root.visible ? (t < wa.t0 ? 3 : 7) * (.85 + .1 * Math.sin(t * 11) + .05 * Math.sin(t * 23.7)) : 0;
-  // his wife and daughter at the door: talking, then searching for the keys; gone (off camera) before the night
-  const home2 = t < L.l8.t0 + 1.0;
+  // that night they go in, one after another: the door opens, each walks into the dark hallway and is lost in it, the door shuts
+  const doorOpen = ss(L.l8.t0 - 1.3, L.l8.t0 - .6, t) * (1 - ss(L.l8.t0 + 3.0, L.l8.t0 + 3.8, t));
+  doorHinge.rotation.y = 1.35 * doorOpen;   // inward, into the hallway
+  const shut = t > L.l8.t0 + 3.8;
+  function goIn(name, home, side0, pose) { const w = WALK[name + '_in'], G = walkAt(w, t), k = clamp((t - w.t0) / (w.t1 - w.t0));
+    const dark = ss(.6, 1, k), r = P[name];
+    place(name, !shut, t < w.t0 ? home[0] : G.x, t < w.t0 ? home[1] : G.z,
+      tt => tt < w.t0 - .15 ? side0 : screenSide(tt, w.to[0] - w.from[0], w.to[1] - w.from[1]), { ...pose, walk: G.walk }, t);
+    r.root.scale.z = FS_ * (1 - .85 * ss(.75, 1, k));
+    for (const m of r.root.userData.mats) { m.userData.base ??= m.color.clone(); m.color.copy(m.userData.base).multiplyScalar(1 - .9 * dark); }
+    r.root.userData.inside = shut; }
+  // his wife and daughter at the door, turned toward each other: talking, then searching for the keys
   const look5 = ss(L.l5.t0 - .3, L.l5.t0 + .4, t) * (1 - ss(L.l6.t0, L.l6.t0 + .6, t));
-  place('cazilia', home2, -.2, 9.3, yawTo(-.2, 9.3, ...CAMF) - .1,
-    { headTurn: .5 * ss(L.l2.t0 + 2, L.l2.t0 + 2.6, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) + look5 * .55 * Math.sin((t - L.l5.t0) * 1.5), armF: .04 }, t);
-  place('viktoria', home2, 1.0, 8.6, yawTo(1.0, 8.6, ...CAMF) - .2,
+  goIn('cazilia', [-.2, 9.3], 1,
+    { headTurn: .5 * ss(L.l2.t0 + 2, L.l2.t0 + 2.6, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) + look5 * .55 * Math.sin((t - L.l5.t0) * 1.5), armF: .04, lean: -look5 * .04 });
+  goIn('viktoria', [1.0, 8.6], -1,
     { headTurn: -.45 * ss(L.l2.t0 + 2.2, L.l2.t0 + 2.8, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) - look5 * .5 * Math.sin((t - L.l5.t0) * 1.2 + 1),
-      armF: .16 * ss(L.l2.t0 + 2.4, L.l2.t0 + 3, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) * (.6 + .4 * Math.sin(t * 2.6)), lean: look5 * .05 }, t);
-  // the maid: through the gate with her suitcase, to the door
-  const wm = WALK.maria, M = walkAt(wm, t);
-  place('maria', t > L.l6.t0 && t < L.l8.t0 + 1.0, M.x, M.z, t < wm.t1 + .2 ? yawTo(M.x, M.z, 5.5, 18.5) - .35 : turnAng(yawTo(M.x, M.z, 5.5, 18.5) - .35, yawTo(M.x, M.z, 3.6, 15.6), ss(wm.t1, wm.t1 + .8, t)),
-    { walk: M.walk, armF: -.04, headTurn: -.4 * ss(wm.t1 + .2, wm.t1 + 1, t) }, t);
+      armF: .16 * ss(L.l2.t0 + 2.4, L.l2.t0 + 3, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) * (.6 + .4 * Math.sin(t * 2.6)), lean: -look5 * .05 });
+  // the maid: through the gate with her suitcase, to the door, where they meet her; then she goes in last
+  const wm = WALK.maria, M = walkAt(wm, t), mi = WALK.maria_in;
+  if (t < mi.t0) place('maria', t > L.l6.t0, M.x, M.z, tt => screenSide(tt, wm.to[0] - wm.from[0], wm.to[1] - wm.from[1]),
+    { walk: M.walk, armF: -.04, headTurn: -.3 * ss(wm.t1 + .2, wm.t1 + 1, t), headTilt: .05 * ss(wm.t1 + .2, wm.t1 + 1, t) }, t,
+    { turn: -.45 * ss(wm.t1, wm.t1 + .9, t) * (1 - ss(mi.t0 - .5, mi.t0, t)) });
+  else goIn('maria', [M.x, M.z], 1, { armF: -.04 });
   // the stranger under the attic window
   const stOn = t > L.l9.t0;
-  place('stranger', stOn, -7.4, 2.8, yawTo(-7.4, 2.8, -16, 12), { headTilt: .09 * ss(L.l10.t0, L.l10.t1 + 1, t) }, t);
+  place('stranger', stOn, -7.4, 2.8, () => 1, { headTilt: .09 * ss(L.l10.t0, L.l10.t1 + 1, t) }, t);
   strangerRim.intensity = stOn ? 60 : 0; strangerRim.position.set(-14, 9, -6); strangerRim.target.position.set(-7.4, 1, 2.8);
   // the inspector at the fence, his back to us, writing
-  place('georg', t > L.l10.t0, -1.2, 20.2, yawTo(-1.2, 20.2, -1, 8),
-    { armF: .05 * Math.sin(t * 9) * (1 - ss(L.l11.t0 + 1, L.l11.t0 + 1.4, t)), headTilt: -.07 * (1 - ss(L.l11.t0 + 1, L.l11.t0 + 1.6, t)) }, t);
+  place('georg', t > L.l10.t0, -1.2, 20.2, () => 1,
+    { armF: .05 * Math.sin(t * 9) * (1 - ss(L.l11.t0 + 1, L.l11.t0 + 1.4, t)), headTilt: -.07 * (1 - ss(L.l11.t0 + 1, L.l11.t0 + 1.6, t)) }, t, { back: true });
   return look; }
 
 function scenery(t) {
@@ -325,7 +366,7 @@ window.audit = () => {
   for (let f = 0; f <= DUR * 24; f++) { const t = f / 24; stage(t);
     m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(m);
     for (const n of NAMES) { const r = P[n].root, cur = { vis: r.visible, p: r.position.clone() }, pv = prev[n];
-      if (pv && (pv.vis !== cur.vis || (cur.vis && pv.p.distanceTo(cur.p) > .3))) {
+      if (pv && !P[n].root.userData.inside && (pv.vis !== cur.vis || (cur.vis && pv.p.distanceTo(cur.p) > .3))) {
         const at = (cur.vis ? cur.p : pv.p).clone(); sp.set(at.add(new THREE.Vector3(0, .75, 0)), .85);
         if (fr.intersectsSphere(sp)) issues.push(`${t.toFixed(2)}s ${n} ${pv.vis !== cur.vis ? (cur.vis ? 'appears' : 'vanishes') : 'jumps'} in view`); }
       prev[n] = cur; } }

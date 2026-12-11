@@ -42,6 +42,16 @@ n = int(.6 * SR); tt = np.arange(n) / SR; f = 330 - 60 * tt
 creak = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 34 * tt))) * env(n, .05, .25)
 put(onepole_lp(creak, 1500), w['t0'] + 2.9, pan=-.4, gain=.07)
 
+# the front door: a long hinge creak as it opens (same instants as scene.js), and a low thud with a latch click as it shuts
+d0 = L['l8']['t0'] - 1.3
+n = int(.9 * SR); tt = np.arange(n) / SR; f = 210 + 90 * np.sin(tt * 3.1) - 40 * tt
+hinge = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.55 + .45 * np.sign(np.sin(2 * np.pi * (22 + 9 * tt) * tt))) * env(n, .08, .3)
+put(onepole_lp(hinge, 1800), d0, pan=-.15, gain=.05)
+n = int(.6 * SR); tt = np.arange(n) / SR
+thud = np.sin(2 * np.pi * 70 * tt) * np.exp(-tt * 14) + onepole_lp(rng.standard_normal(n), 260) * env(n, .002, .06) * 2.5
+put(thud / np.abs(thud).max(), L['l8']['t0'] + 3.75, pan=-.15, gain=.32)
+n = int(.03 * SR); put(hp(rng.standard_normal(n), 2500) * env(n, .0005, .006), L['l8']['t0'] + 3.82, pan=-.15, gain=.08)
+
 # the stove crackling while the chimney smokes
 t0, t1 = L['l9']['t0'] - .3, L['l10']['t1'] + 1.0; t = t0
 while t < t1:
