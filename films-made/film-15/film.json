@@ -1,0 +1,1086 @@
+{
+ "title": "The Killer Who Moved In 🏚️ #shorts",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "music": {
+  "key": "D minor"
+ },
+ "sets": {
+  "farm": {},
+  "snow_village": {
+   "prints": "boot"
+  },
+  "interiors": {
+   "clock": [
+    11,
+    45
+   ],
+   "coat_peg": 1,
+   "peg_names": [
+    "Andreas",
+    "Viktoria",
+    "Cäzilia"
+   ]
+  },
+  "town": {
+   "era": "victorian"
+  }
+ },
+ "cast": {
+  "andreas_gruber": {
+   "name": "Andreas Gruber",
+   "role": "Patriarch of Hinterkaifeck farm",
+   "kind": "jerkin",
+   "main": "#4a3b32",
+   "trouser": "#2b2b2b",
+   "hat": "flatcap",
+   "hatCol": "#3d312a",
+   "skin": "#d9b38c",
+   "hair": "#999999",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": true
+   }
+  },
+  "cazilia_gabriel": {
+   "name": "Cäzilia Gabriel",
+   "role": "Seven-year-old granddaughter",
+   "kind": "dress",
+   "main": "#8c3a3a",
+   "trouser": "#8c3a3a",
+   "hat": "none",
+   "hatCol": "#000000",
+   "skin": "#f1c27d",
+   "hair": "#2b1e16",
+   "hairStyle": "bob",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "viktoria_gabriel": {
+   "name": "Viktoria Gabriel",
+   "role": "Widowed daughter",
+   "kind": "dress",
+   "main": "#d0c8b0",
+   "trouser": "#2e4a3d",
+   "hat": "feather",
+   "hatCol": "#000000",
+   "skin": "#ecc099",
+   "hair": "#402619",
+   "hairStyle": "bun",
+   "face": {
+    "beard": false,
+    "moustache": false
+   }
+  },
+  "killer": {
+   "name": "The Prowler",
+   "role": "Mysterious killer who lived in the attic and barn",
+   "kind": "oilskin",
+   "main": "#1c1c1c",
+   "trouser": "#141414",
+   "hat": "hood",
+   "hatCol": "#1c1c1c",
+   "skin": "#9e9e9e",
+   "hair": "#111111",
+   "hairStyle": "bald",
+   "face": {
+    "beard": false,
+    "moustache": false,
+    "mask": true
+   }
+  },
+  "schlittenbauer": {
+   "name": "Lorenz Schlittenbauer",
+   "role": "Bitter neighbor and prime suspect",
+   "kind": "jerkin",
+   "main": "#b8892a",
+   "trouser": "#3b3024",
+   "hat": "tophat",
+   "hatCol": "#594322",
+   "skin": "#e0b589",
+   "hair": "#4d3826",
+   "hairStyle": "fringe",
+   "face": {
+    "beard": false,
+    "moustache": true
+   }
+  },
+  "karl_gabriel": {
+   "name": "Karl Gabriel",
+   "role": "Presumed-dead husband and missing soldier",
+   "kind": "suit",
+   "main": "#435368",
+   "trouser": "#2e3b4a",
+   "hat": "knit",
+   "hatCol": "#3b4856",
+   "skin": "#d2a679",
+   "hair": "#332211",
+   "hairStyle": "slick",
+   "face": {
+    "beard": true,
+    "moustache": true
+   }
+  },
+  "stranger": {
+   "name": "The Forest Stranger",
+   "role": "Wanderer who allegedly confessed in 1927",
+   "kind": "shirt",
+   "main": "#6b3b59",
+   "trouser": "#36222f",
+   "hat": "bowler",
+   "hatCol": "#241820",
+   "skin": "#dcb285",
+   "hair": "#6e6053",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true,
+    "moustache": false
+   }
+  }
+ },
+ "keywords": [
+  "murdering",
+  "footprints",
+  "mattock",
+  "Cäzilia",
+  "corpses",
+  "untouched",
+  "neighbor",
+  "vanished"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "text": "After murdering 6 people, the killer lived inside their home for 3 days.",
+   "say": "After murdering six people, the killer lived inside their home for three days."
+  },
+  {
+   "id": "l2",
+   "text": "In 1922, this horror struck the isolated Hinterkaifeck farm in Bavaria.",
+   "say": "In nineteen twenty-two, this horror struck the isolated Hinterkaifeck farm in Bavaria."
+  },
+  {
+   "id": "l3",
+   "text": "Days earlier, fresh footprints led from the woods to the barn, but none left.",
+   "say": "Days earlier, fresh footprints led from the woods to the barn, but none left."
+  },
+  {
+   "id": "l4",
+   "text": "Keys vanished, and an unfamiliar Munich newspaper mysteriously appeared.",
+   "say": "Keys vanished, and an unfamiliar Munich newspaper mysteriously appeared."
+  },
+  {
+   "id": "l5",
+   "text": "One night, the family was lured into the barn, one by one.",
+   "say": "One night, the family was lured into the barn, one by one."
+  },
+  {
+   "id": "l6",
+   "text": "All 6 were slaughtered with the family's own mattock pickaxe.",
+   "say": "All six were slaughtered with the family's own mattock pickaxe."
+  },
+  {
+   "id": "l7",
+   "text": "7-year-old Cäzilia survived for hours, tearing her hair in the straw.",
+   "say": "Seven-year-old Cäzilia survived for hours, tearing her hair in the straw."
+  },
+  {
+   "id": "l8",
+   "text": "Instead of fleeing, the killer stayed behind with the corpses.",
+   "say": "Instead of fleeing, the killer stayed behind with the corpses."
+  },
+  {
+   "id": "l9",
+   "text": "He cooked warm meals, lit fires, and fed the cattle.",
+   "say": "He cooked warm meals, lit fires, and fed the cattle."
+  },
+  {
+   "id": "l10",
+   "text": "Piles of cash sat completely untouched in the bedrooms.",
+   "say": "Piles of cash sat completely untouched in the bedrooms."
+  },
+  {
+   "id": "l11",
+   "text": "Suspects included a bitter neighbor and a presumed-dead husband.",
+   "say": "Suspects included a bitter neighbor and a presumed-dead husband."
+  },
+  {
+   "id": "l12",
+   "text": "One story says a stranger confessed in the woods in 1927.",
+   "say": "One story says a stranger confessed in the woods in nineteen twenty-seven."
+  },
+  {
+   "id": "l13",
+   "text": "Who lived with the victims, fed their cows, and vanished?",
+   "say": "Who lived with the victims, fed their cows, and vanished?"
+  }
+ ],
+ "shots": [
+  {
+   "line": "l1",
+   "shows": "The prowler stands silently in the dark barn beside a victim.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    },
+    {
+     "who": "andreas_gruber",
+     "spot": "floor",
+     "emo": "dead",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "sfx": [
+    {
+     "type": "creak",
+     "word": "murdering"
+    }
+   ]
+  },
+  {
+   "line": "l1",
+   "from_word": "killer",
+   "shows": "The killer secretly moves into the farmhouse kitchen.",
+   "set": "interiors",
+   "view": "kitchen_wide",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "smug",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   }
+  },
+  {
+   "line": "l1",
+   "from_word": "home",
+   "shows": "The killer stays inside the house as three days pass.",
+   "set": "interiors",
+   "view": "kitchen_table",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "calm",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   },
+   "overlay": {
+    "type": "calendar",
+    "from": "1922-03-31",
+    "days": 3
+   }
+  },
+  {
+   "line": "l2",
+   "shows": "Andreas Gruber stands outside the Hinterkaifeck farm in snowy Bavaria.",
+   "set": "farm",
+   "view": "farmyard",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "andreas_gruber",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "overlay": {
+    "type": "map",
+    "lat": 48.595,
+    "lon": 11.319,
+    "span": 6,
+    "label": "Hinterkaifeck, Bavaria"
+   },
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l2",
+   "from_word": "isolated",
+   "shows": "Snow falls over the lonely Bavarian farmstead in the dead of night.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "andreas_gruber",
+     "spot": "door",
+     "emo": "scared",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "andreas_gruber"
+   },
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l3",
+   "shows": "Andreas inspects fresh footprints leading out of the snowy forest.",
+   "set": "snow_village",
+   "view": "wood_edge",
+   "mood": "dusk",
+   "cast": [
+    {
+     "who": "andreas_gruber",
+     "spot": "a",
+     "emo": "puzzled",
+     "look": [
+      0,
+      0
+     ],
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "andreas_gruber"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "footprint",
+      "label": "Fresh Footprints",
+      "word": "footprints"
+     }
+    ]
+   },
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l3",
+   "from_word": "to",
+   "shows": "The footprints lead straight into the barn, with no tracks exiting.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "andreas_gruber",
+     "spot": "a",
+     "action": "stand",
+     "emo": "scared"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "fx": [
+    "snow"
+   ],
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "word": "left"
+    }
+   ]
+  },
+  {
+   "line": "l4",
+   "shows": "The coat pegs by the door show that house keys have vanished.",
+   "set": "interiors",
+   "view": "coat_pegs",
+   "mood": "room",
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "key",
+      "label": "Missing Keys",
+      "word": "Keys"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l4",
+   "from_word": "an",
+   "shows": "Viktoria gasps as an unfamiliar Munich newspaper mysteriously appears.",
+   "set": "manor",
+   "view": "study_desk",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "viktoria_gabriel",
+     "spot": "a",
+     "emo": "shock",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "viktoria_gabriel"
+   },
+   "overlay": {
+    "type": "newspaper",
+    "masthead": "Münchner Neueste Nachrichten",
+    "date": "March 1922",
+    "headline": "UNKNOWN NEWSPAPER FOUND",
+    "subhead": "Strange paper found at Hinterkaifeck farm"
+   }
+  },
+  {
+   "line": "l5",
+   "shows": "Andreas Gruber cautiously approaches the dark open doors of the barn.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "andreas_gruber",
+     "spot": "door",
+     "emo": "worried",
+     "look": [
+      0,
+      0
+     ],
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "andreas_gruber"
+   },
+   "sfx": [
+    {
+     "type": "creak",
+     "word": "lured"
+    }
+   ]
+  },
+  {
+   "line": "l5",
+   "from_word": "into",
+   "shows": "Viktoria enters the dark barn following her father.",
+   "set": "farm",
+   "view": "barn",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "viktoria_gabriel",
+     "spot": "door",
+     "emo": "scared",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "viktoria_gabriel"
+   }
+  },
+  {
+   "line": "l6",
+   "shows": "In the candlelit stable interior, the killer strikes down the victims.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "angry",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    },
+    {
+     "who": "andreas_gruber",
+     "spot": "floor",
+     "emo": "dead",
+     "look": [
+      0,
+      0
+     ],
+     "action": "lie"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2,
+    "shake_word": "slaughtered"
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "sfx": [
+    {
+     "type": "doorbang",
+     "word": "slaughtered"
+    }
+   ]
+  },
+  {
+   "line": "l6",
+   "from_word": "the",
+   "shows": "The heavy mattock pickaxe used as the murder weapon.",
+   "set": "farm",
+   "view": "stable_floor",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "axe",
+      "label": "Mattock Pickaxe",
+      "word": "pickaxe"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l7",
+   "shows": "Seven-year-old Cäzilia lies traumatized in the stable straw.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "cazilia_gabriel",
+     "spot": "floor",
+     "emo": "shock",
+     "look": [
+      0,
+      0
+     ],
+     "action": "cower",
+     "emo2": "scared",
+     "emo2_word": "survived"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2
+   },
+   "frame": {
+    "type": "medium",
+    "on": "cazilia_gabriel"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "word": "survived"
+    }
+   ]
+  },
+  {
+   "line": "l7",
+   "from_word": "tearing",
+   "shows": "Close up on young Cäzilia sobbing and clutching her hair in agonizing horror.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "cazilia_gabriel",
+     "spot": "floor",
+     "action": "cower",
+     "emo": "shock"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 2
+   },
+   "frame": {
+    "type": "closeup",
+    "on": "cazilia_gabriel"
+   }
+  },
+  {
+   "line": "l8",
+   "shows": "Rather than fleeing, the prowler stays inside the farmhouse kitchen.",
+   "set": "interiors",
+   "view": "kitchen_wide",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   }
+  },
+  {
+   "line": "l8",
+   "from_word": "stayed",
+   "shows": "The killer lingers calmly near the table while the victims lie nearby.",
+   "set": "interiors",
+   "view": "kitchen_table",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "calm",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   }
+  },
+  {
+   "line": "l9",
+   "shows": "The killer heats a warm meal at the iron stove and lights fires.",
+   "set": "interiors",
+   "view": "kitchen_range",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "calm",
+     "look": [
+      0,
+      0
+     ],
+     "action": "hold:cup"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   }
+  },
+  {
+   "line": "l9",
+   "from_word": "and",
+   "shows": "The killer tends directly to the livestock inside the barn with a pitchfork.",
+   "set": "farm",
+   "view": "stable",
+   "mood": "candle",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "b",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "hold:pitchfork"
+    }
+   ],
+   "camera": {
+    "move": "pan_left",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   }
+  },
+  {
+   "line": "l10",
+   "shows": "The killer stands in the bedroom near piles of money sitting untouched.",
+   "set": "interiors",
+   "view": "bedroom",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   },
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "icon": "money",
+      "label": "Untouched Cash",
+      "word": "cash"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l10",
+   "from_word": "completely",
+   "shows": "The killer ignores the money, leaving the cash undisturbed.",
+   "set": "interiors",
+   "view": "bedroom",
+   "mood": "room",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   }
+  },
+  {
+   "line": "l11",
+   "shows": "Bitter neighbor Lorenz Schlittenbauer is questioned as a prime suspect.",
+   "set": "town",
+   "view": "square_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "schlittenbauer",
+     "spot": "a",
+     "emo": "angry",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "schlittenbauer"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "schlittenbauer"
+    ],
+    "words": [
+     "neighbor"
+    ]
+   }
+  },
+  {
+   "line": "l11",
+   "from_word": "and",
+   "shows": "Viktoria's missing husband Karl Gabriel is also investigated as a suspect.",
+   "set": "town",
+   "view": "square_night",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "karl_gabriel",
+     "spot": "b",
+     "emo": "dazed",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "karl_gabriel"
+   },
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "karl_gabriel"
+    ],
+    "words": [
+     "husband"
+    ]
+   }
+  },
+  {
+   "line": "l12",
+   "shows": "A forest stranger allegedly confesses to the crime years later.",
+   "set": "town",
+   "view": "forest_path",
+   "mood": "fog",
+   "cast": [
+    {
+     "who": "stranger",
+     "spot": "a",
+     "emo": "worried",
+     "look": [
+      0,
+      0
+     ],
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "stranger"
+   }
+  },
+  {
+   "line": "l12",
+   "from_word": "woods",
+   "shows": "Deep in the dark foggy woods, the stranger tells his uncanny story.",
+   "set": "town",
+   "view": "forest_edge",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "stranger",
+     "spot": "a",
+     "emo": "scared",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "stranger"
+   }
+  },
+  {
+   "line": "l13",
+   "shows": "The shadowy killer stands in the snowy farmyard holding a pitchfork.",
+   "set": "farm",
+   "view": "farmyard",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "hold:pitchfork"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "wide"
+   },
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l13",
+   "from_word": "fed",
+   "shows": "The mysterious killer vanishes into thin air, leaving the cold case unsolved.",
+   "set": "farm",
+   "view": "farmyard",
+   "mood": "night",
+   "cast": [
+    {
+     "who": "killer",
+     "spot": "a",
+     "emo": "deadpan",
+     "look": [
+      0,
+      0
+     ],
+     "action": "stand",
+     "vanish_word": "vanished"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 1
+   },
+   "frame": {
+    "type": "medium",
+    "on": "killer"
+   },
+   "overlay": {
+    "type": "stamp",
+    "text": "UNSOLVED"
+   },
+   "fx": [
+    "snow"
+   ],
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "vanished"
+    }
+   ]
+  }
+ ]
+}

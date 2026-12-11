@@ -11,3 +11,8 @@
 - Dress iconic historical figures in their universally recognized signature attire to ensure instant character recognition.
 - Match the visual setting strictly to the specific location named in the voiceover rather than using loosely related thematic backgrounds.
 - Frame interpersonal confrontations and interactions in wide or two-shots so both key characters remain visible in the vertical frame.
+
+## 2026-12-11 The Hinterkaifeck Murders
+- Position characters in wide shots to ensure their full body stays visible above the bottom frame edge in vertical 9:16 video.
+- Align character poses and physical actions precisely with dramatic script descriptions rather than using neutral standing poses.
+- Use camera motion or sharp zooms on key figures in the opening frame to strengthen visual hook retention in the first second.

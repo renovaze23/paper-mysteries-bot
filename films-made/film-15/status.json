@@ -1,0 +1,12 @@
+{
+ "topic": "The Hinterkaifeck Murders",
+ "stage": "rendered",
+ "score": 97,
+ "audio_pass": true,
+ "picture_pass": false,
+ "ready": false,
+ "not_ready_why": [
+  "the picture check failed"
+ ],
+ "checker_left": []
+}

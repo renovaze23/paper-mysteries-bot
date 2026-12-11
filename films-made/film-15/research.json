@@ -1,0 +1,88 @@
+{
+ "topic": "The Hinterkaifeck Murders",
+ "year": 1922,
+ "date": "1922-03-31",
+ "place": "Hinterkaifeck farmstead, Bavaria, Germany",
+ "lat": 0.0,
+ "lon": 0.0,
+ "people": [
+  {
+   "id": "andreas_gruber",
+   "name": "Andreas Gruber",
+   "role": "Patriarch and farmer",
+   "look": "63-year-old German farmer, graying hair, rugged work clothes, scruffy beard"
+  },
+  {
+   "id": "cazilia_gruber",
+   "name": "Cäzilia Gruber",
+   "role": "Wife of Andreas",
+   "look": "72-year-old elderly Bavarian woman, traditional dark apron and headscarf"
+  },
+  {
+   "id": "viktoria_gabriel",
+   "name": "Viktoria Gabriel",
+   "role": "Widowed daughter",
+   "look": "35-year-old woman, simple 1920s German rural dress, pinned hair"
+  },
+  {
+   "id": "cazilia_gabriel",
+   "name": "Cäzilia Gabriel",
+   "role": "Granddaughter",
+   "look": "7-year-old girl, simple cotton dress, short dark hair"
+  },
+  {
+   "id": "josef_gruber",
+   "name": "Josef Gruber",
+   "role": "Grandson",
+   "look": "2-year-old toddler, woolen smock"
+  },
+  {
+   "id": "maria_baumgartner",
+   "name": "Maria Baumgartner",
+   "role": "New maid",
+   "look": "44-year-old maid, domestic apron over dark dress"
+  },
+  {
+   "id": "lorenz_schlittenbauer",
+   "name": "Lorenz Schlittenbauer",
+   "role": "Neighbour and lead suspect",
+   "look": "Middle-aged Bavarian farmer, heavy coat, flat cap"
+  },
+  {
+   "id": "georg_reingruber",
+   "name": "Inspector Georg Reingruber",
+   "role": "Munich police investigator",
+   "look": "1920s detective in trench coat, fedora hat, mustache"
+  }
+ ],
+ "facts": [
+  "The killer stayed at the farm with six corpses for three days, eating food, lighting fires, and feeding the livestock.",
+  "Footprints in the snow led from the woods to the farm door, but no footprints led back out.",
+  "All six victims were killed with a family mattock pickaxe weapon.",
+  "Days before the murders, an unfamiliar Munich newspaper appeared on the property and a house key disappeared.",
+  "Seven-year-old Cäzilia survived the attack for hours, tearing her hair out in tufts while lying in the straw.",
+  "Large amounts of money were left untouched in the house, ruling out robbery.",
+  "The murder weapon was discovered hidden in the attic during demolition in 1923."
+ ],
+ "theories": [
+  "Lorenz Schlittenbauer (Neighbour)",
+  "Karl Gabriel (Missing Husband)",
+  "Gump Brothers (Freikorps Members)"
+ ],
+ "legend": [
+  "The farm was haunted by paranormal spirits causing attic noises.",
+  "A Soviet officer confessed to the crime post-WWII.",
+  "A forest stranger in 1927 shouted a murder confession."
+ ],
+ "unexplained": "Who spent three days living at the farm with the bodies after murdering the family?",
+ "sources": [
+  {
+   "title": "Hinterkaifeck murders",
+   "url": "https://en.wikipedia.org/wiki/Hinterkaifeck_murders"
+  },
+  {
+   "title": "Andreas Gruber",
+   "url": "https://en.wikipedia.org/wiki/Andreas_Gruber"
+  }
+ ]
+}

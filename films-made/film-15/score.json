@@ -1,0 +1,62 @@
+{
+ "areas": [
+  {
+   "area": "Hook (0–3 s)",
+   "points": 14,
+   "max": 15,
+   "why": "Frame 0 immediately shows the crime scene and killer with strong text hooks. Calendar card at 3s provides a quick visual beat, though initial frame could show character action more dynamic."
+  },
+  {
+   "area": "Retention and pacing",
+   "points": 15,
+   "max": 15,
+   "why": "27 shots across ~50 seconds keeps average shot duration around 1.8 seconds. Visual overlays (maps, calendars, cards, stamps) vary the pacing without breaking continuity."
+  },
+  {
+   "area": "Story clarity and accuracy",
+   "points": 10,
+   "max": 10,
+   "why": "All key historic details of Hinterkaifeck are accurately represented: the footprints, missing keys, mattock pickaxe, Cäzilia's distress, untouched money, and main suspect theories."
+  },
+  {
+   "area": "Visual quality",
+   "points": 14,
+   "max": 15,
+   "why": "Vertical 9:16 framing is consistently well-composed. Lighting in dark barn scenes remains crisp and legible on mobile screens."
+  },
+  {
+   "area": "Animation and acting: the picture follows the words",
+   "points": 10,
+   "max": 10,
+   "why": "Direct shot-to-word correspondence across all 27 frames. Expressive facial changes on key moments like Cäzilia tearing her hair and distinct designs for the neighbor vs husband suspects."
+  },
+  {
+   "area": "Captions",
+   "points": 5,
+   "max": 5,
+   "why": "Clean 1-3 word captions positioned around lower third (74% height) with bright yellow emphasis keywords. Faces remain unblocked."
+  },
+  {
+   "area": "Sound",
+   "points": 15,
+   "max": 15,
+   "why": "Mix hits target -14.08 LUFS with -2.0 dB peak. Voiceover maintains a solid 10+ dB clearance above ambient background audio throughout."
+  },
+  {
+   "area": "Ending and engagement",
+   "points": 5,
+   "max": 5,
+   "why": "Concludes on an engaging open question directly prompting viewer theories, seamlessly leading back into the loop at shot 0."
+  },
+  {
+   "area": "Packaging",
+   "points": 9,
+   "max": 10,
+   "why": "Shot 0 and Shot 26 double as striking thumbnail candidates. Title and tags are structured well for curiosity gap engagement."
+  }
+ ],
+ "total": 97,
+ "fixes": [
+  "Shot 0: Add subtle movement or a sharp camera zoom on the killer to maximize hook impact within the first second."
+ ]
+}
