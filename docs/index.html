@@ -275,8 +275,8 @@ function predict(u, ahead){   // ahead = films already running or waiting, which
   const day = laMidnight() / 1000, reset = (day + 86400) * 1000;
   if (!u || !(u.calls || []).length) return {kind:'maybe', text:'No AI use is recorded yet, so today’s limit can’t be predicted. From the next film on, the bot records how much AI a film needs.', reset, rows:[]};
   const names = [...new Set(u.calls.filter(c => c.s).map(c => c.m).concat(Object.keys(u.limits || {})))];
-  const rows = names.map(m => { const used = u.calls.filter(c => c.m === m && c.t >= day).length, lim = (u.limits || {})[m]?.per_day || null,
-    out = (u.outs || []).some(o => o.m === m && o.t >= day); return {m, used, lim, out, left: out ? 0 : lim ? Math.max(0, lim - used) : null}; });
+  const rows = names.map(m => { const used = u.calls.filter(c => c.m === m && c.t >= day).length, lim = (u.limits || {})[m]?.per_day ?? null,
+    out = (u.outs || []).some(o => o.m === m && o.t >= day); return {m, used, lim, out: out || lim === 0, left: out || lim === 0 ? 0 : lim ? Math.max(0, lim - used) : null}; }).filter(r => r.lim !== 0);   // a model this key gets no free use of is left out
   const need = median((u.films || []).filter(f => f.finished && f.strong > 0).slice(-5).map(f => f.strong));
   const unknown = rows.filter(r => r.left == null), left = rows.reduce((a, r) => a + (r.left || 0), 0);
   const used = rows.reduce((a, r) => a + r.used, 0), want = need ? need * (1 + ahead) : null;
@@ -305,7 +305,7 @@ async function loadStatus(){
   const vt = {ok:['✓', 'Ready: a film started now should finish today at full quality'], maybe:['?', 'Probably ready, but not certain'], no:['!', 'Not ready today']}[worst];
   $('#verdict').className = 'verdict ' + worst;
   $('#verdict').innerHTML = `<span class="big">${vt[0]}</span><div><b>${esc(vt[1])}</b><span class="hint">The AI quota resets at ${esc(clock(p.reset))} your time (midnight Pacific).</span></div>`;
-  const meter = p.rows.length ? `<li class="plain"><span>Strong AI used today${p.rows.map(r => `<small>${esc(r.m)}: ${r.used}${r.lim ? ' of ' + r.lim : ' (limit not known yet)'}${r.out ? ', used up' : ''}</small>${r.lim ? `<div class="meter"><i style="width:${Math.min(100, 100 * r.used / r.lim).toFixed(0)}%"></i></div>` : ''}`).join('')}</span></li>` : '';
+  const meter = p.rows.length ? `<li class="plain"><span>Strong AI used today${p.rows.map(r => `<small>${esc(r.m)}: ${r.used}${r.lim ? ' of ' + r.lim : ' (daily limit not known yet)'}${r.out ? ', used up' : ''}</small>${r.lim ? `<div class="meter"><i style="width:${Math.min(100, 100 * r.used / r.lim).toFixed(0)}%"></i></div>` : ''}`).join('')}</span></li>` : '';
   $('#checks').innerHTML = checks.join('') + meter + (lite === '1' ? '<li class="plain"><span><button type="button" class="small" id="lockQ">Lock full quality</button></span></li>' : '');
   $('#lockQ')?.addEventListener('click', e => act(e.currentTarget, () => setVar('ALLOW_LITE', '0'), 'Full quality locked.'));
 }
