@@ -26,7 +26,7 @@ def reverb(x, secs=1.4, wet=.35):
 E = TL['ev']
 def samp(name):     # a recording from sfx/, mono, peak 1
     import subprocess
-    x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(here, 'sfx', name + '.wav'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(here, 'sfx', name + '.mp3'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
                       capture_output=True, check=True).stdout, np.float32).astype(float)
     return x / (np.abs(x).max() + 1e-9)
 def fades(x, fi=.05, fo=.3):

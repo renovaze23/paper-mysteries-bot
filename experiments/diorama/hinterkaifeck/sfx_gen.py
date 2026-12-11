@@ -1,7 +1,7 @@
-# Recorded-sounding effects and beds for the teaser, made once with ElevenLabs sound generation and kept in sfx/ (wav, 48 kHz).
+# Recorded-sounding effects and beds for the teaser, made once with ElevenLabs sound generation and kept in sfx/ as the mp3 the API returns.
 # sfx.py places them on the timeline. Run from anywhere: python sfx_gen.py [names...]   (existing files are kept unless named)
 # The API key is never in this file: the network proxy adds it to requests for api.elevenlabs.io.
-import json, os, subprocess, sys, urllib.request
+import json, os, sys, urllib.request
 here = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(here, 'sfx'); os.makedirs(OUT, exist_ok=True)
 S = {   # name: (prompt, seconds, loop)
   'wind':        ("Cold winter night wind over snowy open farmland, soft gusts whistling through old wooden farm buildings, lonely, no music", 30, True),
@@ -32,10 +32,9 @@ def gen(name):
     if loop: body['loop'] = True
     r = urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', data=json.dumps(body).encode(),
                                headers={'xi-api-key': 'proxy-injected', 'Content-Type': 'application/json'})
-    mp3 = os.path.join(OUT, name + '.mp3'); open(mp3, 'wb').write(urllib.request.urlopen(r, timeout=300).read())
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mp3, '-ar', '48000', '-ac', '2', os.path.join(OUT, name + '.wav')], check=True); os.remove(mp3)
+    open(os.path.join(OUT, name + '.mp3'), 'wb').write(urllib.request.urlopen(r, timeout=300).read())
     print('made', name)
-names = sys.argv[1:] or [n for n in S if not os.path.exists(os.path.join(OUT, n + '.wav'))]
+names = sys.argv[1:] or [n for n in S if not os.path.exists(os.path.join(OUT, n + '.mp3'))]
 for n in names:
     try: gen(n)
     except Exception as e: print('FAILED', n, e)
