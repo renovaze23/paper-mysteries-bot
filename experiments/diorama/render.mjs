@@ -4,7 +4,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path'; import { 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const argv = process.argv.slice(2), flag = k => { const i = argv.indexOf(k); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const page0 = flag('--page') || 'town', times = flag('--times');
+const page0 = flag('--page') || 'town', times = flag('--times'), extra = flag('--q') || '';
 const [threeDir, out, W = '720', H = '1280', FPS = '24'] = argv;
 const here = path.dirname(new URL(import.meta.url).pathname);
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json' };
@@ -15,7 +15,7 @@ await new Promise(r => srv.listen(0, r));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: +W, height: +H } });
 page.on('console', m => { if (!/GL Driver|cloned/.test(m.text())) console.log('page:', m.text()); }); page.on('pageerror', e => console.log('error:', e.message));
-await page.goto(`http://localhost:${srv.address().port}/${page0 === 'town' ? '' : page0 + '/'}?w=${W}&h=${H}`);
+await page.goto(`http://localhost:${srv.address().port}/${page0 === 'town' ? '' : page0 + '/'}?w=${W}&h=${H}&${extra}`);
 await page.waitForFunction(() => window.READY, null, { timeout: 120000 });
 const grab = t => page.evaluate(t => window.frame ? window.frame(t) : (window.render(t), document.querySelector('canvas').toDataURL('image/jpeg', .93).split(',')[1]), t);
 if (times) {
