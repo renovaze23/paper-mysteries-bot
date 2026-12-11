@@ -38,7 +38,7 @@ const cowTex = (hide, patch, seed) => canvasTex(512, 320, (g) => { const R = (a,
 export function build({ add, mat, farm, scene }) {
   const F = {}, wall = mat('#cdbfa4'), wallDark = mat('#b9a98c'), wood = mat('#6a4a30'), woodDark = mat('#3f2a1a'), iron = mat('#2b2a2a', { metalness: .6, roughness: .5 });
   const floorT = planks('#7a5638'); floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(3, 2);
-  const floorM = new THREE.MeshStandardMaterial({ map: floorT, roughness: .8 });
+  const floorM = new THREE.MeshStandardMaterial({ map: floorT, bumpMap: floorT, bumpScale: 1.2, roughness: .72 });
   const box = (w, h, d, m, x, y, z, p = farm) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, p);
 
   // ---- house shell (inside faces): floors, upper floor, partitions, the way through to the barn, the stairs
@@ -121,7 +121,7 @@ export function build({ add, mat, farm, scene }) {
 
   // ---- barn: straw on the floor, the hay heap the bodies were hidden under, stalls and cows, a lantern on the beam
   const strawT = planks('#8a7246', 10); strawT.wrapS = strawT.wrapT = THREE.RepeatWrapping; strawT.repeat.set(4, 2);
-  box(11.6, .04, 5.6, new THREE.MeshStandardMaterial({ map: strawT, roughness: 1 }), 10, .02, 4);
+  box(11.6, .04, 5.6, new THREE.MeshStandardMaterial({ map: strawT, bumpMap: strawT, bumpScale: 1.5, roughness: 1 }), 10, .02, 4);
   const hayM = new THREE.MeshStandardMaterial({ color: '#c9a65c', roughness: 1, flatShading: true });
   F.hay = new THREE.Group(); F.hay.position.set(12.0, 0, 1.8); F.hay.scale.setScalar(.82); farm.add(F.hay);
   for (let i = 0; i < 7; i++) { const m = add(new THREE.IcosahedronGeometry(.9 + (i % 3) * .2, 1), hayM, -1.2 + i * .4, .35 + (i % 2) * .15, (i % 3 - 1) * .3 + .4, F.hay); m.scale.set(1, .62, .85); m.rotation.y = i; }

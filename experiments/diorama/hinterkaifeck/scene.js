@@ -4,6 +4,9 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { CAST, puppet } from '../characters/cast.js';
 import { build as buildInterior, FLOOR2 } from './interior.js';
 
@@ -264,8 +267,19 @@ const DOF = (first, dir) => ({ uniforms: { tDiffuse: { value: null }, tColor: { 
       for (int i = -7; i <= 7; i++) { float f = float(i); vec2 o = dir * f * r / 7. / res; float w = exp(-f*f/24.);
         w *= clamp(coc(vUv + o) / max(r, .01) + .1, 0., 1.); s += src(vUv + o) * w; tw += w; }
       gl_FragColor = s / tw; }` });
-const dofH = new ShaderPass(DOF(1, [1, 0]), 'tUnused'), dofV = new ShaderPass(DOF(0, [0, 1]));
+// ambient occlusion: the soft dark where things meet (corners, under the beds, round the hay), as in a real photo of a model.
+// Cut-out cards, glass, blood and snowflakes are left out of its depth pass: there they would be solid rectangles.
+composer.addPass(new TexturePass(base.texture));
+const gtao = new GTAOPass(scene, camera, W, H);
+gtao.overrideVisibility = function () { scene.traverse(o => { this._visibilityCache.set(o, o.visible); const m = o.material;
+  if (o.isPoints || o.isLine || (m && !Array.isArray(m) && (m.transparent || m.alphaTest > 0))) o.visible = false; }); };
+gtao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 16, distanceFallOff: 1 });
+gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 }); gtao.blendIntensity = .95;
+composer.addPass(gtao);
+const dofH = new ShaderPass(DOF(0, [1, 0])), dofV = new ShaderPass(DOF(0, [0, 1]));
 for (const p of [dofH, dofV]) { p.uniforms.tColor.value = base.texture; p.uniforms.tDepth.value = base.depthTexture; composer.addPass(p); }
+// a little glow round the flames, the lamps and the lit windows (only what is brighter than white)
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .55, .55, 1.4); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 }, fade: { value: 1 } }, vertexShader: VS,
   fragmentShader: `uniform sampler2D tDiffuse; uniform float t, fade; varying vec2 vUv;
@@ -474,9 +488,16 @@ function scenery(t) {
   for (let i = 0; i < NS; i++) { const [x, y, z, ph] = snow0[i]; snowPos[i * 3] = x + Math.sin(t * .7 + ph) * .6; snowPos[i * 3 + 1] = ((y - t * 1.6) % 34 + 34) % 34; snowPos[i * 3 + 2] = z + Math.cos(t * .5 + ph) * .6; }
   snowG.attributes.position.needsUpdate = true; }
 
+// the lamps inside throw real shadows (a cube map each), worked out only on frames where the lamp is lit
+const SHADOW_LAMPS = [IN.candleL, IN.barnL, IN.stubeL, IN.kitchenL, lanternLight];
+for (const l of SHADOW_LAMPS) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -.003; l.shadow.camera.near = .05; l.shadow.autoUpdate = false; }
+// cut-out cards cast the shadow of their painted shape, not of their rectangle, in every kind of light
+scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !(m.alphaTest > 0) || !m.map) return;
+  o.customDistanceMaterial ||= new THREE.MeshDistanceMaterial({ map: m.map, alphaTest: m.alphaTest });
+  o.customDepthMaterial ||= new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: m.alphaTest }); });
 window.DUR = DUR;
 window.frame = t => {
-  stage(t); scenery(t);
+  stage(t); scenery(t); for (const l of SHADOW_LAMPS) l.shadow.needsUpdate = l.intensity > .01;
   grade.uniforms.t.value = t; grade.uniforms.fade.value = ss(0, .8, t) * (1 - .55 * ss(DUR - 2.8, DUR - .2, t));
   renderer.setRenderTarget(base); renderer.render(scene, camera); renderer.setRenderTarget(null); composer.render();
   ox.clearRect(0, 0, W, H); ox.drawImage(renderer.domElement, 0, 0); titles(t); captions(t);
