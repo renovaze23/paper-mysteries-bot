@@ -6,7 +6,12 @@ export const opts = { clock: 'the time the wall clock shows, as [hour, minute], 
 export function build(E) {
 const G = new THREE.Group(); E.scene.add(G); const scene = G;
 const ironM = mat('#22262a', { metalness: .6, roughness: .5 });
-const PEGS = (E.opts.peg_names || ['', '', '']).slice(0, 3).map(s => String(s).toUpperCase());
+// the director may write a list, one text ("A, B, C") or an object: take any of them
+const asList = x => Array.isArray(x) ? x : typeof x === 'string' ? x.replace(/[\[\]"']/g, '').split(/\s*[,;\/|]\s*|\s+and\s+/) : x && typeof x === 'object' ? Object.values(x) : [];
+const PEGS = [0, 1, 2].map(i => String(asList(E.opts.peg_names)[i] ?? '').trim().toUpperCase());
+const CLOCK = (() => { const c = asList(E.opts.clock).map(Number); if (typeof E.opts.clock === 'string' && c.length < 2) c.splice(0, 9, ...E.opts.clock.split(':').map(Number));
+  return c.length >= 2 && c.slice(0, 2).every(Number.isFinite) ? [c[0] % 24, c[1] % 60] : [8, 43]; })();
+const PEG = [0, 1, 2].includes(+E.opts.coat_peg) ? +E.opts.coat_peg : 2;
 const plasterC = (() => { const c = whiteC(17, 512, 512, 0), x = c.getContext('2d'); x.fillStyle = '#3e4a3c'; x.fillRect(0, 330, 512, 182); x.fillStyle = '#2a3228'; x.fillRect(0, 322, 512, 10); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, 490, 512, 22); grainLite(x, 512, 512, 18); return c; })();
 function room(pos, w, h, d, o = {}) {
   const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
@@ -78,7 +83,7 @@ const KITCHEN = room(v(0, 0, 400), 5.4, 2.8, 4.6, { door: [-.2, .85, 2.05] });
   const pegs = PEGS.map((n, i) => { const pz = -1.8 + i * .45; spar(v(-K.w / 2 + .04, 1.7, pz), v(-K.w / 2 + .2, 1.74, pz), .022, .018, S, mat('#4a2e1a')); if (n) { const tg = new THREE.Mesh(new THREE.PlaneGeometry(.36, .09), new THREE.MeshStandardMaterial({ map: tex(tagC(n)), roughness: .8 })); tg.position.set(-K.w / 2 + .05, 1.88, pz); tg.rotation.y = Math.PI / 2; S.add(tg); } return v(-K.w / 2 + .17, 1.73, pz); });
   K.fire = fireM; K.fireLight = fireLight; K.clock = clock; K.hands = [hH, hM]; K.pend = pend; K.door = door; K.outside = outside; K.oil = oc.material; K.oilLight = oilLight; K.pegs = pegs; K.range = rng;
   K.setClock = (hh, mm) => { hM.rotation.z = -mm / 60 * TAU; hH.rotation.z = -((hh % 12) + mm / 60) / 12 * TAU; };
-  K.setClock(...(E.opts.clock || [8, 43]));
+  K.setClock(...CLOCK);
 }
 // the oilskin left on its peg: a yellow coat card hanging from its loop, swaying in the draught
 const oilskinC = (() => { const W2 = 300, H2 = 560, c = P.cvHi(W2, H2, 2), x = c.getContext('2d'); P.begin(x, W2, H2);
@@ -92,7 +97,7 @@ const oilskinC = (() => { const W2 = 300, H2 = 560, c = P.cvHi(W2, H2, 2), x = c
   for (const by of [130, 220, 310, 400]) { x.beginPath(); x.arc(164, by, 7, 0, TAU); x.fillStyle = '#2a2622'; x.fill(); }
   x.beginPath(); x.arc(150, 16, 10, Math.PI, 0); x.lineWidth = 5; x.strokeStyle = P.INK; x.stroke();
   P.grain(x, W2, H2, .6); return { c, info: { W: W2, H: H2, ax: 150, ay: 4 } }; })();
-const OILSKIN = (() => { const m = cardMesh(oilskinC.c, oilskinC.info).mesh; const g = new THREE.Group(); g.add(m); KITCHEN.g.add(g); g.position.copy(KITCHEN.pegs[E.opts.coat_peg ?? 2]).add(v(.03, .02, 0)); g.rotation.y = Math.PI / 2; g.scale.setScalar(1.2); return g; })();
+const OILSKIN = (() => { const m = cardMesh(oilskinC.c, oilskinC.info).mesh; const g = new THREE.Group(); g.add(m); KITCHEN.g.add(g); g.position.copy(KITCHEN.pegs[PEG]).add(v(.03, .02, 0)); g.rotation.y = Math.PI / 2; g.scale.setScalar(1.2); return g; })();
 const BEDROOM = room(v(40, 0, 400), 4.8, 2.6, 4.2);
 { const B = BEDROOM, S = B.g, bz = -B.d / 2;
   const R = mulberry(31);
@@ -119,7 +124,7 @@ const ghostC = (() => { const W2 = 300, H2 = 560, c = P.cv(W2 * 2, H2 * 2), x = 
   const pts = [[150, 14], [176, 30], [212, 44], [246, 110], [262, 330], [250, 520], [190, 548], [110, 548], [50, 520], [38, 330], [54, 110], [88, 44], [124, 30]];
   x.setLineDash([22, 14]); x.lineWidth = 9; x.strokeStyle = '#f4efe2'; x.lineJoin = 'round'; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.stroke();
   x.setLineDash([]); x.font = '120px "Lilita One"'; x.fillStyle = 'rgba(244,239,226,.9)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 150, 290); return new THREE.CanvasTexture(c); })();
-const ghosts = [0, 1, 2].filter(i => i !== (E.opts.coat_peg ?? 2)).map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.67, 1.26), new THREE.MeshBasicMaterial({ map: ghostC, transparent: true, depthWrite: false, opacity: 0 })); m.geometry.translate(0, -.6, 0); m.position.copy(KITCHEN.pegs[i]).add(v(.03, .02, 0)); m.rotation.y = Math.PI / 2; KITCHEN.g.add(m); return m; });
+const ghosts = [0, 1, 2].filter(i => i !== PEG).map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.67, 1.26), new THREE.MeshBasicMaterial({ map: ghostC, transparent: true, depthWrite: false, opacity: 0 })); m.geometry.translate(0, -.6, 0); m.position.copy(KITCHEN.pegs[i]).add(v(.03, .02, 0)); m.rotation.y = Math.PI / 2; KITCHEN.g.add(m); return m; });
 const K = KITCHEN, kz = 400, bz = 400;
 const lampOn = (k) => { K.oil.emissiveIntensity = 2.2 * k; K.oilLight.intensity = 3.2 * k; K.fire.emissiveIntensity = 1.6 * k; K.fireLight.intensity = 2.2 * k; };
 const views = {
