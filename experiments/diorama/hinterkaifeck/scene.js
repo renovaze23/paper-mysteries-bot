@@ -296,21 +296,21 @@ const K = [
   [0, v(-46, 5, 60), v(-33, -2.7, 34)],                 // the case file on the desk
   [2.4, v(-44, 8, 58), v(-31, -2.3, 33)],
   [6.2, v(-30, 21, 45), v(-4, 0, 6)],                   // up: the model farm in the snow
-  [9.2, v(-9, 6.5, 22), v(-.5, 1.2, 8.6)],              // down to the house
-  [11.6, v(-1.2, 3.6, 16.6), v(-.3, .75, 8.7)],        // the family at the door
-  [15.0, v(-1.5, 3.5, 16.2), v(-.6, .75, 8.6)],
-  [17.6, v(-5, 3.3, 16.6), v(-3.6, .8, 9.6)],          // with Andreas, along the trail
-  [20.6, v(-8.6, 3.2, 17), v(-6.4, .8, 10.6)],
-  [L.l4.t0, v(-7.0, 3.2, 15.0), v(-9.0, .8, 6.0)],    // he stops, lifts the lantern to the forest
-  [L.l4.t1 + .6, v(-9.0, 3.8, 10.4), v(-16, .5, -7)], // past him: the snow, no prints leading away
-  [E.houseOpen1[0] - .4, v(-3, 7.5, 20), v(-.5, 2.4, 5)],   // the whole house: its front folds down
-  [E.houseOpen1[1] + .2, v(-2, 5.6, 16.5), v(-1, 2, 5)],
+  [L.l2.t0 - .3, v(-9, 6.5, 22), v(-.5, 1.2, 8.6)],              // down to the house
+  [L.l2.t0 + 2.0, v(-1.2, 3.6, 16.6), v(-.3, .75, 8.7)],        // the family at the door
+  [L.l2.t1 - .2, v(-1.5, 3.5, 16.2), v(-.6, .75, 8.6)],
+  [L.l3.t0 + 1.2, v(-5, 3.3, 16.6), v(-3.6, .8, 9.6)],          // with Andreas, along the trail
+  [L.l3.t0 + 4.0, v(-8.6, 3.2, 17), v(-6.4, .8, 10.6)],
+  [L.l3.t1 + .1, v(-7.0, 3.2, 15.0), v(-9.0, .8, 6.0)],  // he stops, lifts the lantern to the forest
+  [L.l4.t1 + .1, v(-9.0, 3.8, 10.4), v(-16, .5, -7)], // past him: the snow, no prints leading away
+  [E.houseOpen1[0] - .1, v(-3, 7.5, 20), v(-.5, 2.4, 5)],   // the whole house: its front folds down
+  [E.houseOpen1[1] - .1, v(-2, 5.6, 16.5), v(-1, 2, 5)],
   [L.l5.t0 + .3, v(.4, 2.1, 9.6), v(-1.4, 1.35, 6.1)],  // in the hall: the key board, one hook bare
   [L.l5.t1 + .6, v(.2, 2.0, 9.2), v(-1.45, 1.35, 6.1)],
   [L.l6.t0 + .2, v(-3.0, 3.6, 13.2), v(-2.0, 2.6, 4.6)],  // they look up: footsteps overhead
   [E.atticSteps[0] + .2, v(-10.5, 6.4, 12.4), v(-5, 6.4, 4.2)],   // round the gable to the attic window: a shadow crosses it
-  [E.atticSteps[1] - .2, v(-12.4, 7.2, 8.0), v(-5, 6.9, 4)],
-  [L.l7.t0 + .2, v(5.5, 3.6, 18.5), v(-2.6, 1, 14.6)],   // the new maid comes through the gate
+  [E.atticSteps[0] + 1.7, v(-12.4, 7.2, 8.0), v(-5, 6.9, 4)],
+  [L.l7.t0 + 1.1, v(4.6, 3.5, 17.6), v(-2.4, 1.1, 12.4)],   // the new maid comes through the gate
   [L.l7.t1, v(3.6, 3.3, 15.6), v(-2.2, 1.1, 10.4)],
   [E.maidDoor[1] - .6, v(2.4, 3.6, 16.2), v(-.8, 1.3, 8.0)],   // in she goes; the door shuts
   [E.nightOpen[1] + .2, v(2.5, 6.2, 24), v(3, 2.8, 4)],      // that night: the house and the barn open
@@ -330,7 +330,7 @@ const K = [
   [L.l12.t0 + .4, v(7.6, 2.7, 10.6), v(7.8, 1.4, 4.2)],     // he was still there
   [L.l12.t1 + .2, v(7.7, 2.5, 9.6), v(7.85, 1.5, 4.25)],
   [E.allClose[0] - .1, v(7.5, 5, 16.5), v(7, 2, 4)],
-  [E.dawn[1], v(8, 6.4, 25), v(6, 2.4, 4)],                 // morning: it is all shut again
+  [E.allClose[1] + .2, v(8, 6.4, 25), v(6, 2.4, 4)],                 // morning: it is all shut again
   [E.barnDoor - .6, v(10.0, 3.0, 18.4), v(10.1, 2, 7)],   // the neighbours break in
   [L.l13.t1 + .2, v(10.6, 2.2, 12.6), v(11.6, .5, 3.5)],    // and find them
   [E.houseOpen2[1] - .4, v(4.4, 3.4, 13.4), v(2.6, 1.4, 5.2)],

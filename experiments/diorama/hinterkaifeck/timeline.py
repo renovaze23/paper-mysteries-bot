@@ -7,7 +7,7 @@ import json, math, os
 here = os.path.dirname(os.path.abspath(__file__))
 W = {r['id']: r for r in json.load(open(os.path.join(here, 'voice/words.json')))}
 START = 2.6
-GAP = {'l1': 1.6, 'l2': 1.2, 'l3': .8, 'l4': 4.4, 'l5': 2.2, 'l6': 2.6, 'l9': 3.0, 'l10': 2.6, 'l11': 1.4, 'l12': 3.6, 'l13': 1.8, 'l14': 2.8}
+GAP = {'l1': 1.0, 'l2': .8, 'l3': .5, 'l4': 3.4, 'l5': 1.4, 'l6': 2.0, 'l9': 2.2, 'l10': 1.8, 'l11': 1.0, 'l12': 3.2, 'l13': 1.6, 'l14': 2.2}
 STRIDE = .62   # one step, in model units
 def walk(who, t0, pts, speed, prints=True):
     d = sum(math.dist(a, b) for a, b in zip(pts, pts[1:])); t1 = t0 + d / speed
@@ -25,26 +25,26 @@ word = lambda lid, w: next(x['t0'] for x in L[lid]['words'] if x['w'].lower().st
 
 for lid in ['l1', 'l2', 'l3', 'l4']: place(lid)
 walks.append(walk('andreas', L['l3']['t0'] - 1.2, [[-1.6, 9.0], [-7.0, 11.0]], 1.0))
-E['houseOpen1'] = [L['l4']['t1'] + 2.3, L['l4']['t1'] + 3.9]          # back at the house, its front folds down: the rooms inside
+E['houseOpen1'] = [L['l4']['t1'] + 1.5, L['l4']['t1'] + 3.0]          # back at the house, its front folds down: the rooms inside
 for lid in ['l5', 'l6']: place(lid)
 E['atticSteps'] = [L['l6']['t1'] - .3, L['l6']['t1'] + 2.3]           # thumps overhead, a shadow crossing the attic window
 E['houseClose1'] = [L['l6']['t1'] + .3, L['l6']['t1'] + 1.9]
 place('l7')
-maid = walk('maria', L['l7']['t0'] - 1.0, [[-3.4, 15.8], [-2.1, 9.9]], 1.1)
-maid_in = walk('maria_in', maid['t1'] + .2, [[-2.1, 9.9], [-1.18, 7.04]], 1.0)
+maid = walk('maria', L['l7']['t0'] - 1.6, [[-3.4, 15.8], [-2.1, 9.9]], 1.3)
+maid_in = walk('maria_in', maid['t1'] + .1, [[-2.1, 9.9], [-1.18, 7.04]], 1.2)
 walks += [maid, maid_in]
 E['maidDoor'] = [maid_in['t0'] - .5, maid_in['t1'] + .5]               # the front door opens for the maid and shuts behind her
 E['nightOpen'] = [maid_in['t1'] + .6, maid_in['t1'] + 2.2]             # that night: house and barn fronts both fold down
 t = E['nightOpen'][1] + .5; place('l8')
 # the family, one at a time, from the living room through the door into the barn, past the cows, behind the hay
 HAY = [12.0, 1.5]
-lure = [walk('andreas_barn', L['l8']['t0'] + .5, [[2.6, 4.7], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], HAY], 1.6, False),
-        walk('cazilia_barn', L['l8']['t0'] + 3.3, [[1.5, 4.2], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], [HAY[0] - .4, HAY[1]]], 1.6, False),
-        walk('viktoria_barn', L['l8']['t0'] + 6.1, [[3.1, 5.3], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], [HAY[0] + .4, HAY[1]]], 1.6, False)]
+lure = [walk('andreas_barn', L['l8']['t0'] + .4, [[2.6, 4.7], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], HAY], 1.9, False),
+        walk('cazilia_barn', L['l8']['t0'] + 2.8, [[1.5, 4.2], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], [HAY[0] - .4, HAY[1]]], 1.9, False),
+        walk('viktoria_barn', L['l8']['t0'] + 5.2, [[3.1, 5.3], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], [HAY[0] + .4, HAY[1]]], 1.9, False)]
 walks += lure
 E['blows'] = [[round(w['t1'] + .3, 3), round(w['t1'] + .85, 3)] for w in lure]   # behind the hay: two blows each, and the fall
 E['lightsOut'] = E['blows'][-1][1] + .6                                 # the living-room lamp, then the house windows, go out
-t = E['blows'][-1][1] + 1.6; place('l9')
+t = E['blows'][-1][1] + 1.2; place('l9')
 place('l10')
 E['maidKilled'] = word('l10', 'killed')                                # the maid's candle goes out; a blow in the dark
 for lid in ['l11', 'l12']: place(lid)
@@ -55,7 +55,7 @@ place('l13')
 E['barnDoor'] = word('l13', 'broke')                                   # the neighbours force the barn door
 E['houseOpen2'] = [L['l13']['t1'] + .3, L['l13']['t1'] + 1.9]         # the house opens once more: their money, untouched
 for lid in ['l14', 'l15']: place(lid)
-dur = round(L['l15']['t1'] + 3.8, 2)
+dur = round(L['l15']['t1'] + 3.4, 2)
 r3 = lambda v: round(v, 3) if isinstance(v, float) else [r3(x) for x in v] if isinstance(v, list) else v
 E = {k: r3(v) for k, v in E.items()}
 json.dump({'dur': dur, 'ev': E, 'lines': lines, 'walks': walks}, open(os.path.join(here, 'timeline.json'), 'w'), indent=1)
