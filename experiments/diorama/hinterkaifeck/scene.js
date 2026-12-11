@@ -322,11 +322,14 @@ const K = [
   [L.l10.t0 + .4, v(11.4, 5.0, 10.4), v(11.6, .1, 3.4)],
   [E.maidKilled - .9, v(2.6, 4.5, 10.6), v(2.4, 3.7, 3.6)], // up to the maid's room, her candle
   [Wd('l10', 'child') - .5, v(2.2, 4.6, 10.4), v(2.2, 3.6, 3.6)],
-  [Wd('l10', 'child') + .5, v(-1.3, 4.4, 9.4), v(-2.0, 3.4, 2.8)],
+  [Wd('l10', 'child'), v(.5, 4.5, 15.5), v(.1, 3.4, 3.2)],     // back out of the open front, past the partition
+  [Wd('l10', 'child') + .6, v(-1.3, 4.4, 9.4), v(-2.0, 3.4, 2.8)],
   [L.l10.t1 + .8, v(-1.5, 4.3, 9.0), v(-2.0, 3.35, 2.8)],   // the child's cot
   [L.l11.t0 + .4, v(-3.4, 2.4, 9.0), v(-3.9, .9, 2.6)],     // the days after: the stove kept burning
-  [L.l11.t0 + 2.4, v(-2.8, 2.3, 8.8), v(-3.25, .95, 4.2)],  // bread eaten from
-  [L.l11.t1 + .2, v(6.4, 3.0, 12.6), v(6.8, .9, 3.6)],      // the cows fed
+  [Wd('l11', 'ate') - .1, v(-2.8, 2.3, 8.8), v(-3.25, .95, 4.2)],  // bread eaten from
+  [Wd('l11', 'kitchen') + .2, v(-2.6, 2.6, 10.6), v(-3.2, 1.0, 4.2)],
+  [Wd('l11', 'fed') - .05, v(1.6, 3.4, 16.0), v(2.2, 1.3, 4.0)],      // out of the kitchen, along the open front
+  [Wd('l11', 'animals') + .5, v(6.4, 3.0, 12.6), v(6.8, .9, 3.6)],      // the cows fed
   [L.l12.t0 + .4, v(7.6, 2.7, 10.6), v(7.8, 1.4, 4.2)],     // he was still there
   [L.l12.t1 + .2, v(7.7, 2.5, 9.6), v(7.85, 1.5, 4.25)],
   [E.allClose[0] - .1, v(7.5, 5, 16.5), v(7, 2, 4)],

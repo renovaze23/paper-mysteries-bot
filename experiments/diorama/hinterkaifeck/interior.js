@@ -3,6 +3,7 @@
 // barn); upper floor: Viktoria's bedroom with the little boy's cot (west), the maid's room (east). Barn (x 4..16): hay,
 // stalls with cows, a lantern on the beam. build() returns the pieces the story moves: lights, fire, bread, blood, cows.
 import * as THREE from 'three';
+let iseed = 23; const irnd = () => ((iseed = (iseed * 16807) % 2147483647) - 1) / 2147483646;   // seeded: identical textures in every render chunk
 
 export const FLOOR2 = 2.87;   // top of the upper floor
 
@@ -12,13 +13,13 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
 // planks for floors and the barn, a little worn
 const planks = (base, n = 6) => canvasTex(512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < n; i++) { const y = i * h / n; g.fillStyle = `rgba(0,0,0,${.05 + (i % 3) * .03})`; g.fillRect(0, y, w, h / n);
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, y, w, 3); for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(20,10,4,${.05 + Math.random() * .08})`; g.fillRect(Math.random() * w, y + Math.random() * h / n, 40 + Math.random() * 120, 1.5); } } });
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, y, w, 3); for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(20,10,4,${.05 + irnd() * .08})`; g.fillRect(irnd() * w, y + irnd() * h / n, 40 + irnd() * 120, 1.5); } } });
 
 // a dark, glossy, uneven stain; grown by scaling its mesh
 const bloodTex = canvasTex(256, 256, (g, w, h) => { g.filter = 'blur(3px)';
-  for (let i = 0; i < 26; i++) { const r = 18 + Math.random() * 46, a = Math.random() * Math.PI * 2, d = Math.random() * 70;
-    g.fillStyle = `rgba(${70 + Math.random() * 30},${4 + Math.random() * 6},${6 + Math.random() * 6},1)`;
-    g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, r, r * (.6 + Math.random() * .4), a, 0, Math.PI * 2); g.fill(); } });
+  for (let i = 0; i < 26; i++) { const r = 18 + irnd() * 46, a = irnd() * Math.PI * 2, d = irnd() * 70;
+    g.fillStyle = `rgba(${70 + irnd() * 30},${4 + irnd() * 6},${6 + irnd() * 6},1)`;
+    g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, r, r * (.6 + irnd() * .4), a, 0, Math.PI * 2); g.fill(); } });
 // the alpha of the stain comes from its red channel: build a proper mask once
 const bloodMask = canvasTex(256, 256, (g) => { g.drawImage(bloodTex.image, 0, 0); const d = g.getImageData(0, 0, 256, 256); for (let i = 0; i < d.data.length; i += 4) { const a = d.data[i + 3]; d.data[i] = d.data[i + 1] = d.data[i + 2] = a; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); });
 
@@ -72,7 +73,7 @@ export function build({ add, mat, farm, scene }) {
   F.kitchenL = new THREE.PointLight('#ffb067', 0, 7, 1.6); F.kitchenL.position.set(-3.3, 2.3, 4.6); farm.add(F.kitchenL);
   // ---- hall: the key board on the wall by the front door, one hook bare
   { const t = canvasTex(512, 224, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6b4a30'); gr.addColorStop(1, '#4f3420'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(30,18,10,${.08 + .1 * Math.random()})`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); const y = Math.random() * h; g.moveTo(0, y); g.bezierCurveTo(170, y + 6, 340, y - 6, w, y + 3); g.stroke(); }
+      for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(30,18,10,${.08 + .1 * irnd()})`; g.lineWidth = 1 + irnd() * 2; g.beginPath(); const y = irnd() * h; g.moveTo(0, y); g.bezierCurveTo(170, y + 6, 340, y - 6, w, y + 3); g.stroke(); }
       g.save(); g.translate(318, 52); g.fillStyle = 'rgba(160,120,80,.5)'; g.filter = 'blur(1.5px)';      // where the missing key used to hang
       g.beginPath(); g.arc(0, 26, 22, 0, Math.PI * 2); g.fill(); g.fillRect(-7, 40, 14, 108); g.fillRect(-7, 128, 30, 12); g.fillRect(-7, 108, 24, 10); g.restore();
       g.strokeStyle = '#2b1a10'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); });
