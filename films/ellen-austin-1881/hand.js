@@ -5,7 +5,11 @@
 // editing: a snap punch-in on the word that lands each beat
 const PUNCH = { crew_vanish: ['vanished', .16], captain_shock: ['gone', .2], captain_storm: ['lost', .12], captain_fine: ['missing', .12], spyglass_end: ['aboard', .14] };
 // the picture gate should read a punch-in as a move, not a cut
-export function moves(s) { const p = PUNCH[s.hand]; return p ? [s.atW(p[0]) - .04, s.atW(p[0]) + .12] : []; }
+export function moves(s) { const p = PUNCH[s.hand], m = p ? [s.atW(p[0]) - .04, s.atW(p[0]) + .12] : [];
+  if (s.hand === 'spyglass_view') { const d = (s.t1 - s.t0) / 3; for (let k = 0; k <= 8; k++) m.push(s.t0 + d * k / 8); }   // the glass irises open
+  if (s.hand === 'storm_hit') { const w = s.atW('storm'); for (let k = -8; k <= 6; k++) m.push(w + k * .05); }   // the lightning's double flash
+  if (s.hand === 'never_seen') { const w = s.atW('never'); for (let k = -4; k <= 8; k++) m.push(w + k * .1); }   // the shimmer on "never"
+  return m; }
 export function setup(X) {
   const { THREE, camera, SETS, RIG, v, lerp, clamp, twos, walk, P: TP } = X, P = X.E0.P;
   const O = SETS.open_sea, SHIP = O.SHIP, OTHER = O.OTHER, BOAT = O.BOAT, M = SETS.manor;

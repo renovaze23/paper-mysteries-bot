@@ -28,7 +28,7 @@ shot('l2', None, SEA, 'deck', [s1(spot='a', emo='calm', action='stand', vanish_w
      s3(spot='c', emo='calm', action='stand', vanish_word='vanished')], hand='crew_vanish', mood='day', sfx=[{'type': 'shimmer', 'word': 'vanished'}])
 # l3 the title of the legend; the Atlantic
 shot('l3', None, SEA, 'two_ships', [], hand='ellen_wide', mood='day')
-shot('l3', 'The', SEA, 'ship_aerial', [], mood='day', overlay={'type': 'map', 'lat': 46, 'lon': -38, 'span': 60, 'label': 'The Atlantic, 1881', 'sea': 'Atlantic Ocean'})
+shot('l3', 'The#3', SEA, 'ship_aerial', [], mood='day', overlay={'type': 'map', 'lat': 46, 'lon': -38, 'span': 60, 'label': 'The Atlantic, 1881', 'sea': 'Atlantic Ocean'})
 # l4 the perfect derelict
 shot('l4', None, SEA, 'ship_wide', [], hand='derelict_perfect', mood='day')
 shot('l4', 'Sails', SEA, 'deck', [], hand='sails_up', mood='day')
