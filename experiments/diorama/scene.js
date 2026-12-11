@@ -127,24 +127,33 @@ const cars = [[car('#e53935'), .0, .045], [car('#1e88e5'), .5, .035], [car('#fdd
 const people = []; for (let i = 0; i < 9; i++) { const g = new THREE.Group(); g.position.set(2 + rnd() * 6, 0, 5 + rnd() * 3); scene.add(g);
   add(new THREE.CapsuleGeometry(.14, .35, 4, 8), mat(walls[i % 6]), 0, .33, 0, g); add(new THREE.SphereGeometry(.12, 8, 8), mat('#f1c27d'), 0, .72, 0, g); people.push([g, rnd() * 6]); }
 
-// ---------- post: tilt-shift (blur grows away from a band across the middle), a little extra colour, a vignette ----------
+// ---------- post: depth of field like a macro lens (blur grows with distance from the focus point, so the whole subject
+// stays sharp wherever it sits on screen), a little extra colour, a light vignette ----------
+const base = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+base.depthTexture = new THREE.DepthTexture(W, H); base.depthTexture.type = THREE.FloatType;
 const composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(W, H);
-composer.addPass(new RenderPass(scene, camera));
-const TILT = { uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2(1, 0) }, focus: { value: .5 }, band: { value: .1 }, amt: { value: 1 }, res: { value: new THREE.Vector2(W, H) } },
+const DOF = (first, dir) => ({ uniforms: { tDiffuse: { value: null }, tColor: { value: base.texture }, tDepth: { value: base.depthTexture }, first: { value: first },
+    dir: { value: new THREE.Vector2(...dir) }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 20 }, maxR: { value: 5 }, near: { value: camera.near }, far: { value: camera.far } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 dir, res; uniform float focus, band, amt; varying vec2 vUv;
-    void main(){ float r = amt * 9. * smoothstep(band, band + .32, abs(vUv.y - focus)); vec4 s = vec4(0.); float tw = 0.;
-      for (int i = -6; i <= 6; i++) { float f = float(i); float w = exp(-f*f/18.); s += texture2D(tDiffuse, vUv + dir * f * r / res / 2.) * w; tw += w; }
-      gl_FragColor = s / tw; }` };
-const tiltH = new ShaderPass(TILT), tiltV = new ShaderPass(TILT); tiltV.uniforms.dir.value.set(0, 1);
-const tiltH2 = new ShaderPass(TILT), tiltV2 = new ShaderPass(TILT); tiltV2.uniforms.dir.value.set(0, 1);
-for (const p of [tiltH, tiltV, tiltH2, tiltV2]) composer.addPass(p);
+  fragmentShader: `#include <packing>
+    uniform sampler2D tDiffuse, tColor, tDepth; uniform float first, focus, maxR, near, far; uniform vec2 dir, res; varying vec2 vUv;
+    vec4 src(vec2 u){ return first > .5 ? texture2D(tColor, u) : texture2D(tDiffuse, u); }
+    float coc(vec2 u){ float z = -perspectiveDepthToViewZ(texture2D(tDepth, u).x, near, far); return maxR * smoothstep(.06, .45, abs(z - focus) / focus); }
+    void main(){ float r = coc(vUv); if (r < .3) { gl_FragColor = src(vUv); return; }
+      vec4 s = vec4(0.); float tw = 0.;
+      for (int i = -6; i <= 6; i++) { float f = float(i); vec2 o = dir * f * r / 6. / res; float w = exp(-f*f/18.);
+        w *= clamp(coc(vUv + o) / max(r, .01) + .15, 0., 1.);   // a sharp subject does not bleed into its blurred surroundings
+        s += src(vUv + o) * w; tw += w; }
+      gl_FragColor = s / tw; }` });
+const dofH = new ShaderPass(DOF(1, [1, 0]), 'tUnused'), dofV = new ShaderPass(DOF(0, [0, 1]));
+for (const p of [dofH, dofV]) { p.uniforms.tColor.value = base.texture; p.uniforms.tDepth.value = base.depthTexture; }   // ShaderPass cannot copy these
+composer.addPass(dofH); composer.addPass(dofV);
 composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
   fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv);
-    float l = dot(c.rgb, vec3(.299,.587,.114)); c.rgb = mix(vec3(l), c.rgb, 1.25);
-    float d = distance(vUv, vec2(.5)); c.rgb *= 1. - .35 * smoothstep(.35, .85, d); gl_FragColor = c; }` }));
+    float l = dot(c.rgb, vec3(.299,.587,.114)); c.rgb = mix(vec3(l), c.rgb, 1.2);
+    float d = distance(vUv, vec2(.5)); c.rgb *= 1. - .2 * smoothstep(.45, .9, d); gl_FragColor = c; }` }));
 
 // ---------- the one continuous camera move ----------
 // high above the table (it is a model on a desk) -> down over the river and bridge -> along the road into the square -> up to the windmill
@@ -156,13 +165,15 @@ const smooth = x => x * x * (3 - 2 * x);
 window.DUR = DUR;
 window.render = t => {
   const u = .08 * (t / DUR) + .92 * ease(t / DUR);
-  camera.position.copy(camPath.getPoint(u)); camera.lookAt(lookPath.getPoint(u));
-  // focus band widens when the camera is high (the whole board reads), tightens close in
-  const k = smooth(Math.min(1, t / 3)); for (const p of [tiltH, tiltV, tiltH2, tiltV2]) { p.uniforms.amt.value = .55 + .45 * k; p.uniforms.band.value = .16 - .08 * k; p.uniforms.focus.value = .48; }
+  camera.position.copy(camPath.getPoint(u)); camera.lookAt(lookPath.getPoint(u)); camera.updateMatrixWorld();
+  // focus on what the camera looks at; a little more blur when close in (a macro lens has less depth of field)
+  const look = lookPath.getPoint(u), fd = camera.position.distanceTo(look);
+  for (const p of [dofH, dofV]) { p.uniforms.focus.value = fd; p.uniforms.maxR.value = 4 + 3 * smooth(Math.min(1, t / 4)); }
   for (const [g, u0, sp] of cars) { const a = (u0 + t * sp) % 1, p = roadCurve.getPointAt(a), tg = roadCurve.getTangentAt(a), n = v(-tg.z, 0, tg.x).multiplyScalar(.65);
     g.position.set(p.x + n.x, 0, p.z + n.z); g.rotation.y = Math.atan2(tg.x, tg.z); }
   blades.rotation.z = -t * 1.3;
   for (const [g, ph] of people) { g.position.y = Math.abs(Math.sin(t * 6 + ph)) * .06; }
+  renderer.setRenderTarget(base); renderer.render(scene, camera); renderer.setRenderTarget(null);
   composer.render();
 };
 window.READY = true;
