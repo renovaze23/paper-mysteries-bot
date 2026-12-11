@@ -1,5 +1,5 @@
-# Sound effects and a music-box motif for the teaser, made from scratch (no samples): snow footsteps along the trail, thumps in
-# the attic, the stove crackling when the chimney smokes. Writes fx.wav (48 kHz stereo) on the timeline in timeline.json.
+# Sound effects and a music-box motif for the teaser, made from scratch (no samples): footsteps in the snow and on floorboards,
+# thumps in the attic, doors, the model's fronts folding, the blows, the barn door broken in, the stove kept burning. Writes fx.wav (48 kHz stereo) on the timeline in timeline.json.
 import json, os, wave
 import numpy as np
 here = os.path.dirname(os.path.abspath(__file__)); TL = json.load(open(os.path.join(here, 'timeline.json')))
@@ -22,44 +22,78 @@ def reverb(x, secs=1.4, wet=.35):
     m = len(x) + n; F = 1 << (m - 1).bit_length(); y = np.fft.irfft(np.fft.rfft(x, F) * np.fft.rfft(ir, F), F)[:len(x)]
     return x * (1 - wet) + y * wet
 
-# footsteps in the snow while the camera follows the trail: a crunch = filtered noise grains under a short envelope
-# each crunch lands where the puppet's foot is planted (half a stride after each step start), so sound and picture agree
+E = TL['ev']
+# footsteps: a crunch in the snow outside, a knock on floorboards indoors (the walks that leave no prints)
+# each lands where the puppet's foot is planted (half a stride after each step start), so sound and picture agree
 for wk in TL['walks']:
     half = wk['stride'] / wk['speed'] / 2
     for k, t in enumerate(wk['steps']):
         if t + half > wk['t1']: break
-        n = int(.2 * SR); g = rng.standard_normal(n) * (rng.random(n) < .35)
-        s = hp(onepole_lp(g, 3800), 500) * env(n, .006, .06) + onepole_lp(rng.standard_normal(n), 300) * env(n, .004, .03) * .6
-        put(s / (np.abs(s).max() + 1e-9), t + half, pan=(-.25 if k % 2 else .25), gain={'andreas': .16, 'unseen': .09}.get(wk['who'], .12))
+        if wk['prints']:
+            n = int(.2 * SR); g = rng.standard_normal(n) * (rng.random(n) < .35)
+            s = hp(onepole_lp(g, 3800), 500) * env(n, .006, .06) + onepole_lp(rng.standard_normal(n), 300) * env(n, .004, .03) * .6
+            put(s / (np.abs(s).max() + 1e-9), t + half, pan=(-.25 if k % 2 else .25), gain={'andreas': .16}.get(wk['who'], .12))
+        else:
+            n = int(.18 * SR); tt = np.arange(n) / SR
+            s = np.sin(2 * np.pi * (150 + 20 * (k % 3)) * tt) * np.exp(-tt * 38) + onepole_lp(rng.standard_normal(n), 900) * env(n, .001, .02) * 1.5
+            put(s / np.abs(s).max(), t + half, pan=(-.2 if k % 2 else .2), gain=.10)
 
-# footsteps in the attic: heavy, slow, muffled thumps over the line "the family heard footsteps in the attic", then a creak
-w = next(x for x in L['l6']['words'] if x['w'].startswith('footsteps'))
-for j, dt in enumerate([.05, .8, 1.55, 2.35]):
+# footsteps in the attic: heavy, slow, muffled thumps while the shadow crosses the window, then a creak
+for j, dt in enumerate([.05, .75, 1.45, 2.15]):
     n = int(.5 * SR); tt = np.arange(n) / SR
     s = np.sin(2 * np.pi * 58 * tt) * np.exp(-tt * 11) + onepole_lp(rng.standard_normal(n), 180) * env(n, .003, .05) * 3
-    put(s / np.abs(s).max(), w['t0'] + dt, pan=-.3 + j * .2, gain=.42)
+    put(s / np.abs(s).max(), E['atticSteps'][0] + dt, pan=-.3 + j * .2, gain=.42)
 n = int(.6 * SR); tt = np.arange(n) / SR; f = 330 - 60 * tt
 creak = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 34 * tt))) * env(n, .05, .25)
-put(onepole_lp(creak, 1500), w['t0'] + 2.9, pan=-.4, gain=.07)
+put(onepole_lp(creak, 1500), E['atticSteps'][1] + .3, pan=-.4, gain=.07)
 
-# the front door: a long hinge creak as it opens (same instants as scene.js), and a low thud with a latch click as it shuts
-d0 = TL['night']
-n = int(.9 * SR); tt = np.arange(n) / SR; f = 210 + 90 * np.sin(tt * 3.1) - 40 * tt
-hinge = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.55 + .45 * np.sign(np.sin(2 * np.pi * (22 + 9 * tt) * tt))) * env(n, .08, .3)
-put(onepole_lp(hinge, 1800), d0, pan=-.15, gain=.05)
-n = int(.6 * SR); tt = np.arange(n) / SR
-thud = np.sin(2 * np.pi * 70 * tt) * np.exp(-tt * 14) + onepole_lp(rng.standard_normal(n), 260) * env(n, .002, .06) * 2.5
-put(thud / np.abs(thud).max(), TL['night'] + 5.05, pan=-.15, gain=.32)
-n = int(.03 * SR); put(hp(rng.standard_normal(n), 2500) * env(n, .0005, .006), TL['night'] + 5.12, pan=-.15, gain=.08)
-# the six markers set down in the snow: a soft wooden tap each
-w6 = next(x for x in L['l8']['words'] if x['w'].startswith('six'))['t0']
-for i in range(6):
+def hinge_creak(t, pan, gain, dur=.9, f0=210):
+    n = int(dur * SR); tt = np.arange(n) / SR; f = f0 + 90 * np.sin(tt * 3.1) - 40 * tt
+    h = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.55 + .45 * np.sign(np.sin(2 * np.pi * (22 + 9 * tt) * tt))) * env(n, .08, dur / 3)
+    put(onepole_lp(h, 1800), t, pan=pan, gain=gain)
+def thud(t, pan, gain, f0=70):
+    n = int(.6 * SR); tt = np.arange(n) / SR
+    s = np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 14) + onepole_lp(rng.standard_normal(n), 260) * env(n, .002, .06) * 2.5
+    put(s / np.abs(s).max(), t, pan=pan, gain=gain)
+
+# the front door, as the maid goes in: a long hinge creak as it opens, a low thud and a latch click as it shuts
+hinge_creak(E['maidDoor'][0], -.15, .05)
+thud(E['maidDoor'][1] - .05, -.15, .32)
+n = int(.03 * SR); put(hp(rng.standard_normal(n), 2500) * env(n, .0005, .006), E['maidDoor'][1] + .02, pan=-.15, gain=.08)
+
+# the model's fronts folding down and up again: a dry wooden creak, a soft knock as each comes to rest
+for k in ['houseOpen1', 'houseClose1', 'nightOpen', 'allClose', 'houseOpen2']:
+    t0, t1 = E[k]; hinge_creak(t0 + .1, 0, .025, dur=t1 - t0, f0=150); thud(t1 - .05, 0, .16, f0=95)
+
+# the blows: a heavy dull strike with a crack in it, in the barn's own echo; the body going down in the straw
+def blow(t, pan, gain):
+    n = int(.8 * SR); tt = np.arange(n) / SR
+    s = np.sin(2 * np.pi * (55 + 45 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 9) + hp(rng.standard_normal(n), 1800) * env(n, .0005, .012) * .8 \
+        + onepole_lp(rng.standard_normal(n), 700) * env(n, .001, .05) * 1.6
+    s = reverb(s / np.abs(s).max(), .9, .28); put(s / np.abs(s).max(), t, pan=pan, gain=gain)
+def fall(t, pan, gain):
+    n = int(.5 * SR); tt = np.arange(n) / SR
+    s = np.sin(2 * np.pi * 48 * tt) * np.exp(-tt * 10) + onepole_lp(rng.standard_normal(n), 1200) * env(n, .004, .09) * 1.2
+    put(s / np.abs(s).max(), t, pan=pan, gain=gain)
+for b0, b1 in E['blows']:
+    blow(b0, .35, .55); fall(b0 + .3, .35, .28); blow(b1, .3, .45)
+blow(E['maidKilled'] + .05, .15, .5); fall(E['maidKilled'] + .38, .15, .26)
+
+# the evidence markers set down one by one: a soft wooden tap each (the same instants as scene.js)
+wd = lambda lid, w: next(x for x in L[lid]['words'] if x['w'].lower().startswith(w))['t0']
+for i, t in enumerate([L['l9']['t0'] + .2 + i * .25 for i in range(4)] + [wd('l10', 'maid') + .2, wd('l10', 'child') + .1]):
     n = int(.12 * SR); tt = np.arange(n) / SR
     tap = (np.sin(2 * np.pi * 820 * tt) * .6 + np.sin(2 * np.pi * 1340 * tt) * .3) * np.exp(-tt * 55) + hp(rng.standard_normal(n), 1200) * env(n, .0005, .01) * .3
-    put(tap, w6 + i * .2 + .05, pan=-.3 + i * .12, gain=.06)
+    put(tap, t + .05, pan=-.3 + i * .12, gain=.06)
 
-# the stove crackling while the chimney smokes
-t0, t1 = L['l9']['t0'] - .3, L['l10']['t1'] + 1.0; t = t0
+# the neighbours break the barn door in: a splintering crack and a boom as it swings into the wall
+n = int(1.2 * SR); tt = np.arange(n) / SR
+crash = np.sin(2 * np.pi * 45 * tt) * np.exp(-tt * 6) + hp(rng.standard_normal(n), 1400) * env(n, .001, .08) * 1.1 + onepole_lp(rng.standard_normal(n), 500) * env(n, .002, .25) * 1.2
+crash = reverb(crash / np.abs(crash).max(), 1.2, .3); put(crash / np.abs(crash).max(), E['barnDoor'], pan=.1, gain=.55)
+thud(E['barnDoor'] + .42, .25, .25, f0=60)
+
+# the stove crackling in the days the killer kept it burning
+t0, t1 = L['l11']['t0'] - 1.0, L['l12']['t1'] + .5; t = t0
 while t < t1:
     n = int(.02 * SR); s = hp(rng.standard_normal(n), 1500) * env(n, .0005, .003)
     put(s, t, pan=rng.uniform(-.5, .5), gain=.05 + .05 * rng.random()); t += rng.exponential(.12)
@@ -71,7 +105,7 @@ def note(freq, dur=2.4):
 A5, B5, C6, D6, E6, G5 = 880, 987.77, 1046.5, 1174.66, 1318.5, 783.99
 mb = np.zeros((N, 2)); keep = out; out = mb
 for i, f in enumerate([A5, C6, E6, D6, C6, B5, A5]): put(note(f), .9 + i * .72, pan=(-.3 if i % 2 else .3), gain=.07)
-for i, f in enumerate([A5, C6, B5, G5, A5]): put(note(f, 3.2), L['l11']['t0'] + .2 + i * .95, pan=(-.3 if i % 2 else .3), gain=.06)
+for i, f in enumerate([A5, C6, B5, G5, A5]): put(note(f, 3.2), L['l15']['t0'] + .2 + i * .95, pan=(-.3 if i % 2 else .3), gain=.06)
 out = keep + np.stack([reverb(mb[:, 0]), reverb(mb[:, 1])], 1)
 
 out = np.clip(out, -1, 1)
