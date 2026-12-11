@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CAST, piece } from '../characters/cast.js';
 
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1920);
@@ -153,6 +154,20 @@ const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THR
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
   scene.add(new THREE.Points(snowG, new THREE.PointsMaterial({ size: .32, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: '#ffffff', opacity: .9 }))); }
 
+// ---------- the people: 2.5D cut-out figures, standing in the snow (no base) ----------
+const FS_ = .82, F = CAST.map(c => { const p = piece(c, { base: false }); p.scale.setScalar(FS_); p.visible = false; scene.add(p); return p; });
+const [andreas, cazilia, viktoria, maria, georg, stranger] = F;
+function setFig(f, x, z, op, turn = -.3, away = false) {
+  f.visible = op > .01; if (!f.visible) return;
+  f.position.set(x, -.14 * FS_, z);
+  f.rotation.y = away ? Math.PI + turn : Math.atan2(camera.position.x - x, camera.position.z - z) + turn;   // face the camera, a little turned to show the layers
+  for (const m of f.userData.mats) { m.transparent = op < .999; m.opacity = op; m.depthWrite = op > .5; } }
+// the lantern Andreas carries: a real light on the snow
+const lantern = new THREE.PointLight('#ffb25c', 0, 9, 1.6); lantern.castShadow = false; scene.add(lantern);
+const LANTERN_AT = new THREE.Vector3(.218, .958, .14);   // the lantern's place on the figure (its frame, before scaling)
+// a cold rim on the stranger, so he reads against the dark
+const strangerRim = new THREE.SpotLight('#9fb4e8', 0, 14, .35, .8, 1.5); scene.add(strangerRim, strangerRim.target);
+
 // ---------- chimney smoke ----------
 const puffs = []; for (let i = 0; i < 14; i++) { const m = new THREE.MeshStandardMaterial({ color: '#c9cdd4', transparent: true, opacity: 0, depthWrite: false, roughness: 1 });
   const p = new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 1), m); scene.add(p); puffs.push(p); }
@@ -188,18 +203,20 @@ composer.addPass(grade);
 // ---------- the one continuous camera move, keyed to the narration ----------
 const K = [
   [0, v(-46, 5, 60), v(-33, -2.7, 34)],                            // the case file on the desk
-  [L.l1.t0 + 2.6, v(-38, 26, 54), v(-6, 0, 4)],                     // up: the model farm in the snow
+  [L.l1.t0 + 1.6, v(-36, 24, 52), v(-6, 0, 4)],                     // up: the model farm in the snow
+  [L.l1.t0 + 4.0, v(-4.5, 5.4, 21), v(2.4, 1.2, 9.6)],                // the family at their door
   [L.l1.t1 + .3, v(-32, 17, 22), v(-18, 0, -12)],                   // to the forest edge, where the trail begins
   [(L.l2.t0 + L.l2.t1) / 2 + .6, v(-27, 12, 14), v(-11, 0, 1.5)],    // along the footprints
   [L.l2.t1 + .1, v(-14, 8, 21), v(-3.5, 0, 8.8)],                   // they reach the door
   [L.l3.t1 + .4, v(-5, 7.5, 21), v(-15, 0, -6)],                    // turn back: no prints leading away
   [(L.l4.t0 + L.l4.t1) / 2, v(-18, 9, 10), v(-5, 6.4, 4)],          // round to the west gable
   [L.l4.t1, v(-14, 9.6, 6.5), v(-5, 6.9, 4)],                       // the attic window
-  [(L.l5.t0 + L.l5.t1) / 2 + .4, v(-12, 25, 32), v(3, 2, 3)],       // up and back: the lights go out
+  [L.l5.t0 + 1.9, v(-3.5, 5.2, 20.5), v(2.2, 1.1, 9.8)],               // the four in front of the house: the lights go out
   [L.l5.t1 + .6, v(-1, 22, 31), v(4, 3, 3)],
   [(L.l6.t0 + L.l6.t1) / 2 + .5, v(12, 15, 23), v(2, 7, 3)],        // the chimney smokes, the barn
-  [L.l7.t0, v(-10, 12.5, 14), v(-5, 6.9, 4)],                       // back to the attic: a light
-  [L.l7.t1 + .7, v(-11, 10.5, 9), v(-5, 6.9, 4)],
+  [L.l7.t0, v(-18, 7.5, 13), v(-6.5, 3.7, 3.5)],                    // back to the attic: a light, and someone below it
+  [L.l7.t1 + .7, v(-17, 6.5, 10), v(-6.6, 3.3, 3.3)],
+  [L.l8.t0 + 1.4, v(-4, 3.4, 26), v(-1.2, .9, 19)],                   // the inspector at the fence, looking at the farm
   [DUR, v(-54, 46, 66), v(0, 0, 2)],                                // pull away into the dark
 ];
 const camC = new THREE.CatmullRomCurve3(K.map(k => k[1]), false, 'centripetal'), lookC = new THREE.CatmullRomCurve3(K.map(k => k[2]), false, 'centripetal');
@@ -239,7 +256,7 @@ window.frame = t => {
   camera.position.copy(camC.getPoint(u)); camera.lookAt(look); camera.updateMatrixWorld();
   const fd = camera.position.distanceTo(look); for (const p of [dofH, dofV]) { p.uniforms.focus.value = fd; p.uniforms.maxR.value = 4 + 4 * ss(4, 9, t); }
   // the house lights: on at first, put out one by one on the night of the murders
-  const offAt = [L.l5.t0 + 1.0, L.l5.t0 + 1.7, L.l5.t0 + 2.3, L.l5.t0 + 2.8, L.l5.t0 + 3.3];
+  const offAt = [L.l5.t0 + 2.2, L.l5.t0 + 2.75, L.l5.t0 + 3.25, L.l5.t0 + 3.7, L.l5.t0 + 4.2];
   W1.forEach((m, i) => { m.emissiveIntensity = 1.6 * (1 - ss(offAt[i], offAt[i] + .15, t)) * (.93 + .07 * Math.sin(t * 9 + i * 2)); });
   glowA.intensity = 30 * (1 - ss(offAt[1], offAt[4] + .2, t));
   // after: a faint light in the attic, flickering like a candle
@@ -252,6 +269,25 @@ window.frame = t => {
   // snow falling, drifting a little
   for (let i = 0; i < NS; i++) { const [x, y, z, ph] = snow0[i]; snowPos[i * 3] = x + Math.sin(t * .7 + ph) * .6; snowPos[i * 3 + 1] = ((y - t * 1.6) % 34 + 34) % 34; snowPos[i * 3 + 2] = z + Math.cos(t * .5 + ph) * .6; }
   snowG.attributes.position.needsUpdate = true;
+  // the people, keyed to the story
+  const fam = ss(.6, 1.8, t) * (1 - ss(L.l1.t1 - .1, L.l1.t1 + .9, t));
+  setFig(andreas, 1.4, 9.4, Math.max(fam, 0), -.25); setFig(cazilia, 2.9, 9.9, fam, -.3); setFig(viktoria, 4.4, 9.5, fam, -.35);
+  const lan = ss(L.l2.t0 - .8, L.l2.t0 + .3, t) * (1 - ss(L.l4.t0 + .4, L.l4.t0 + 1.4, t));
+  if (lan > .01) setFig(andreas, -12.4, -4.2, lan, -.35);
+  andreas.updateMatrixWorld(); lantern.position.copy(andreas.localToWorld(LANTERN_AT.clone()));
+  lantern.intensity = 7 * lan * (.85 + .1 * Math.sin(t * 11) + .05 * Math.sin(t * 23.7));
+  // the night: the four in front of the house, gone one by one as the lights go out
+  const tab = ss(L.l5.t0 - .4, L.l5.t0 + .5, t);
+  if (tab > .01) { const xs = [-.1, 1.3, 2.7, 4.0], who = [andreas, cazilia, viktoria, maria];
+    who.forEach((f, i) => setFig(f, xs[i], 10.1 + (i % 2) * .5, tab * (1 - ss(offAt[i] - .1, offAt[i] + .5, t)), -.3)); }
+  else if (lan <= .01 && fam <= .01) andreas.visible = cazilia.visible = viktoria.visible = false;
+  if (tab <= .01) maria.visible = false;
+  // the stranger under the attic window, lit by its glow and a cold rim
+  const st = ss(L.l7.t0 - .7, L.l7.t0 + .3, t) * (1 - ss(DUR - 1.6, DUR - .4, t));
+  setFig(stranger, -7.4, 2.8, st, -.2);
+  strangerRim.intensity = 60 * st; strangerRim.position.set(-14, 9, -6); strangerRim.target.position.set(-7.4, 1, 2.8);
+  // the inspector outside the fence, his back to us
+  setFig(georg, -1.2, 20.2, ss(L.l8.t0 - 1, L.l8.t0, t), -.25, true);
   grade.uniforms.t.value = t; grade.uniforms.fade.value = ss(0, .8, t) * (1 - .55 * ss(DUR - 2.8, DUR - .2, t));
   renderer.setRenderTarget(base); renderer.render(scene, camera); renderer.setRenderTarget(null); composer.render();
   ox.clearRect(0, 0, W, H); ox.drawImage(renderer.domElement, 0, 0); titles(t); captions(t);
