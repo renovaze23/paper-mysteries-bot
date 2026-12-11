@@ -14,6 +14,6 @@ f.append(f"sine=f=55:duration={D},volume=0.05[s1];sine=f=82.4:duration={D},volum
 for k, t in enumerate([hit1, hit2]):
     f.append(f"sine=f=42:duration=2.2,volume='0.5*exp(-2.2*t)':eval=frame,adelay={int(t*1000)}:all=1,apad=whole_dur={D}[h{k}]")
 ins += ['-i', os.path.join(here, 'fx.wav')]; f.append(f"[{n}:a]volume=1.0[fx]")   # footsteps, attic, stove, music box (sfx.py)
-f.append(f"[voice][wind][drone][h0][h1][fx]amix=inputs=6:normalize=0,atrim=0:{D},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+f.append(f"[voice][wind][drone][h0][h1][fx]amix=inputs=6:normalize=0,atrim=0:{D},alimiter=limit=0.42:attack=2:release=60:level=false,loudnorm=I=-14:TP=-2.5:LRA=11[a]")
 cmd = ['ffmpeg', '-y', '-loglevel', 'error'] + ins + ['-i', sys.argv[1], '-filter_complex', ';'.join(f), '-map', f'{n + 1}:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', sys.argv[2]]
 subprocess.run(cmd, check=True); print('mixed', sys.argv[2], 'hits at', round(hit1, 2), round(hit2, 2))
