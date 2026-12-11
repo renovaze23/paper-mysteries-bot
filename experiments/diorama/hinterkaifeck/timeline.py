@@ -75,6 +75,7 @@ place('l13')
 E['barnDoor'] = word('l13', 'broke')                                   # the neighbours force the barn door
 E['houseOpen2'] = [L['l13']['t1'] + .3, L['l13']['t1'] + 1.9]         # the house opens once more: their money, untouched
 for lid in ['l14', 'l15']: place(lid)
+E['houseClose2'] = [L['l15']['t1'] + .1, L['l15']['t1'] + 1.9]           # pulling away: the house front swings up shut again
 dur = round(L['l15']['t1'] + 3.4, 2)
 r3 = lambda v: round(v, 3) if isinstance(v, float) else [r3(x) for x in v] if isinstance(v, list) else v
 E = {k: r3(v) for k, v in E.items()}

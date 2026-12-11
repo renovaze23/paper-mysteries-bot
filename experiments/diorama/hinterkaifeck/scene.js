@@ -409,7 +409,7 @@ function titles(t) {
 
 // ---------- one frame: staging (camera, model, people, lights) then drawing ----------
 const SR = (r, t) => ss(r[0], r[1], t);
-const housePanel = t => SR(E.houseOpen1, t) * (1 - SR(E.houseClose1, t)) + SR(E.nightOpen, t) * (1 - SR(E.allClose, t)) + SR(E.houseOpen2, t);
+const housePanel = t => SR(E.houseOpen1, t) * (1 - SR(E.houseClose1, t)) + SR(E.nightOpen, t) * (1 - SR(E.allClose, t)) + SR(E.houseOpen2, t) * (1 - SR(E.houseClose2, t));
 const barnPanel = t => SR(E.nightOpen, t) * (1 - SR(E.allClose, t));
 const outBack = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
 const fallAt = (t, t0) => clamp((t - t0) / .32);

@@ -62,7 +62,7 @@ thud(E['maidDoor'][1] - .05, -.15, .32)
 n = int(.03 * SR); put(hp(rng.standard_normal(n), 2500) * env(n, .0005, .006), E['maidDoor'][1] + .02, pan=-.15, gain=.08)
 
 # the model's fronts folding down and up again: a dry wooden creak, a soft knock as each comes to rest
-for k in ['houseOpen1', 'houseClose1', 'nightOpen', 'allClose', 'houseOpen2']:
+for k in ['houseOpen1', 'houseClose1', 'nightOpen', 'allClose', 'houseOpen2', 'houseClose2']:
     t0, t1 = E[k]; hinge_creak(t0 + .1, 0, .025, dur=t1 - t0, f0=150); thud(t1 - .05, 0, .16, f0=95)
 
 # the blows: a heavy dull strike with a crack in it, in the barn's own echo; the body going down in the straw
