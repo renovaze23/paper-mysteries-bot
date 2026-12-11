@@ -183,7 +183,7 @@ export async function start() {
     list.forEach((c, i) => {
       const r = RIG[c.who], vt = c.vanish_word ? s.atW(c.vanish_word) : null, ap = c.appear_word ? s.atW(c.appear_word) : null;
       if (ap != null && t < ap) return;
-      let k = 0, gone = false; if (vt != null) { k = ss(vt, vt + .12, t); if (k >= 1) { puffAt(i, null, t - vt); gone = true; } }   // gone: still placed (the camera keeps its aim on the spot), never drawn
+      let k = 0, gone = false; if (vt != null) { k = ss(vt, vt + .12, t); if (k >= 1) gone = true; }   // gone: still placed (the camera keeps its aim on the spot), never drawn
       let pos2, p0 = null, p1 = null; const mv2 = moving(c, view);
       if (mv2 && view.path && (c.spot == null || c.spot === 'path') && !c.to) { const p = view.path(lin), a = view.path(Math.max(0, lin - .02)), b = view.path(Math.min(1, lin + .02)); pos2 = v(p[0], p[1], p[2]); p0 = v(a[0], a[1], a[2]); p1 = v(b[0], b[1], b[2]); }
       else if (mv2 && c.to) { const a = spotPos(s, view, c.spot, i, list.length, tgt), b = spotPos(s, view, c.to, i, list.length, tgt); pos2 = a.clone().lerp(b, lin); pos2.y = a.y; p0 = a; p1 = b; }
@@ -193,7 +193,7 @@ export async function start() {
         const nth = seated.get(M) || 0; seated.set(M, nth + 1); if (!nth) place(M, c, pos2, view, obj, s);
         M.bodyG.add(r.root); r.root.visible = true; r.root.position.copy(M.saddle).add(v(-.42 * nth, -.3 + .04 * nth, .02 - .03 * nth)); r.root.rotation.set(0, 0, 0); r.root.scale.setScalar(1);
       } else place(r, c, pos2, view, obj, s);
-      if (gone) { r.root.scale.setScalar(c.scale ?? 1); r.root.visible = false; return; }
+      if (gone) { r.root.scale.setScalar(c.scale ?? 1); puffAt(i, headW(r), t - vt); r.root.visible = false; return; }   // the puff's place is worked out from this frame alone: the renderer draws 2 s chunks in separate pages, so nothing may carry over from earlier frames
       placed.push({ r, c, i, k, vt, M: M && ACT(c)[0] === 'ride' ? M : null, p0, p1 });
     });
     // framing on a face: the camera comes in on the character's head, which sits at 40% of the frame (clear of the captions);
@@ -243,7 +243,7 @@ export async function start() {
       const emo = c.emo2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.emo2 : (c.emo || (isLie(c) ? 'dead' : 'calm'));
       const lk = c.look2 && c.emo2_word && t >= s.atW(c.emo2_word) ? c.look2 : (c.look || [0, 0]);
       r.face({ emo, look: lk, k: tc });
-      if (k > 0) { const hp = headW(r); r.root.scale.set((c.scale ?? 1) * (1 - k * .7), (c.scale ?? 1) * (1 - k), (c.scale ?? 1) * (1 - k * .7)); puffAt(i, hp, t - vt); if (k > .4) r.root.visible = false; }   // the puff stays where the head was, not where the shrinking head sinks to
+      if (k > 0) { r.root.scale.setScalar(c.scale ?? 1); const hp = headW(r); r.root.scale.set((c.scale ?? 1) * (1 - k * .7), (c.scale ?? 1) * (1 - k), (c.scale ?? 1) * (1 - k * .7)); puffAt(i, hp, t - vt); if (k > .4) r.root.visible = false; }   // the puff stays where the head was, not where the shrinking head sinks to
     }
     // camera life: handheld drift, the swell, a shake on a word
     const hh = s.camera?.handheld ?? view.handheld ?? .6;
@@ -430,7 +430,8 @@ export async function start() {
   EV.sort((a, b) => a.t - b.t);
   // moves: when an overlay element slides in or out, or lightning strikes; the picture gate does not count these as cuts or light pops
   const moves = s => { const m = [...s.lightT], ov = s.overlay; if (ov) { const o0 = ov.from_word ? s.atW(ov.from_word) - .06 : s.t0 + .05, o1 = ov.to_word && s.atW(ov.to_word) < s.t1 - .35 ? s.atW(ov.to_word) : s.t1 + 1;   // a card that lasts to the end of the shot stays through the cut (no slide-out flash)
-    m.push(o0, Math.min(o1, s.t1)); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5); }
+    m.push(o0, Math.min(o1, s.t1)); for (const [k, it] of (ov.items || []).entries()) m.push(it.word ? s.atW(it.word) - .06 : o0 + k * .5);
+    if (ov.type === 'portraits') (ov.who || []).slice(0, 3).forEach((_, k) => m.push(ov.words?.[k] ? s.atW(ov.words[k]) - .06 : o0 + k * .3)); }   // each portrait drops in on its own word
     if (HANDMOD?.moves) m.push(...(HANDMOD.moves(s) || []));
     return m.filter(x => x < DUR).map(x => +x.toFixed(3)); };
   window.SHOTS = SH0.map(s => ({ i: s.i, t0: s.t0, t1: Math.min(s.t1, DUR), set: s.set, view: s.view, moves: moves(s) }));
