@@ -5,3 +5,5 @@ out/
 __pycache__/
 engine/jobs/
 studio/
+# Local secrets written by `elevenlabs onboard`
+/.env
