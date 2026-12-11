@@ -21,8 +21,8 @@ Never paste a key into a chat: keys go only into GitHub **secrets**, which nobod
 
 ## 3. Save it and post it
 1. When the run has a green tick, open the repository in Safari → **Releases** (or go to `/releases`).
-   Films are **drafts**, visible only to you when signed in.
-2. Open the newest draft → tap **final.mp4** → **Share** → **Save Video**. It goes to Photos.
+   Films are **pre-releases**: the repository is public, so anyone who finds them can watch them.
+2. Open the newest release → tap **final.mp4** → **Share** → **Save Video**. It goes to Photos.
 3. The same page has the **Title, Description, Tags** and the **Comment to pin**, ready to copy into the YouTube app.
    Also shown: the score (pass mark 80) and the sound and picture checks.
    A film whose title starts with **NOT READY** missed a check (score under 80, sound or picture check failed, or the picture

@@ -12,16 +12,16 @@
 <style>
 /* VOICE: a quiet night workshop; the bots are the crew, you are the director.
    IDEA: a director's desk of cut paper: each film is a card pinned to a dark board.
-   PICTURE: the "make a film" ticket at the top, the work in progress, then the finished films.
+   PICTURE: the bot's readiness and the "make a film" ticket on the left, the final film playing on the right.
    COLOUR and TYPE: soot board, bone paper, oxblood ink, one brass accent; IM Fell English for titles, Work Sans for the rest.
-   LAYOUT: one column on a phone, two above 900px (make + progress | films). */
-:root{--bg:#16110f;--board:#211916;--paper:#efe6d6;--paper2:#e3d6bf;--ink:#231a15;--muted:#7c6a5c;--ox:#8e1f1f;--brass:#c79a3a;--ok:#3c7a4a;--line:#3a2d27;--txt:#efe6d6}
+   LAYOUT: one column on a phone (status, make, workshop, final result), two above 900px. */
+:root{--bg:#16110f;--board:#211916;--paper:#efe6d6;--paper2:#e3d6bf;--ink:#231a15;--muted:#7c6a5c;--ox:#8e1f1f;--brass:#c79a3a;--line:#3a2d27;--txt:#efe6d6}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(30px,6vw,46px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:21px}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:22px}
 header{display:flex;align-items:center;gap:14px;padding:22px max(4vw,16px) 8px;max-width:1240px;margin:auto}
 header svg{flex:none;width:52px;height:52px}
 header p{margin:2px 0 0;color:#b9a796;font-size:14px}
@@ -40,7 +40,7 @@ textarea{min-height:70px;resize:vertical}
 input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:3px;border:0;cursor:pointer;background:var(--ox);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.ghost,.btn.ghost{background:transparent;color:inherit;box-shadow:0 0 0 1px currentColor inset}
-button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button.small,.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
 button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
@@ -48,6 +48,17 @@ button:disabled{opacity:.55;cursor:wait}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tabs button{background:transparent;color:var(--muted);box-shadow:0 0 0 1px #c9b9a0 inset;min-height:38px;padding:6px 12px;font-size:14px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.verdict{display:flex;gap:14px;align-items:center;padding:14px;border-radius:3px;background:var(--paper2)}
+.verdict .big{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 24px/1 "Work Sans",sans-serif;color:#fff;background:#8a7c72}
+.verdict.ok .big{background:#3c7a4a}.verdict.maybe .big{background:#b0802a}.verdict.no .big{background:#b3352d}
+.verdict b{display:block;font-size:18px;line-height:1.25}
+.checks{list-style:none;padding:0;margin:12px 0 0}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid #d8c9b1;font-size:15px}
+.checks li::before{content:"✓";font-weight:700;color:#3c7a4a}
+.checks li.maybe::before{content:"?";color:#b0802a}.checks li.no::before{content:"✕";color:#b3352d}.checks li.plain::before{content:""}
+.checks small{display:block;color:var(--muted);font-size:13px}
+.meter{height:8px;background:#d8c9b1;border-radius:4px;overflow:hidden;margin:3px 0 6px}
+.meter i{display:block;height:100%;background:#3c7a4a}
 .run{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .run:first-of-type{border-top:0}
 .dot{width:12px;height:12px;border-radius:50%;background:#6d5e55}
@@ -56,25 +67,32 @@ button:disabled{opacity:.55;cursor:wait}
 @keyframes pulse{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none!important}}
 .run b{font-weight:600}.run small{color:#a8968a;display:block;font-size:13px}
-.run a{color:var(--brass);font-size:14px;white-space:nowrap}
+.run>button{background:transparent;color:var(--brass);box-shadow:0 0 0 1px #5a473d inset;min-height:36px;padding:4px 12px;font-size:14px}
 .steps{grid-column:2/4;font-size:13px;color:#cdbcad;margin:2px 0 0;padding:0;list-style:none}
 .steps li::before{content:"✓ ";color:#5aa46a}.steps li.now::before{content:"● ";color:var(--brass)}
+.log{grid-column:1/4;margin-top:6px}
+.log pre{background:#0d0a09;color:#d9cbbd;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px;border-radius:3px;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.log p{font-size:13px;color:#cdbcad;margin:0 0 6px}
+.final{border-top:6px solid var(--brass)}
 .film{padding:16px 0;border-top:1px dashed #b9a78f}
 .film:first-of-type{border-top:0;padding-top:4px}
 .film h3{margin:6px 0}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:2px;background:var(--paper2);margin-right:6px;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:2px;background:var(--paper2);margin:0 6px 4px 0;white-space:nowrap}
 .tag.ok{background:#d6e8d6;color:#1f4d2a}.tag.bad{background:#f3d3cc;color:#7a1a12}
+.stage{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:18px;align-items:start;margin-top:10px}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+video{width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:4px;display:block}
+.small-vid video{max-width:220px;margin-top:10px}
 .copy{display:grid;gap:8px;margin-top:10px}
 .copy div{background:#fbf7ef;border:1px solid #d8c9b1;border-radius:3px;padding:8px 10px}
 .copy span{display:block;font-size:13px;font-weight:600;color:var(--muted)}
 .copy p{margin:2px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;max-height:9em;overflow:auto}
-video{width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:4px;display:block;margin-top:10px}
 .empty{color:var(--muted);font-style:italic}
 .dark .empty{color:#a8968a}
 ul.plain{list-style:none;padding:0;margin:0}
 ul.plain li{padding:6px 0;border-top:1px solid #d8c9b1;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-ul.plain .tag{flex:none;margin:0}
 ul.plain li:first-child{border-top:0}
+ul.plain .tag{flex:none;margin:0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:3px;box-shadow:0 8px 24px #000a;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.on{opacity:1}
 #toast.err{background:#f3d3cc;color:#7a1a12}
@@ -100,7 +118,7 @@ a{color:var(--ox)}
    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
    <li>Name it "Paper Mysteries studio". Expiration: 1 year.</li>
    <li>Repository access: <b>Only select repositories</b> → your bot's repository.</li>
-   <li>Permissions → Repository: <b>Actions</b>, <b>Contents</b> and <b>Variables</b>: all three on <b>Read and write</b>.</li>
+   <li>Permissions → Repository: <b>Actions</b>, <b>Contents</b> and <b>Variables</b> on <b>Read and write</b>; <b>Issues</b> on <b>Read-only</b> (for the live logs).</li>
    <li>Tap <b>Generate token</b>, copy it and paste it below.</li>
   </ol>
   <form id="setupForm">
@@ -114,13 +132,19 @@ a{color:var(--ox)}
  </section>
 
  <div class="col" id="left" hidden>
+  <section class="card">
+   <h2>Is the bot ready?</h2>
+   <div class="verdict" id="verdict"><span class="big">…</span><div><b>Checking…</b></div></div>
+   <ul class="checks" id="checks"></ul>
+   <p class="hint">Full quality is locked: when the strong AI runs out, a film stops and continues after the daily reset. It is never finished with a weaker AI or with steps skipped.</p>
+  </section>
+
   <section class="card ticket">
    <div class="tabs" role="tablist">
     <button type="button" role="tab" aria-selected="true" data-tab="one">One film</button>
     <button type="button" role="tab" aria-selected="false" data-tab="many">Several films</button>
     <button type="button" role="tab" aria-selected="false" data-tab="auto">Automatic</button>
    </div>
-
    <form id="oneForm" data-pane="one">
     <h2>Make a film</h2>
     <label for="topic">Topic</label>
@@ -128,17 +152,15 @@ a{color:var(--ox)}
     <label for="notes">Notes for the director (optional)</label>
     <textarea id="notes" placeholder="e.g. make the ending creepier, use the ship set"></textarea>
     <div class="row"><button type="submit">Make the film</button></div>
-    <p class="hint">Takes about 1.5–2 hours. You can close this page; the film appears under Finished films.</p>
+    <p class="hint">Takes about 1.5–2 hours. You can close this page; the film appears under Final result.</p>
    </form>
-
    <form id="manyForm" data-pane="many" hidden>
     <h2>Make several films</h2>
     <label for="count">How many films, one after another</label>
     <select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
     <div class="row"><button type="submit">Make them</button></div>
-    <p class="hint">The bots pick a different topic for each film.</p>
+    <p class="hint">The bots pick a different topic for each film. Each film needs its own share of today's AI: check "Is the bot ready?" first.</p>
    </form>
-
    <form id="autoForm" data-pane="auto" hidden>
     <h2>Make films by themselves</h2>
     <label for="aOn">Automatic films</label>
@@ -160,7 +182,7 @@ a{color:var(--ox)}
     <button class="ghost small" type="button" id="resumeBtn">Continue waiting films</button>
     <button class="ghost small" type="button" id="findBtn">Find a missing film</button>
    </div>
-   <p class="hint">Updates every 30 seconds. A film that ran out of free AI for the day waits and continues by itself the next morning.</p>
+   <p class="hint">Updates every 30 seconds. Tap Log to read what the bots are doing.</p>
   </section>
 
   <section class="card">
@@ -170,11 +192,16 @@ a{color:var(--ox)}
   </section>
  </div>
 
- <section class="card" id="filmsCard" hidden>
-  <h2>Finished films</h2>
-  <p class="hint">Private drafts: only you can see them. Copy the words, save the video, post it on YouTube as a Short (category Education, not made for kids).</p>
-  <div id="films"><p class="empty">Loading…</p></div>
- </section>
+ <div class="col" id="right" hidden>
+  <section class="card final">
+   <h2>Final result</h2>
+   <div id="featured"><p class="empty">Loading…</p></div>
+  </section>
+  <section class="card">
+   <h2>Earlier films</h2>
+   <div id="films"><p class="empty">Loading…</p></div>
+  </section>
+ </div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -185,23 +212,27 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 const guessRepo = () => { const h = location.hostname.match(/^([^.]+)\.github\.io$/); const p = location.pathname.split('/').filter(Boolean)[0];
   return h && p ? `${h[1]}/${p}` : 'renovaze23/paper-mysteries-bot'; };
-let TOKEN = store.get('pm_token'), REPO = store.get('pm_repo') || guessRepo(), BRANCH = 'main', timer = null;
+let TOKEN = store.get('pm_token'), REPO = store.get('pm_repo') || guessRepo(), BRANCH = 'main', timer = null, RUNS = [], FILMS = [];
+const FILM_WF = ['1. Make a film', '2. Make several films'];
 
 function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 4000); }
-
 async function gh(path, opt = {}){
-  const r = await fetch('https://api.github.com/' + path, {...opt, headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer ' + TOKEN, ...(opt.body ? {'Content-Type':'application/json'} : {}), ...(opt.headers || {})}});
+  const r = await fetch('https://api.github.com/' + path, {...opt, headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer ' + TOKEN, ...(opt.body ? {'Content-Type':'application/json'} : {})}});
   if (!r.ok){ let m = ''; try{ m = (await r.json()).message }catch{} const e = new Error(r.status === 401 ? 'GitHub did not accept the token. Open Settings and paste a new one.' : r.status === 403 || r.status === 404 ? `GitHub refused (${m || r.status}). Check the token's permissions in Settings.` : (m || 'GitHub error ' + r.status)); e.status = r.status; throw e; }
   return r.status === 204 ? null : r.json();
 }
 const dispatch = (wf, inputs) => gh(`repos/${REPO}/actions/workflows/${wf}/dispatches`, {method:'POST', body:JSON.stringify({ref:BRANCH, inputs})});
 async function readFile(p){ const f = await gh(`repos/${REPO}/contents/${p}?ref=${BRANCH}`); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')), c => c.charCodeAt(0)))); }
-
+async function getVar(n){ try{ return (await gh(`repos/${REPO}/actions/variables/${n}`)).value }catch(e){ if (e.status === 404) return null; throw e; } }
+async function setVar(n, v){ try{ await gh(`repos/${REPO}/actions/variables/${n}`, {method:'PATCH', body:JSON.stringify({name:n, value:v})}); }
+  catch(e){ if (e.status !== 404) throw e; await gh(`repos/${REPO}/actions/variables`, {method:'POST', body:JSON.stringify({name:n, value:v})}); } }
 function busy(btn, on){ if (!btn) return; btn.disabled = on; if (on){ btn._t = btn.textContent; btn.textContent = 'Working…'; } else if (btn._t) btn.textContent = btn._t; }
-async function act(btn, fn, ok){ busy(btn, true); try{ await fn(); toast(ok); setTimeout(loadRuns, 4000); }catch(e){ toast(e.message, true); } finally{ busy(btn, false); } }
+async function act(btn, fn, ok){ busy(btn, true); try{ await fn(); toast(ok); setTimeout(refreshAll, 4000); }catch(e){ toast(e.message, true); } finally{ busy(btn, false); } }
+const clock = ms => new Date(ms).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m/60)} h ${m%60} min` : `${Math.floor(m/1440)} d`; };
 
 /* ---------- setup ---------- */
-function showSetup(on){ $('#setup').hidden = !on; $('#left').hidden = on; $('#filmsCard').hidden = on; $('#tok').value = ''; $('#repo').value = REPO; }
+function showSetup(on){ $('#setup').hidden = !on; $('#left').hidden = on; $('#right').hidden = on; $('#tok').value = ''; $('#repo').value = REPO; }
 $('#setBtn').addEventListener('click', () => showSetup($('#setup').hidden));
 $('#forget').addEventListener('click', () => { store.set('pm_token', null); TOKEN = null; $('#setupMsg').textContent = 'Token removed from this browser.'; });
 $('#setupForm').addEventListener('submit', async e => {
@@ -222,11 +253,8 @@ $('#oneForm').addEventListener('submit', e => { e.preventDefault();
   act(e.submitter, () => dispatch('make-film.yml', {topic:$('#topic').value.trim(), notes:$('#notes').value.trim()}).then(() => { $('#topic').value = ''; $('#notes').value = ''; }), 'Film started. The bots are on it.'); });
 $('#manyForm').addEventListener('submit', e => { e.preventDefault(); act(e.submitter, () => dispatch('schedule.yml', {films:$('#count').value}), `${$('#count').value} film(s) started.`); });
 $('#resumeBtn').addEventListener('click', e => act(e.currentTarget, () => dispatch('resume-waiting.yml', {}), 'Waiting films are continuing.'));
-$('#findBtn').addEventListener('click', e => act(e.currentTarget, () => dispatch('get-film.yml', {run:''}), 'Looking for the missing film. It appears below in a few minutes.'));
-
-async function getVar(n){ try{ return (await gh(`repos/${REPO}/actions/variables/${n}`)).value }catch(e){ if (e.status === 404) return null; throw e; } }
-async function setVar(n, v){ try{ await gh(`repos/${REPO}/actions/variables/${n}`, {method:'PATCH', body:JSON.stringify({name:n, value:v})}); }
-  catch(e){ if (e.status !== 404) throw e; await gh(`repos/${REPO}/actions/variables`, {method:'POST', body:JSON.stringify({name:n, value:v})}); } }
+$('#findBtn').addEventListener('click', e => act(e.currentTarget, () => dispatch('get-film.yml', {run:''}), 'Looking for the missing film. It appears in a few minutes.'));
+$('#refresh').addEventListener('click', () => refreshAll());
 async function loadAuto(){
   try{ const [on, days, n] = await Promise.all(['AUTO_SCHEDULE','AUTO_DAYS','AUTO_FILMS'].map(getVar));
     $('#aOn').value = on === 'on' ? 'on' : 'off';
@@ -237,39 +265,107 @@ async function loadAuto(){
 $('#autoForm').addEventListener('submit', e => { e.preventDefault();
   act(e.submitter, async () => { await setVar('AUTO_SCHEDULE', $('#aOn').value); await setVar('AUTO_DAYS', $('#aDays').value); await setVar('AUTO_FILMS', $('#aN').value); }, 'Saved.'); });
 
-/* ---------- progress ---------- */
+/* ---------- is the bot ready? ---------- */
+function laMidnight(){   // Google's free AI quota resets at midnight Pacific time
+  const now = new Date(), p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hour:'numeric', minute:'numeric', second:'numeric', hourCycle:'h23'}).formatToParts(now).map(x => [x.type, x.value]));
+  return now.getTime() - ((+p.hour * 60 + +p.minute) * 60 + +p.second) * 1000 - now.getMilliseconds();
+}
+const median = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.ceil((s.length - 1) / 2)] : null; };   // the higher middle: a cautious guess
+function predict(u, ahead){   // ahead = films already running or waiting, which use today's AI first
+  const day = laMidnight() / 1000, reset = (day + 86400) * 1000;
+  if (!u || !(u.calls || []).length) return {kind:'maybe', text:'No AI use is recorded yet, so today’s limit can’t be predicted. From the next film on, the bot records how much AI a film needs.', reset, rows:[]};
+  const names = [...new Set(u.calls.filter(c => c.s).map(c => c.m).concat(Object.keys(u.limits || {})))];
+  const rows = names.map(m => { const used = u.calls.filter(c => c.m === m && c.t >= day).length, lim = (u.limits || {})[m]?.per_day || null,
+    out = (u.outs || []).some(o => o.m === m && o.t >= day); return {m, used, lim, out, left: out ? 0 : lim ? Math.max(0, lim - used) : null}; });
+  const need = median((u.films || []).filter(f => f.finished && f.strong > 0).slice(-5).map(f => f.strong));
+  const unknown = rows.filter(r => r.left == null), left = rows.reduce((a, r) => a + (r.left || 0), 0);
+  const used = rows.reduce((a, r) => a + r.used, 0), want = need ? need * (1 + ahead) : null;
+  let kind, text;
+  if (!need) { kind = 'maybe'; text = 'No finished film has AI records yet, so how much AI a film needs isn’t known.'; }
+  else if (rows.length && rows.every(r => r.out)) { kind = 'no'; text = `Every strong AI model is used up for today. A film started now waits and continues after the reset at ${clock(reset)}.`; }
+  else if (!unknown.length && left < want) { kind = 'no'; text = `About ${left} strong AI answers are left today; ${ahead ? `the films already in line plus a new one need about ${want}` : `a full film needs about ${need}`}. It would stop partway and continue after the reset at ${clock(reset)}.`; }
+  else if (left >= want) { kind = 'ok'; text = `About ${left}${unknown.length ? '+' : ''} strong AI answers are left today; a full film needs about ${need}${ahead ? ` (${want} with the films already in line)` : ''}.`; }
+  else { kind = 'maybe'; text = `A film needs about ${need} strong AI answers and ${used} were used today. Google’s daily limit for ${unknown.map(r => r.m).join(', ')} isn’t known yet (the bot learns it the first time a model runs out), so this is a guess.`; }
+  return {kind, text, reset, rows};
+}
+async function loadStatus(){
+  const checks = []; let worst = 'ok';
+  const add = (kind, t, s) => { checks.push(`<li class="${kind}"><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`); if (kind === 'no') worst = 'no'; else if (kind === 'maybe' && worst === 'ok') worst = 'maybe'; };
+  const [u, lite, wait] = await Promise.all([readFile('data/ai-usage.json').catch(() => null), getVar('ALLOW_LITE').catch(() => null), readFile('data/waiting.json').catch(() => [])]);
+  const last = RUNS.find(r => r.name === '1. Make a film' && r.status === 'completed');
+  if (last){ try{ const js = (await gh(`repos/${REPO}/actions/runs/${last.id}/jobs`)).jobs, bad = js.some(j => j.steps.some(s => s.name === 'Check the secrets' && s.conclusion === 'failure'));
+      bad ? add('no', 'The AI key is missing', 'Add the GEMINI_API_KEY secret (SETUP-IPHONE.md, step 1).') : add('ok', 'AI key is set'); }catch{ add('maybe', 'Could not check the AI key'); } }
+  else add('maybe', 'AI key not checked yet', 'It is checked the first time a film runs.');
+  lite === '1' ? add('no', 'Lower-quality AI is allowed (ALLOW_LITE is on)', 'Tap “Lock full quality” below.') : add('ok', 'Full quality locked', 'Only the strong AI models write, direct, inspect, judge and package.');
+  const running = RUNS.filter(r => FILM_WF.includes(r.name) && r.status !== 'completed').length;
+  running ? add('maybe', `${running} film run${running > 1 ? 's are' : ' is'} working now`, 'A new film waits in line until it is done, and shares today’s AI.') : add('ok', 'No film is running', 'A new film starts straight away.');
+  if (wait.length) add('maybe', `${wait.length} film${wait.length > 1 ? 's are' : ' is'} waiting for the AI reset`, 'It continues by itself after the reset and uses that day’s AI first.');
+  const p = predict(u, running);
+  add(p.kind, p.kind === 'ok' ? 'Enough AI for a full film today' : p.kind === 'no' ? 'Not enough AI left today' : 'AI limit: can’t be sure', p.text);
+  const vt = {ok:['✓', 'Ready: a film started now should finish today at full quality'], maybe:['?', 'Probably ready, but not certain'], no:['!', 'Not ready today']}[worst];
+  $('#verdict').className = 'verdict ' + worst;
+  $('#verdict').innerHTML = `<span class="big">${vt[0]}</span><div><b>${esc(vt[1])}</b><span class="hint">The AI quota resets at ${esc(clock(p.reset))} your time (midnight Pacific).</span></div>`;
+  const meter = p.rows.length ? `<li class="plain"><span>Strong AI used today${p.rows.map(r => `<small>${esc(r.m)}: ${r.used}${r.lim ? ' of ' + r.lim : ' (limit not known yet)'}${r.out ? ', used up' : ''}</small>${r.lim ? `<div class="meter"><i style="width:${Math.min(100, 100 * r.used / r.lim).toFixed(0)}%"></i></div>` : ''}`).join('')}</span></li>` : '';
+  $('#checks').innerHTML = checks.join('') + meter + (lite === '1' ? '<li class="plain"><span><button type="button" class="small" id="lockQ">Lock full quality</button></span></li>' : '');
+  $('#lockQ')?.addEventListener('click', e => act(e.currentTarget, () => setVar('ALLOW_LITE', '0'), 'Full quality locked.'));
+}
+
+/* ---------- workshop and logs ---------- */
 const WF = {'1. Make a film':'Film', '2. Make several films':'Several films', '3. Find a missing film':'Find a missing film', 'Continue waiting films':'Continue waiting films'};
-const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m/60)} h ${m%60} min` : `${Math.floor(m/1440)} d`; };
 const SAY = {success:'Done', failure:'Failed', cancelled:'Stopped', timed_out:'Ran out of time', skipped:'Skipped (not a film day)', in_progress:'Working', queued:'Waiting to start', waiting:'Waiting', pending:'Waiting to start', startup_failure:'Could not start'};
+const OPEN = new Set(); let LOGISSUE = null;
 async function loadRuns(){
   try{
-    const r = await gh(`repos/${REPO}/actions/runs?per_page=12`);
-    const runs = r.workflow_runs.filter(x => WF[x.name]).slice(0, 8);
+    RUNS = (await gh(`repos/${REPO}/actions/runs?per_page=15`)).workflow_runs.filter(x => WF[x.name]);
+    const runs = RUNS.slice(0, 8);
     if (!runs.length){ $('#runs').innerHTML = '<p class="empty">Nothing yet. Make your first film above.</p>'; return; }
     const html = await Promise.all(runs.map(async x => {
-      const st = x.status === 'completed' ? x.conclusion : x.status;
-      let steps = '';
+      const st = x.status === 'completed' ? x.conclusion : x.status; let steps = '';
       if (x.status !== 'completed'){
-        try{ const j = (await gh(`repos/${REPO}/actions/runs/${x.id}/jobs`)).jobs.find(j => j.status === 'in_progress') ;
+        try{ const j = (await gh(`repos/${REPO}/actions/runs/${x.id}/jobs`)).jobs.find(j => j.status === 'in_progress');
           if (j){ const done = j.steps.filter(s => s.status === 'completed' && s.conclusion === 'success' && !/^(Set up|Post |Run actions)/.test(s.name)).slice(-2), now = j.steps.find(s => s.status === 'in_progress');
             steps = `<ul class="steps">${done.map(s => `<li>${esc(s.name)}</li>`).join('')}${now ? `<li class="now">${esc(now.name)}</li>` : ''}</ul>`; } }catch{}
       }
       const what = x.event === 'repository_dispatch' ? 'Film (continuing a long one)' : x.display_title && x.display_title !== x.name ? x.display_title : WF[x.name];
-      return `<div class="run"><span class="dot ${esc(st)}" aria-hidden="true"></span><div><b>${esc(SAY[st] || st)}</b> · ${esc(what)}<small>started ${esc(ago(x.run_started_at || x.created_at))} ago</small></div><a href="${esc(x.html_url)}" target="_blank" rel="noopener">Log</a>${steps}</div>`;
+      return `<div class="run"><span class="dot ${esc(st)}" aria-hidden="true"></span><div><b>${esc(SAY[st] || st)}</b> · ${esc(what)}<small>started ${esc(ago(x.run_started_at || x.created_at))} ago</small></div><button type="button" data-log="${x.id}" aria-expanded="${OPEN.has(x.id)}">${OPEN.has(x.id) ? 'Hide log' : 'Log'}</button>${steps}<div class="log" id="log${x.id}" ${OPEN.has(x.id) ? '' : 'hidden'}></div></div>`;
     }));
     $('#runs').innerHTML = html.join('');
+    OPEN.forEach(id => showLog(id));
   }catch(e){ $('#runs').innerHTML = `<p class="empty">${esc(e.message)}</p>`; if (e.status === 401) showSetup(true); }
 }
+async function showLog(id){
+  const box = $('#log' + id), run = RUNS.find(r => r.id === id); if (!box || !run) return;
+  const full = `<a href="${esc(run.html_url)}" target="_blank" rel="noopener">Full log on GitHub</a>`;
+  if (!box.innerHTML) box.innerHTML = '<p>Loading the log…</p>';
+  try{
+    if (LOGISSUE == null){ const is = await gh(`repos/${REPO}/issues?labels=studio-log&state=all&per_page=1`); LOGISSUE = is[0]?.number || 0; }
+    let c = null;
+    if (LOGISSUE){ const cs = await gh(`repos/${REPO}/issues/comments?sort=updated&direction=desc&per_page=60`);
+      c = cs.find(x => x.issue_url.endsWith('/issues/' + LOGISSUE) && x.body.includes(`studio-log run=${id} `)); }
+    if (c){ const head = (c.body.split('\n')[1] || '').replace(/\*\*/g, ''), text = (c.body.match(/```\n([\s\S]*?)\n?```/) || [, ''])[1];
+      const old = box.querySelector('pre'), atEnd = !old || old.scrollTop + old.clientHeight >= old.scrollHeight - 30;
+      box.innerHTML = `<p>${esc(head)} · ${full}</p><pre>${esc(text) || 'No lines yet.'}</pre>`;
+      const pre = box.querySelector('pre'); if (atEnd) pre.scrollTop = pre.scrollHeight;
+    } else {
+      const js = (await gh(`repos/${REPO}/actions/runs/${id}/jobs`)).jobs;
+      const lines = js.flatMap(j => j.steps.map(s => `${s.status === 'completed' ? (s.conclusion === 'success' ? '✓' : s.conclusion === 'skipped' ? '–' : '✕') : '●'} ${s.name}`));
+      box.innerHTML = `<p>No live log for this run (live logs start with the next film, from the "Make the film" step). Its steps: · ${full}</p><pre>${esc(lines.join('\n')) || 'Not started yet.'}</pre>`;
+    }
+  }catch(e){ box.innerHTML = `<p>${esc(e.message)} · ${full}</p>`; }
+}
+$('#runs').addEventListener('click', e => { const b = e.target.closest('[data-log]'); if (!b) return; const id = +b.dataset.log, box = $('#log' + id);
+  if (OPEN.has(id)){ OPEN.delete(id); box.hidden = true; b.textContent = 'Log'; } else { OPEN.add(id); box.hidden = false; b.textContent = 'Hide log'; showLog(id); }
+  b.setAttribute('aria-expanded', OPEN.has(id)); });
 
 /* ---------- history ---------- */
 async function loadHist(){
   try{ const h = await readFile('data/history.json');
     $('#hist').innerHTML = h.slice().reverse().map(x => `<li><span>${esc(x.topic)}</span><span class="tag ${x.score >= 80 ? 'ok' : x.score ? 'bad' : ''}">${x.score ? esc(x.score) + '/100' : esc(x.date || 'by hand')}</span></li>`).join('') || '<li class="empty">None yet.</li>';
   }catch(e){ $('#hist').innerHTML = `<li class="empty">${esc(e.message)}</li>`; }
-  try{ const w = await readFile('data/waiting.json'); $('#waitLine').textContent = w.length ? `Waiting for tomorrow's free AI: ${w.map(x => x.topic || x.job).join(', ')}` : ''; }catch{}
+  try{ const w = await readFile('data/waiting.json'); $('#waitLine').textContent = w.length ? `Waiting for the AI reset: ${w.map(x => x.topic || x.job).join(', ')}` : ''; }catch{}
 }
 
-/* ---------- films ---------- */
+/* ---------- final result and earlier films ---------- */
 function parse(body){
   const out = {}; const re = /###\s*(Title|Description|Tags|Comment to pin)\s*\n```[^\n]*\n([\s\S]*?)\n?```/g; let m;
   while ((m = re.exec(body))) out[m[1]] = m[2].trim();
@@ -278,46 +374,54 @@ function parse(body){
   const w = body.match(/NOT READY: watch it before posting\.\*\*\s*([^\n]*)/); out.why = w ? w[1] : '';
   return out;
 }
-let FILMS = [];
+const asset = r => r.assets.find(a => a.name.endsWith('.mp4'));
+function player(r, i){
+  if (r.draft) return `<p class="hint">This film is a private draft, so it can't play here. Make it watchable: it becomes a public release, so anyone who finds your repository can watch it too.</p><div class="row"><button type="button" data-pub="${i}">Make watchable here</button></div>`;
+  return `<video controls playsinline preload="metadata" src="${esc(asset(r).browser_download_url)}" data-i="${i}"></video>`;
+}
+function words(p, i){
+  const box = (k, label) => p[k] ? `<div><span>${label}</span><p>${esc(p[k])}</p><button class="ghost small" type="button" data-copy="${i}|${k}">Copy ${label.toLowerCase()}</button></div>` : '';
+  return `<div class="copy">${box('Title','Title')}${box('Description','Description')}${box('Tags','Tags')}${box('Comment to pin','Pinned comment')}</div>`;
+}
+function badges(r, p){
+  const ready = !/^NOT READY/.test(r.name);
+  return `<span class="tag ${ready ? 'ok' : 'bad'}">${ready ? 'Ready to post' : 'Not ready: watch first'}</span>${p.score != null ? `<span class="tag">${p.score}/100</span>` : ''}<span class="tag ${p.sound ? 'ok' : 'bad'}">Sound ${p.sound ? 'pass' : 'fail'}</span><span class="tag ${p.picture ? 'ok' : 'bad'}">Picture ${p.picture ? 'pass' : 'fail'}</span><span class="tag">${esc(r.tag_name)}</span>`;
+}
+const dl = (r, cls = '') => r.draft ? '' : `<a class="btn ghost ${cls}" href="${esc(asset(r).browser_download_url)}">Download (${(asset(r).size / 1e6).toFixed(0)} MB)</a>`;
 async function loadFilms(){
   try{
-    FILMS = (await gh(`repos/${REPO}/releases?per_page=20`)).filter(r => r.assets.some(a => a.name.endsWith('.mp4')));
-    if (!FILMS.length){ $('#films').innerHTML = '<p class="empty">No films yet. The first one appears here when the bots finish.</p>'; return; }
-    $('#films').innerHTML = FILMS.map((r, i) => { const p = parse(r.body || ''), ready = !/^NOT READY/.test(r.name), a = r.assets.find(a => a.name.endsWith('.mp4'));
-      const box = (k, label) => p[k] ? `<div><span>${label}</span><p>${esc(p[k])}</p><button class="ghost small" type="button" data-copy="${i}|${k}">Copy ${label.toLowerCase()}</button></div>` : '';
-      return `<article class="film">
-        <span class="tag ${ready ? 'ok' : 'bad'}">${ready ? 'Ready to post' : 'Not ready: watch first'}</span>${p.score != null ? `<span class="tag">${p.score}/100</span>` : ''}<span class="tag">${esc(r.tag_name)}</span>
-        <h3>${esc(p.Title || r.name)}</h3>
-        ${p.why ? `<p class="hint">${esc(p.why)}</p>` : ''}
-        <div class="row"><button type="button" data-vid="${i}">Watch and save video</button><a class="btn ghost" href="${esc(r.html_url)}" target="_blank" rel="noopener">Open on GitHub</a><span class="hint">${(a.size/1e6).toFixed(0)} MB</span></div>
-        <div id="v${i}"></div>
-        <details><summary>Words to copy</summary><div class="copy">${box('Title','Title')}${box('Description','Description')}${box('Tags','Tags')}${box('Comment to pin','Pinned comment')}</div></details>
-      </article>`; }).join('');
-  }catch(e){ $('#films').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+    FILMS = (await gh(`repos/${REPO}/releases?per_page=20`)).filter(r => asset(r));
+    if (!FILMS.length){ $('#featured').innerHTML = '<p class="empty">No films yet. The first one appears here when the bots finish.</p>'; $('#films').innerHTML = '<p class="empty">None yet.</p>'; return; }
+    const r = FILMS[0], p = parse(r.body || '');
+    $('#featured').innerHTML = `${badges(r, p)}<h3>${esc(p.Title || r.name)}</h3>${p.why ? `<p class="hint">${esc(p.why)}</p>` : ''}
+      <div class="stage"><div>${player(r, 0)}</div><div><p class="hint" style="margin-top:0">Finished ${esc(ago(r.created_at))} ago. Watch it here; download only if you want to keep it.</p>
+      <div class="row">${dl(r)}<a class="btn ghost small" href="${esc(r.html_url)}" target="_blank" rel="noopener">Open on GitHub</a></div>${words(p, 0)}
+      <p class="hint">Post it on YouTube as a Short: category Education, not made for kids, altered content No.</p></div></div>`;
+    $('#films').innerHTML = FILMS.slice(1).map((r, k) => { const i = k + 1, p = parse(r.body || '');
+      return `<article class="film">${badges(r, p)}<h3>${esc(p.Title || r.name)}</h3>${p.why ? `<p class="hint">${esc(p.why)}</p>` : ''}
+        <div class="row"><button type="button" data-watch="${i}">Watch</button>${dl(r, 'small')}</div><div class="small-vid" id="w${i}"></div>
+        <details><summary>Words to copy</summary>${words(p, i)}</details></article>`; }).join('') || '<p class="empty">None yet.</p>';
+    document.querySelectorAll('video[data-i]').forEach(v => v.addEventListener('error', () => vidErr(v)));
+  }catch(e){ $('#featured').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
-$('#films').addEventListener('click', async e => {
-  const c = e.target.closest('[data-copy]'), v = e.target.closest('[data-vid]');
-  if (c){ const [i, k] = c.dataset.copy.split('|'); const p = parse(FILMS[i].body || '');
-    try{ await navigator.clipboard.writeText(p[k]); toast('Copied'); }catch{ toast('Could not copy: press and hold the text instead.', true); } }
-  if (v){ const i = +v.dataset.vid, r = FILMS[i], a = r.assets.find(a => a.name.endsWith('.mp4')), box = $('#v' + i);
-    busy(v, true); box.innerHTML = '<p class="hint">Downloading the film…</p>';
-    try{ const res = await fetch(a.url, {headers:{Accept:'application/octet-stream', Authorization:'Bearer ' + TOKEN}});
-      if (!res.ok) throw new Error('download failed');
-      const file = new File([await res.blob()], `${r.tag_name}.mp4`, {type:'video/mp4'}), url = URL.createObjectURL(file);
-      box.innerHTML = `<video controls playsinline src="${url}"></video><div class="row"><a class="btn" href="${url}" download="${esc(r.tag_name)}.mp4">Save video</a><button class="ghost small" type="button" data-share="${i}">Share…</button></div><p class="hint">On iPhone: tap Share…, then Save Video. Or press and hold the video.</p>`;
-      box._file = file;
-      v.hidden = true;
-    }catch{ box.innerHTML = `<p class="hint">This browser could not load the video here. Tap <b>Open on GitHub</b>, sign in, and tap final.mp4.</p>`; }
-    finally{ busy(v, false); } }
-  const s = e.target.closest('[data-share]');
-  if (s){ const f = $('#v' + s.dataset.share)._file;
-    try{ if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else toast('Use Save video instead.', true); }catch{} }
+function vidErr(v){ const r = FILMS[+v.dataset.i]; if (v.nextElementSibling?.dataset.err) return;
+  v.insertAdjacentHTML('afterend', `<p class="hint" data-err="1">This browser couldn't play it here. <a href="${esc(asset(r).browser_download_url)}">Open the video</a> instead.</p>`); }
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]'), w = e.target.closest('[data-watch]'), pb = e.target.closest('[data-pub]');
+  if (c){ const [i, k] = c.dataset.copy.split('|'); try{ await navigator.clipboard.writeText(parse(FILMS[i].body || '')[k]); toast('Copied'); }catch{ toast('Could not copy: press and hold the text instead.', true); } }
+  if (w){ const i = +w.dataset.watch, box = $('#w' + i);
+    if (box.innerHTML){ box.innerHTML = ''; w.textContent = 'Watch'; return; }
+    box.innerHTML = player(FILMS[i], i); w.textContent = 'Hide';
+    const v = box.querySelector('video'); if (v){ v.addEventListener('error', () => vidErr(v)); v.play().catch(() => {}); } }
+  if (pb){ const r = FILMS[+pb.dataset.pub];
+    act(pb, () => gh(`repos/${REPO}/releases/${r.id}`, {method:'PATCH', body:JSON.stringify({draft:false, prerelease:true, make_latest:'false'})}), 'The film can now be watched here.'); }
 });
 
 /* ---------- start ---------- */
-function start(){ loadRuns(); loadFilms(); loadHist(); clearInterval(timer);
-  timer = setInterval(() => { if (!document.hidden) loadRuns(); }, 30000); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && TOKEN) { loadRuns(); loadFilms(); } });
+async function refreshAll(){ await loadRuns(); loadStatus().catch(e => toast(e.message, true)); loadFilms(); loadHist(); }
+function start(){ refreshAll(); clearInterval(timer);
+  timer = setInterval(async () => { if (document.hidden) return; await loadRuns(); loadStatus().catch(() => {}); }, 30000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TOKEN) refreshAll(); });
 if (TOKEN) { showSetup(false); start(); } else showSetup(true);
 }
 </script>

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       films: { description: 'How many films (1 to 6)', type: choice, options: ['1', '2', '3', '4', '5', '6'], default: '1' }
-permissions: { contents: write, actions: write }
+permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_SCHEDULE == 'on'
