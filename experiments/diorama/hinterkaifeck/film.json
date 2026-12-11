@@ -53,6 +53,26 @@
    "el": "[tense] That night, someone lured the family into the barn. One at a time."
   },
   {
+   "id": "k1",
+   "text": "First, Andreas.",
+   "el": "[tense] First... Andreas."
+  },
+  {
+   "id": "k2",
+   "text": "Then his wife, Cäzilia.",
+   "el": "[tense] Then his wife... Tsetsilia."
+  },
+  {
+   "id": "k3",
+   "text": "Then their daughter, Viktoria.",
+   "el": "[tense] Then their daughter... Viktoria."
+  },
+  {
+   "id": "k4",
+   "text": "And her little girl, Cäzilia. She was seven.",
+   "el": "[grave] And her little girl, Tsetsilia. [pause] She was seven."
+  },
+  {
    "id": "l9",
    "text": "None of them came back.",
    "rate": "-8%",
@@ -60,9 +80,24 @@
   },
   {
    "id": "l10",
-   "text": "Then the killer went into the house, and killed the maid and the youngest child.",
+   "text": "Then the killer went into the house.",
    "rate": "-2%",
-   "el": "[cold] Then the killer went into the house, and killed the maid and the youngest child."
+   "el": "[cold] Then the killer went into the house."
+  },
+  {
+   "id": "m1",
+   "text": "Upstairs, the new maid, Maria. She had been there only a few hours.",
+   "el": "[quiet dread] Upstairs... the new maid, Maria. She had been there only a few hours."
+  },
+  {
+   "id": "c1",
+   "text": "In the next room, little Josef, two years old, was asleep in his cot.",
+   "el": "[softly] In the next room, little Josef, two years old, was asleep in his cot."
+  },
+  {
+   "id": "c2",
+   "text": "He cried. And then, the house went silent.",
+   "el": "[whispers] He cried... [pause] and then, the house went silent."
   },
   {
    "id": "l11",

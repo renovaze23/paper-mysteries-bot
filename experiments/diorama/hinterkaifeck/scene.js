@@ -162,7 +162,7 @@ for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.widt
   for (const sd of [-1, 1]) { const pl = add(new THREE.BoxGeometry(.26, .26, .012), [side, side, side, side, sd > 0 ? face : side, sd > 0 ? side : face], 0, .12, sd * .045, grp); pl.rotation.x = sd * .36; }
   grp.position.set(...[[11.25, .04, 4.55], [10.45, .04, 4.95], [9.6, .04, 5.15], [8.85, .04, 5.4], [1.6, FLOOR2, 3.4], [-1.6, FLOOR2, 2.9]][i]); grp.rotation.y = -.12 + (i % 3) * .08; grp.visible = false; markers.push(grp); }
 const wordAt = (lid, w) => L[lid].words.find(x => x.w.toLowerCase().startsWith(w)).t0;
-const markerAt = [0, 1, 2, 3].map(i => wordAt('l13', 'found') + .2 + i * .25).concat([wordAt('l10', 'maid') + .2, wordAt('l10', 'child') + .1]);
+const markerAt = [0, 1, 2, 3].map(i => wordAt('l13', 'found') + .2 + i * .25).concat([E.maidKilled + 1.8, L.c2.t1 + .2]);
 const IN = buildInterior({ add, mat, farm, scene });
 const glowA = new THREE.PointLight('#ffae5c', 0, 16, 2); glowA.position.set(-1, 2.5, 9); scene.add(glowA);
 const glowB = new THREE.PointLight('#ffae5c', 0, 10, 2); glowB.position.set(-6.2, 6.9, 4); scene.add(glowB);
@@ -230,15 +230,15 @@ const floorLantern = new THREE.Group(); scene.add(floorLantern); floorLantern.vi
   add(new THREE.ConeGeometry(.13, .12, 10), ir, 0, .17, 0, floorLantern); add(new THREE.CylinderGeometry(.1, .1, .03, 10), ir, 0, -.13, 0, floorLantern);
   floorLantern.position.set(9.55, .1, 4.75); floorLantern.rotation.set(0, .4, 1.45); }
 // blood thrown at each blow: drops on arcs that land on the floor and stay there
-const HIT_FROM = [[10.25, 1.3, 4.3, -1, 1], [9.3, .3, 4.3, 0, .6], [9.25, 1.3, 4.5, -1, 1], [5.5, 1.25, 4.6, -1, 1]];   // where, which way, how hard
-const NDROP = 110, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshStandardMaterial({ color: '#560306', roughness: .18, metalness: .1 }), NDROP * 4);
+const HIT_FROM = [[10.25, 1.3, 4.3, -1, 1], [9.3, .3, 4.3, 0, .6], [9.25, 1.3, 4.5, -1, 1], [5.5, 1.25, 4.6, -1, 1], [2.35, FLOOR2 + 1.25, 3.25, 1, .8, FLOOR2]];   // where, which way, how hard
+const NDROP = 110, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshStandardMaterial({ color: '#560306', roughness: .18, metalness: .1 }), NDROP * HIT_FROM.length);
 drops.frustumCulled = false; drops.castShadow = false; scene.add(drops);
-const drop0 = HIT_FROM.flatMap(([x, y, z, dir, pow]) => Array.from({ length: NDROP }, () => { const a = rnd(), b = rnd(), c = rnd(), d = rnd();
+const drop0 = HIT_FROM.flatMap(([x, y, z, dir, pow, fy = 0]) => Array.from({ length: NDROP }, () => { const a = rnd(), b = rnd(), c = rnd(), d = rnd();
   const vx = dir ? dir * (1.0 + 3.6 * a) * pow : (a - .5) * 3.4, vy = (.3 + 3.0 * b) * pow, vz = (c - .5) * 3.0 * pow, r = .006 + .022 * d * d * d;
-  const tl = (vy + Math.sqrt(vy * vy + 2 * 9.8 * (y - .05))) / 9.8; return { x, y, z, vx, vy, vz, r, tl }; }));
+  const tl = (vy + Math.sqrt(vy * vy + 2 * 9.8 * (y - fy - .05))) / 9.8; return { x, y, z, vx, vy, vz, r, tl, fy }; }));
 const dropO = new THREE.Object3D();
 function blood(t) { E.hits.forEach((h, i) => { for (let j = 0; j < NDROP; j++) { const d = drop0[i * NDROP + j], dt = Math.min(t - h, d.tl), k = i * NDROP + j;
-  if (t < h) dropO.scale.setScalar(0); else { dropO.position.set(d.x + d.vx * dt, Math.max(.05, d.y + d.vy * dt - 4.9 * dt * dt), d.z + d.vz * dt);
+  if (t < h) dropO.scale.setScalar(0); else { dropO.position.set(d.x + d.vx * dt, Math.max(d.fy + .05, d.y + d.vy * dt - 4.9 * dt * dt), d.z + d.vz * dt);
     const landed = t - h >= d.tl; dropO.scale.set(d.r * (landed ? 1.9 : 1), d.r * (landed ? .22 : 1.3), d.r * (landed ? 1.9 : 1)); }
   dropO.updateMatrix(); drops.setMatrixAt(k, dropO.matrix); } }); drops.instanceMatrix.needsUpdate = true; }
 function walkAt(w, t) { const k = clamp((t - w.t0) / (w.t1 - w.t0)), seg = w.pts.slice(1).map((q, i) => Math.hypot(q[0] - w.pts[i][0], q[1] - w.pts[i][1]));
@@ -328,16 +328,23 @@ const K = [
   [L.l2.t0 + 2.0, v(-1.2, 3.6, 16.6), v(-.3, .75, 8.7)],        // the family at the door
   [L.l2.t1 - .2, v(-1.5, 3.5, 16.2), v(-.6, .75, 8.6)],
   [L.l3.t0 + 1.2, v(-5, 3.3, 16.6), v(-3.6, .8, 9.6)],          // with Andreas, along the trail
-  [L.l3.t0 + 4.0, v(-8.6, 3.2, 17), v(-6.4, .8, 10.6)],
-  [L.l3.t1 + .1, v(-7.0, 3.2, 15.0), v(-9.0, .8, 6.0)],  // he stops, lifts the lantern to the forest
-  [L.l4.t1 + .1, v(-9.0, 3.8, 10.4), v(-16, .5, -7)], // past him: the snow, no prints leading away
-  [E.houseOpen1[0] - .1, v(-3, 7.5, 20), v(-.5, 2.4, 5)],   // the whole house: its front folds down
+  [L.l3.t0 + 3.6, v(-8.2, 3.2, 16.4), v(-6.6, .8, 10.4)],
+  [L.l3.t1 - .2, v(-8.6, 4.2, 12.8), v(-12.5, .5, .5)],         // up behind him: the prints run back toward the trees
+  [L.l4.t0 + .7, v(-12.8, 3.4, -3.4), v(-17.6, .2, -12.6)],      // the edge of the forest, where they begin: none going back
+  [L.l4.t1 + .5, v(-10.6, 3.0, -2.0), v(-14.8, .2, -6.5)],       // and along them, every step of the way...
+  [L.l4.t1 + 1.5, v(-7.2, 3.0, 4.5), v(-11.2, .2, 1.5)],
+  [L.l4.t1 + 2.5, v(-4.0, 3.3, 13.0), v(-7.2, .3, 8.6)],
+  [E.trail[1], v(-.8, 3.6, 15.5), v(-1.6, 1.0, 8.0)],            // ...to the door of the house
+  [E.houseOpen1[0] + .3, v(-3, 7.5, 20), v(-.5, 2.4, 5)],   // the whole house: its front folds down
   [E.houseOpen1[1] - .1, v(-2, 5.6, 16.5), v(-1, 2, 5)],
   [L.l5.t0 + .3, v(.4, 2.1, 9.6), v(-1.4, 1.35, 6.1)],  // in the hall: the key board, one hook bare
-  [L.l5.t1 + .6, v(.2, 2.0, 9.2), v(-1.45, 1.35, 6.1)],
+  [L.l5.t1 + .3, v(.2, 2.0, 9.2), v(-1.45, 1.35, 6.1)],
+  [E.keySearch[1] - .6, v(-1.6, 2.4, 11.0), v(-2.2, 1.2, 5.6)],  // they search for them
   [L.l6.t0 + .2, v(-3.0, 3.6, 13.2), v(-2.0, 2.6, 4.6)],  // they look up: footsteps overhead
-  [E.atticSteps[0] + .2, v(-10.5, 6.4, 12.4), v(-5, 6.4, 4.2)],   // round the gable to the attic window: a shadow crosses it
-  [E.atticSteps[0] + 1.7, v(-12.4, 7.2, 8.0), v(-5, 6.9, 4)],
+  [E.atticSteps[0] - .2, v(-10.5, 6.4, 12.4), v(-5, 6.4, 4.2)],   // round the gable to the attic window: we wait there
+  [E.atticSteps[0] + 2.2, v(-11.4, 6.8, 10.0), v(-5, 6.6, 4.1)],
+  [E.atticSteps[1], v(-12.0, 7.0, 8.6), v(-5, 6.8, 4)],
+  [E.atticSteps[1] + .9, v(-6, 5.0, 19.5), v(-3.2, 1.2, 13.5)],   // then down to the gate
   [L.l7.t0 + 1.1, v(4.6, 3.5, 17.6), v(-2.4, 1.1, 12.4)],   // the new maid comes through the gate
   [L.l7.t1, v(3.6, 3.3, 15.6), v(-2.2, 1.1, 10.4)],
   [E.maidDoor[1] - .6, v(2.4, 3.6, 16.2), v(-.8, 1.3, 8.0)],   // in she goes; the door shuts
@@ -354,11 +361,16 @@ const K = [
   [E.hits[3] - .1, v(5.8, 2.5, 10.6), v(5.3, .9, 4.6)],                 // runs; is caught
   [(E.drags[1][0] + E.drags[1][1]) / 2, v(8.4, 3.4, 11.4), v(8.6, .6, 4.0)],
   [E.hayCover[1], v(11.4, 4.0, 10.6), v(11.6, .4, 3.4)],                  // and hay over them
-  [E.maidKilled - .9, v(2.6, 4.5, 10.6), v(2.4, 3.7, 3.6)], // up to the maid's room, her candle
-  [Wd('l10', 'child') - .5, v(2.2, 4.6, 10.4), v(2.2, 3.6, 3.6)],
-  [Wd('l10', 'child'), v(.5, 4.5, 15.5), v(.1, 3.4, 3.2)],     // back out of the open front, past the partition
-  [Wd('l10', 'child') + .6, v(-1.3, 4.4, 9.4), v(-2.0, 3.4, 2.8)],
-  [L.l10.t1 + .8, v(-1.5, 4.3, 9.0), v(-2.0, 3.35, 2.8)],   // the child's cot
+  [L.k4.t0 + 1.2, v(8.8, 2.6, 12.0), v(6.0, 1.0, 4.6)],                 // a small shadow in the doorway from the house; he turns to it
+  [E.barnDark - .2, v(7.4, 2.4, 11.2), v(5.0, 1.0, 4.6)],
+  [L.l9.t1 + .3, v(9.0, 3.6, 12.6), v(9.5, .6, 3.8)],                   // the barn in the dark
+  [L.m1.t0 + .4, v(2.6, 4.5, 10.6), v(2.4, 3.7, 3.6)],                  // up to the maid's room, her candle
+  [E.maidKilled - .7, v(2.0, 4.4, 10.2), v(1.7, 3.6, 3.0)],             // he comes up the stairs behind her
+  [E.maidKilled + .9, v(2.2, 4.6, 10.0), v(2.4, 3.3, 3.4)],
+  [L.c1.t0 + .9, v(.5, 4.5, 15.5), v(.1, 3.4, 3.2)],                    // back out of the open front, past the partition
+  [L.c1.t0 + 2.3, v(-2.0, 4.3, 9.0), v(-2.1, 3.3, 2.6)],               // the next room: the cot
+  [WALK.killer_cot.t1 + .4, v(-2.1, 4.2, 8.8), v(-1.8, 3.4, 2.5)],     // he stands there, by it
+  [L.c2.t1 + .6, v(-1.5, 4.2, 9.0), v(-2.0, 3.35, 2.8)],
   [L.l11.t0 + .4, v(-3.4, 2.4, 9.0), v(-3.9, .9, 2.6)],     // the days after: the stove kept burning
   [Wd('l11', 'ate') - .1, v(-2.8, 2.3, 8.8), v(-3.25, .95, 4.2)],  // bread eaten from
   [Wd('l11', 'kitchen') + .2, v(-2.6, 2.6, 10.6), v(-3.2, 1.0, 4.2)],
@@ -416,6 +428,13 @@ const fallAt = (t, t0) => clamp((t - t0) / .32);
 const sideOf = (w, side0) => tt => tt < w.t0 - .15 ? side0 : (p => screenSide(tt, p.dx, p.dz))(walkAt(w, Math.min(tt, w.t1 - .01)));
 const EVE = [L.l4.t0, E.nightOpen[0] - 6];
 const VIC = E.victims, KW = TL.walks.filter(w => w.who.startsWith('killer'));
+const girl = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fff';
+  g.beginPath(); g.arc(64, 46, 25, 0, Math.PI * 2); g.fill();                                    // head, two plaits
+  g.fillRect(36, 40, 8, 40); g.fillRect(84, 40, 8, 40);
+  g.beginPath(); g.moveTo(50, 72); g.lineTo(78, 72); g.lineTo(100, 196); g.lineTo(28, 196); g.closePath(); g.fill();   // a little dress
+  g.fillRect(48, 190, 11, 60); g.fillRect(70, 190, 11, 60);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, 1.0), new THREE.MeshBasicMaterial({ color: '#070504', alphaMap: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  m.position.set(4.12, .5, 4.6); scene.add(m); m.visible = false; return m; })();
 function killerAt(t) { let w = KW[0]; for (const k of KW) if (t >= k.t0) w = k; return { ...walkAt(w, t), moving: t >= w.t0 && t <= w.t1 }; }
 function dragDir(t) { const k = killerAt(t), d = Math.hypot(k.dx, k.dz) || 1; return [k.dx / d, k.dz / d]; }
 // the killer's arm: the mattock lifted high behind the head, brought down on each blow (the second time onto the floor)
@@ -459,7 +478,7 @@ function stage(t) {
   P.andreas.lantern.getWorldPosition(lanternLight.position);
   lanternLight.intensity = P.andreas.root.visible && P.andreas.root.position.y > -.3 ? (t < wa.t0 ? 3 : 7) * (.85 + .1 * Math.sin(t * 11) + .05 * Math.sin(t * 23.7)) : 0;
   if (t >= VIC.andreas) { lanternLight.position.copy(floorLantern.position); lanternLight.position.y += .25;      // on the floor now: it gutters, and slowly dies down
-    lanternLight.intensity = floorLantern.visible ? (5.5 - 3 * ss(VIC.andreas, VIC.andreas + 14, t)) * (.7 + .18 * Math.sin(t * 17) + .12 * Math.sin(t * 31.3)) : 0; }
+    lanternLight.intensity = floorLantern.visible ? (1 - ss(E.barnDark, E.barnDark + .7, t)) * (5.5 - 3 * ss(VIC.andreas, VIC.andreas + 14, t)) * (.7 + .18 * Math.sin(t * 17) + .12 * Math.sin(t * 31.3)) : 0; }
 
   // his wife and daughter: at the door; inside that evening (keys, footsteps overhead); in the living room that night, then the barn
   const look5 = ss(L.l5.t0 - .3, L.l5.t0 + .4, t) * (1 - ss(L.l5.t1 + .4, L.l5.t1 + 1, t)), up6 = ss(L.l6.t0 + .3, L.l6.t0 + 1, t) * (1 - ss(L.l6.t1 + 1, L.l6.t1 + 1.8, t));
@@ -468,8 +487,15 @@ function stage(t) {
     place('cazilia', true, -.2, 9.3, () => 1, { headTurn: .5 * talk, armF: .04 }, t);
     place('viktoria', true, 1.0, 8.6, () => -1, { headTurn: -.45 * talk, armF: .16 * talk * (.6 + .4 * Math.sin(t * 2.6)) }, t);
   } else if (t < EVE[1]) {
-    place('cazilia', true, -.75, 6.3, () => -1, { headTurn: .35 * look5, armF: .32 * look5, lean: -.04 * look5, headTilt: .14 * up6 }, t, { inside: shutH });
-    place('viktoria', true, -3.0, 5.4, () => 1, { headTurn: -.3 * look5 * Math.sin((t - L.l5.t0) * 1.3), headTilt: .16 * up6, lean: .03 * up6 }, t, { inside: shutH });
+    const KS = E.keySearch, reach = ss(KS[0], KS[0] + .5, t) * (1 - ss(L.l5.t0 + 1.0, L.l5.t0 + 1.5, t));     // up to the hook: nothing there
+    const hunt = ss(L.l5.t0 + 1.0, L.l5.t0 + 1.6, t) * (1 - ss(KS[1] - .4, KS[1] + .2, t));                // then looking everywhere
+    place('cazilia', true, -.75, 6.3, tt => tt > L.l5.t0 + 1.2 && tt < KS[1] && Math.sin((tt - L.l5.t0) * 2.1) > 0 ? 1 : -1,
+      { headTurn: .35 * look5 * (1 - hunt) + .55 * hunt * Math.sin((t - L.l5.t0) * 3.1), armF: 1.75 * reach + .32 * look5 * (1 - reach) + .5 * hunt,
+        armB: .35 * hunt, lean: -.04 * look5 + .1 * hunt * (.5 + .5 * Math.sin((t - L.l5.t0) * 2.3)), headTilt: .14 * up6 + .18 * hunt }, t, { inside: shutH });
+    const vs = WALK.viktoria_search, VS = walkAt(vs, t), bend = ss(vs.t1, vs.t1 + .4, t) * (1 - ss(KS[1] - .3, KS[1] + .3, t));   // her daughter: at the table, moving things
+    place('viktoria', true, VS.x, VS.z, tt => tt < vs.t0 - .1 ? 1 : tt < vs.t1 ? sideOf(vs, 1)(tt) : 1,
+      { walk: VS.walk, headTurn: -.3 * look5 * Math.sin((t - L.l5.t0) * 1.3) * (1 - bend) + .4 * bend * Math.sin(t * 2.6), headTilt: .16 * up6 + .25 * bend,
+        lean: .03 * up6 + .2 * bend, armF: (1.1 + .25 * Math.sin(t * 5.3)) * bend, armB: .3 * bend }, t, { inside: shutH });
   } else {
     const wc = WALK.cazilia_barn, k4 = WALK.killer_4, sees = ss(k4.t0 + .2, k4.t0 + .8, t);          // she sees him coming: an arm up
     victim('cazilia', wc, VIC.cazilia, tt => tt < wc.t1 + .2 ? sideOf(wc, 1)(tt) : screenSide(tt, 1, 0),
@@ -494,8 +520,10 @@ function stage(t) {
   if (t < mi.t0) place('maria', t > L.l6.t1 + .5, M.x, M.z, sideOf(wm, 1),
     { walk: M.walk, armF: -.04, headTurn: -.3 * ss(wm.t1 + .2, wm.t1 + 1, t), headTilt: .05 * ss(wm.t1 + .2, wm.t1 + 1, t) }, t);
   else if (!indoors) place('maria', true, G.x, G.z, sideOf(mi, 1), { walk: G.walk, armF: -.04 }, t);
-  else { const fall = fallAt(t, E.maidKilled + .05);
-    place('maria', fall < 1, 2.3, 3.25, () => 1, { armF: .05, headTurn: .25 * Math.sin(t * .6), headTilt: .05 }, t, { y: FLOOR2, fall, inside: shutH || fall > .7 }); }
+  else { const ku = WALK.killer_up, turnTo = ss(ku.t1 - .6, ku.t1, t), lie = clamp((t - E.maidKilled) / .45);
+    place('maria', t < L.l11.t0, 2.3, 3.25, tt => tt < ku.t1 - .4 ? 1 : screenSide(tt, -1, 0),
+      { armF: .05 + 2.0 * turnTo * (1 - ss(E.maidKilled, E.maidKilled + .2, t)), armB: .4 * turnTo, lean: -.1 * turnTo,
+        headTurn: .25 * Math.sin(t * .6) * (1 - turnTo), headTilt: .05 }, t, { y: FLOOR2, lie, lieDir: -1, inside: shutH }); }
   r.root.scale.z = FS_ * (indoors ? 1 : 1 - .85 * ss(.75, 1, kIn));
   const dark = indoors ? 0 : ss(.6, 1, kIn);
   for (const m of r.root.userData.mats) { m.userData.base ??= m.color.clone(); m.color.copy(m.userData.base).multiplyScalar(1 - .9 * dark); }
@@ -503,10 +531,15 @@ function stage(t) {
 
   // the killer that night: waiting in the dark corner of the barn; then the mattock, three times; dragging; back into the dark
   mattock.visible = t < E.strangerIn; bladeBlood.visible = t > E.hits[0];
-  if (t >= E.nightOpen[0] && t < E.strangerIn) { const k = killerAt(t), dragging = E.drags.some(d => t >= d[0] && t <= d[1]);
-    const side = tt => { const q = killerAt(tt), dr = E.drags.some(d => tt >= d[0] && tt <= d[1]); return q.moving && !dr ? screenSide(tt, q.dx, q.dz) : screenSide(tt, -1, 0); };
-    place('stranger', true, k.x, k.z, side, { walk: k.walk, armF: dragging ? .7 : swingAt(t), lean: dragging ? -.16 : .06 * ss(E.hits[0] - .6, E.hits[0] - .2, t), headTilt: .1 }, t,
-      { inside: barnPanel(t) < .03 }); }
+  if (t >= E.nightOpen[0] && t < E.strangerIn) { const k = killerAt(t), dragging = E.drags.some(d => t >= d[0] && d[1] >= t);
+    const ku = WALK.killer_up, kl = WALK.killer_leave, house = t >= ku.t0, gone = (t > E.barnDark + .2 && t < ku.t0) || t > kl.t1;
+    const holdDir = tt => tt > ku.t0 && tt < WALK.killer_cot.t0 ? 1 : -1;
+    const side = tt => { const q = killerAt(tt), dr = E.drags.some(d => tt >= d[0] && tt <= d[1]); return q.moving && !dr ? screenSide(tt, q.dx, q.dz) : screenSide(tt, holdDir(tt), 0); };
+    const y = house ? FLOOR2 - 2.4 * (1 - ss(ku.t0, ku.t0 + 1.3, t)) : 0, still = ss(WALK.killer_cot.t1, WALK.killer_cot.t1 + .5, t) * (1 - ss(kl.t0 - .2, kl.t0, t));
+    place('stranger', !gone, k.x, k.z, side, { walk: k.walk, armF: dragging ? .7 : swingAt(t), lean: dragging ? -.16 : .06 * ss(E.hits[0] - .6, E.hits[0] - .2, t), headTilt: .1 + .22 * still }, t,
+      { y, inside: barnPanel(t) < .03 || t > E.barnDark - .1 && t < ku.t0 || (house && (y < FLOOR2 - .7 || t > kl.t1 - .3)) }); }
+  girl.visible = t > E.girl[0] && t < E.girl[1] + .3; girl.material.opacity = ss(E.girl[0], E.girl[0] + .6, t) * (1 - ss(E.girl[1], E.girl[1] + .3, t));
+  girl.rotation.y = yawTo(girl.position.x, girl.position.z, camera.position.x, camera.position.z);
   // the stranger: in the barn by the cows, while someone was living there; shut away with the model in the morning
   const stOn = t > E.strangerIn && t < E.allClose[1];
   if (t >= E.strangerIn || t < E.nightOpen[0]) place('stranger', stOn, 7.9, 4.25, () => -1, { headTilt: .08 * ss(L.l12.t0, L.l12.t1 + 1, t), armF: .03 }, t, { inside: barnPanel(t) < .03 });
@@ -535,7 +568,8 @@ function scenery(t) {
   IN.candleL.intensity = 2.4 * candle * flick(t, 1.6); IN.flameM.emissiveIntensity = 3 * candle; IN.flame.visible = candle > .02;
   const fire = (.45 * (eve + night * (1 - burning)) + 2.6 * burning) * (1 - day) * flick(t, 2);
   IN.fireL.intensity = 2.2 * fire; IN.fireM.emissiveIntensity = .3 + 1.6 * fire;
-  const barn = night * flick(t, 1.3) * (1 - .6 * E.blows.reduce((a, b) => a + Math.exp(-((t - b[0]) ** 2) / .02), 0));   // it shudders at each blow
+  const dark = 1 - ss(E.barnDark, E.barnDark + .7, t) + ss(E.strangerIn - .6, E.strangerIn, t);   // the lantern goes out after the girl
+  const barn = dark * night * flick(t, 1.3) * (1 - .6 * E.blows.reduce((a, b) => a + Math.exp(-((t - b[0]) ** 2) / .02), 0));   // it shudders at each blow
   IN.barnL.intensity = 5.5 * barn + 3.5 * ss(E.barnDoor, E.barnDoor + .8, t); IN.lanternGlass.emissiveIntensity = 2.2 * barn;
   // windows: lit while the family is up; dark after; only the kitchen glows in the days the stove is kept burning
   const lit = 1 - ss(E.lightsOut, E.lightsOut + .3, t);
@@ -556,7 +590,9 @@ function scenery(t) {
   // the night of the footsteps: a dim light behind the attic window, and a shadow crossing it in time with the thumps
   const a6 = ss(L.l6.t0 - .4, L.l6.t0 + .6, t) * (1 - ss(E.atticSteps[1] + .3, E.atticSteps[1] + 1.2, t)), walkS = SR([E.atticSteps[0], E.atticSteps[1]], t);
   atticM.emissiveIntensity = 1.3 * a6 * (.85 + .15 * Math.sin(t * 11)) + .8 * burning; glowB.intensity = 5 * a6 + 3 * burning;
-  drawAttic(a6 > 0 && walkS > 0 && walkS < 1 ? -50 + walkS * 240 : null);
+  // a few steps, a stop, back the other way, a longer stop, then across: someone pacing, not passing
+  const pace = walkS < .3 ? walkS / .3 * .55 : walkS < .42 ? .55 : walkS < .6 ? .55 - (walkS - .42) / .18 * .3 : walkS < .74 ? .25 : .25 + (walkS - .74) / .26 * .75;
+  drawAttic(a6 > 0 && walkS > 0 && walkS < 1 ? -50 + pace * 240 : null);
   // smoke from the chimney while someone keeps the stove burning
   puffs.forEach((p, i) => { const age = ((t * .42 + i / puffs.length) % 1); p.position.set(1.5 + age * 2.6 + Math.sin(age * 6 + i) * .3, 9.7 + age * 7, 3.2 - age * 1.2);
     p.scale.setScalar(.6 + age * 2.2); p.material.opacity = burning * .55 * Math.sin(age * Math.PI); p.visible = burning > 0; });
