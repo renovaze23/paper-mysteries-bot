@@ -56,7 +56,7 @@ const views = {
 // the rowing boat: the cast sits in the boat, the camera stays in the world frame
 views.boat_rowing.ride = { obj: () => BOAT.body, ground: () => .35, ride: 0, camWorld: true };
 
-return { group: G, views, seaY: 0, ground: () => 0,
+return { group: G, views, seaY: 0, ground: () => 0, SHIP, OTHER, BOAT, STEAM, sail,
   reset(t, sh) { SEA.y = 0; for (const s of [SHIP, OTHER, BOAT]) s.G.visible = false; STEAM.hide(); FLARE.set(0); },
   lights() {},
   marks: { ship: v(0, 6, 0) } };

@@ -1,0 +1,537 @@
+{
+ "title": "The Ship That Stole Its Rescue Crew 🌊 #shorts",
+ "script": "hand.js",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "lead": 0,
+ "tail": 0.3,
+ "gaps": {},
+ "luma_min": 46,
+ "cast": {
+  "captain": {
+   "name": "The Captain",
+   "kind": "reefer",
+   "main": "#1f3a6a",
+   "trouser": "#2a2a30",
+   "hat": "captain",
+   "hatCol": "#1a2034",
+   "skin": "#e8c4a0",
+   "hair": "#8a8a8a",
+   "hairStyle": "slick",
+   "face": {
+    "beard": true,
+    "moustache": true
+   }
+  },
+  "sailor1": {
+   "name": "A sailor",
+   "kind": "jersey",
+   "main": "#8a1e22",
+   "trouser": "#3a3a40",
+   "hat": "knit",
+   "hatCol": "#2a2a30",
+   "skin": "#d8b090",
+   "hair": "#3a2a1a",
+   "hairStyle": "tufts",
+   "face": {
+    "moustache": true
+   }
+  },
+  "sailor2": {
+   "name": "A second sailor",
+   "kind": "oilskin",
+   "main": "#d8a22a",
+   "trouser": "#3a3a2a",
+   "hat": "souwester",
+   "hatCol": "#d8a22a",
+   "skin": "#f0d0b0",
+   "hair": "#a86a3a",
+   "hairStyle": "fringe",
+   "face": {}
+  },
+  "sailor3": {
+   "name": "A third sailor",
+   "kind": "shirt",
+   "main": "#e8e4d8",
+   "trouser": "#2a3a5a",
+   "hat": "sailor",
+   "hatCol": "#f0ece0",
+   "skin": "#c89070",
+   "hair": "#1a1410",
+   "hairStyle": "slick",
+   "face": {
+    "beard": true
+   }
+  }
+ },
+ "sets": {
+  "open_sea": {
+   "ship_name": "",
+   "ghost": false,
+   "other_name": "ELLEN AUSTIN"
+  },
+  "manor": {
+   "wall": "#2a3a4a"
+  }
+ },
+ "shots": [
+  {
+   "line": "l1",
+   "set": "open_sea",
+   "view": "other_deck",
+   "cast": [
+    {
+     "who": "captain",
+     "spot": "a",
+     "emo": "curious",
+     "action": "hold:binoculars"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "spyglass_captain",
+   "mood": "day"
+  },
+  {
+   "line": "l1",
+   "set": "open_sea",
+   "view": "ship_telephoto",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "ship",
+   "hand": "spyglass_view",
+   "mood": "day"
+  },
+  {
+   "line": "l1",
+   "set": "open_sea",
+   "view": "boarding",
+   "cast": [
+    {
+     "who": "sailor1",
+     "spot": "a",
+     "action": "row",
+     "emo": "curious"
+    },
+    {
+     "who": "sailor2",
+     "spot": "b",
+     "action": "row",
+     "emo": "worried"
+    },
+    {
+     "who": "sailor3",
+     "spot": "c",
+     "action": "row",
+     "emo": "calm"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "row_over",
+   "mood": "day"
+  },
+  {
+   "line": "l2",
+   "set": "open_sea",
+   "view": "deck",
+   "cast": [
+    {
+     "who": "sailor1",
+     "spot": "a",
+     "emo": "calm",
+     "action": "stand",
+     "vanish_word": "vanished"
+    },
+    {
+     "who": "sailor2",
+     "spot": "b",
+     "emo": "happy",
+     "action": "wave",
+     "vanish_word": "vanished"
+    },
+    {
+     "who": "sailor3",
+     "spot": "c",
+     "emo": "calm",
+     "action": "stand",
+     "vanish_word": "vanished"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "crew_vanish",
+   "mood": "day",
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "vanished"
+    }
+   ]
+  },
+  {
+   "line": "l3",
+   "set": "open_sea",
+   "view": "two_ships",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "ellen_wide",
+   "mood": "day"
+  },
+  {
+   "line": "l3",
+   "set": "open_sea",
+   "view": "ship_aerial",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "The",
+   "mood": "day",
+   "overlay": {
+    "type": "map",
+    "lat": 46,
+    "lon": -38,
+    "span": 60,
+    "label": "The Atlantic, 1881",
+    "sea": "Atlantic Ocean"
+   }
+  },
+  {
+   "line": "l4",
+   "set": "open_sea",
+   "view": "ship_wide",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "derelict_perfect",
+   "mood": "day"
+  },
+  {
+   "line": "l4",
+   "set": "open_sea",
+   "view": "deck",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Sails",
+   "hand": "sails_up",
+   "mood": "day"
+  },
+  {
+   "line": "l4",
+   "set": "open_sea",
+   "view": "deck",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Cargo",
+   "hand": "cargo",
+   "mood": "day"
+  },
+  {
+   "line": "l4",
+   "set": "open_sea",
+   "view": "deck_aft",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Not",
+   "hand": "empty_wheel",
+   "mood": "day"
+  },
+  {
+   "line": "l5",
+   "set": "open_sea",
+   "view": "other_deck",
+   "cast": [
+    {
+     "who": "captain",
+     "spot": "a",
+     "emo": "proud",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "captain_orders",
+   "mood": "day"
+  },
+  {
+   "line": "l5",
+   "set": "open_sea",
+   "view": "two_ships",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "to",
+   "hand": "side_by_side",
+   "mood": "day"
+  },
+  {
+   "line": "l6",
+   "set": "open_sea",
+   "view": "ship_storm",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "storm_hit",
+   "fx": [
+    "rain",
+    "lightning:storm"
+   ],
+   "sfx": [
+    {
+     "type": "thunder",
+     "word": "storm"
+    }
+   ]
+  },
+  {
+   "line": "l6",
+   "set": "open_sea",
+   "view": "other_deck",
+   "cast": [
+    {
+     "who": "captain",
+     "spot": "a",
+     "emo": "scared",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "captain_storm",
+   "mood": "storm",
+   "fx": [
+    "rain"
+   ]
+  },
+  {
+   "line": "l7",
+   "set": "open_sea",
+   "view": "ghost_fog",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "fog_return",
+   "mood": "fog"
+  },
+  {
+   "line": "l8",
+   "set": "open_sea",
+   "view": "deck_aft",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "deck_empty",
+   "mood": "grey"
+  },
+  {
+   "line": "l8",
+   "set": "open_sea",
+   "view": "other_deck",
+   "cast": [
+    {
+     "who": "captain",
+     "spot": "a",
+     "emo": "shock",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "His",
+   "frame": {
+    "type": "closeup",
+    "on": "captain"
+   },
+   "hand": "captain_shock",
+   "mood": "grey",
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "word": "gone"
+    }
+   ]
+  },
+  {
+   "line": "l9",
+   "set": "open_sea",
+   "view": "boat_rowing",
+   "cast": [
+    {
+     "who": "sailor1",
+     "spot": "a",
+     "action": "row",
+     "emo": "scared"
+    },
+    {
+     "who": "sailor3",
+     "spot": "b",
+     "action": "row",
+     "emo": "worried"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "second_crew",
+   "mood": "grey"
+  },
+  {
+   "line": "l9",
+   "set": "open_sea",
+   "view": "empty_sea",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "never_seen",
+   "mood": "grey",
+   "sfx": [
+    {
+     "type": "shimmer",
+     "word": "never"
+    }
+   ]
+  },
+  {
+   "line": "l10",
+   "set": "open_sea",
+   "view": "two_ships",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "safe_arrival",
+   "mood": "day",
+   "overlay": {
+    "type": "document",
+    "title": "LLOYD'S REGISTER",
+    "text": "Ellen Austin. Liverpool to New York. Arrived safe.",
+    "signature": "Casualties: none",
+    "from_word": "records"
+   }
+  },
+  {
+   "line": "l11",
+   "set": "open_sea",
+   "view": "other_deck",
+   "cast": [
+    {
+     "who": "captain",
+     "spot": "a",
+     "emo": "smug",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "captain_fine",
+   "mood": "day",
+   "overlay": {
+    "type": "stamp",
+    "text": "NOBODY MISSING",
+    "y": 0.6,
+    "from_word": "missing"
+   }
+  },
+  {
+   "line": "l12",
+   "set": "manor",
+   "view": "study_desk",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "tale_print",
+   "mood": "candle",
+   "overlay": {
+    "type": "newspaper",
+    "masthead": "TALES OF THE SEA",
+    "date": "Decades later",
+    "headline": "THE SHIP THAT SWALLOWED ITS CREW",
+    "subhead": "A sailor remembers the Ellen Austin"
+   }
+  },
+  {
+   "line": "l13",
+   "set": "open_sea",
+   "view": "ship_wide",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "made_up",
+   "mood": "day",
+   "fx": [
+    "flashback"
+   ]
+  },
+  {
+   "line": "l13",
+   "set": "open_sea",
+   "view": "other_deck",
+   "cast": [
+    {
+     "who": "captain",
+     "spot": "a",
+     "emo": "curious",
+     "action": "hold:binoculars"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "or",
+   "hand": "spyglass_end",
+   "mood": "day"
+  }
+ ]
+}
