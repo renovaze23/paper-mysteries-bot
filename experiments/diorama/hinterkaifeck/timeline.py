@@ -36,15 +36,35 @@ walks += [maid, maid_in]
 E['maidDoor'] = [maid_in['t0'] - .5, maid_in['t1'] + .5]               # the front door opens for the maid and shuts behind her
 E['nightOpen'] = [maid_in['t1'] + .6, maid_in['t1'] + 2.2]             # that night: house and barn fronts both fold down
 t = E['nightOpen'][1] + .5; place('l8')
-# the family, one at a time, from the living room through the door into the barn, past the cows, behind the hay
-HAY = [12.0, 1.5]
-lure = [walk('andreas_barn', L['l8']['t0'] + .4, [[2.6, 4.7], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], HAY], 1.9, False),
-        walk('cazilia_barn', L['l8']['t0'] + 2.8, [[1.5, 4.2], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], [HAY[0] - .4, HAY[1]]], 1.9, False),
-        walk('viktoria_barn', L['l8']['t0'] + 5.2, [[3.1, 5.3], [4.0, 4.6], [7.2, 4.5], [10.6, 3.9], [HAY[0] + .4, HAY[1]]], 1.9, False)]
-walks += lure
-E['blows'] = [[round(w['t1'] + .3, 3), round(w['t1'] + .85, 3)] for w in lure]   # behind the hay: two blows each, and the fall
-E['lightsOut'] = E['blows'][-1][1] + .6                                 # the living-room lamp, then the house windows, go out
-t = E['blows'][-1][1] + 1.2; place('l9')
+# the barn, one at a time (the police found them killed with a mattock, dragged together and covered with hay):
+# Andreas goes in with his lantern; the killer steps out of the dark behind him, strikes, strikes again, drags him to the hay.
+# Cazilia comes looking; he comes at her from the hay. Viktoria sees her mother on the floor, runs, is caught at the door.
+lw = lambda who, t0, pts, speed: walk(who, t0, pts, speed, False)
+A = lw('andreas_barn', L['l8']['t0'] + .4, [[2.6, 4.7], [4.0, 4.6], [7.2, 4.5], [10.2, 4.3]], 1.9)
+k1 = lw('killer_1', A['t1'] + .1, [[14.6, 3.0], [11.2, 4.1]], 1.5)              # out of the dark corner, behind him
+hA = [round(k1['t1'] + .5, 3), round(k1['t1'] + 1.55, 3)]                   # the blow, and a second one on the floor
+k2 = lw('killer_2', hA[1] + .25, [[11.2, 4.1], [10.6, 4.3]], 1.2)            # to his feet
+dA = lw('killer_dragA', k2['t1'] + .15, [[10.6, 4.3], [13.3, 2.4]], 1.4)    # drags him to the hay
+C = lw('cazilia_barn', dA['t1'] - 1.7, [[1.5, 4.2], [4.0, 4.6], [7.2, 4.5], [9.2, 4.5]], 2.0)
+k3 = lw('killer_3', dA['t1'] + .1, [[13.3, 2.4], [13.7, 3.0]], 1.0)          # waits by the hay
+k4 = lw('killer_4', C['t1'] + .3, [[13.7, 3.0], [10.0, 4.4]], 2.5)          # comes at her
+hC = round(k4['t1'] + .35, 3)
+V = lw('viktoria_barn', hC - .9, [[3.1, 5.3], [4.0, 4.6], [6.4, 4.6]], 1.9)
+Vf = lw('viktoria_flee', V['t1'] + .65, [[6.4, 4.6], [5.5, 4.6]], 1.25)     # she sees her mother, turns and runs
+k5 = lw('killer_5', V['t1'] + .4, [[10.0, 4.4], [6.5, 4.6]], 3.2)            # he runs her down at the door
+hV = round(max(k5['t1'], Vf['t1']) + .15, 3)
+k6 = lw('killer_6', hV + .45, [[6.5, 4.6], [5.85, 4.6]], 1.2)
+dV = lw('killer_dragV', k6['t1'] + .15, [[5.85, 4.6], [9.0, 4.0], [12.2, 3.2]], 2.1)
+k7 = lw('killer_out', dV['t1'] + 1.2, [[12.2, 3.2], [14.6, 2.6]], 1.6)   # and back into the dark
+walks += [A, k1, k2, dA, C, k3, k4, V, Vf, k5, k6, dV, k7]
+E['hits'] = [hA[0], hA[1], hC, hV]                                          # each impact
+E['victims'] = {'andreas': hA[0], 'cazilia': hC, 'viktoria': hV}            # when each goes down
+E['drags'] = [[dA['t0'], dA['t1']], [dV['t0'], dV['t1']]]
+E['hayCover'] = [dV['t1'] + .1, dV['t1'] + 1.1]                             # hay heaped over them
+E['blows'] = [[h, h] for h in E['hits']]
+E['lightsOut'] = dV['t1'] + .5                                               # the living-room lamp, then the house windows, go out
+t = hV + .9; place('l9')
+t = max(t, E['hayCover'][1] + .5)
 place('l10')
 E['maidKilled'] = word('l10', 'killed')                                # the maid's candle goes out; a blow in the dark
 for lid in ['l11', 'l12']: place(lid)

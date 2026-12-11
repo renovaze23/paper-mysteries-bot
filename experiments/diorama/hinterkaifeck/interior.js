@@ -147,5 +147,6 @@ export function build({ add, mat, farm, scene }) {
   F.blood = { barn: [stain(2.8, 1.7, 11.7, .05, 3.35, .2), stain(1.6, 1.0, 13.0, .05, 3.45, 1.1), stain(1.3, .9, 10.7, .05, 3.5, 2.2)],
     maid: [stain(1.4, .9, 3.55, FLOOR2 + .01, 3.75, .3), stain(.8, .28, 2.3, FLOOR2 + .515, 4.18, 0)] };
   for (const p of F.blood.barn.concat(F.blood.maid)) farm.add(p);
+  F.stain = (w, d, x, y, z, ry) => { const p = stain(w, d, x, y, z, ry); farm.add(p); return p; };   // more, for the story to place
   return F;
 }

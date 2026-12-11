@@ -160,9 +160,9 @@ for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.widt
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const face = new THREE.MeshStandardMaterial({ map: t, roughness: .6 }), side = mat('#d9a922'), grp = new THREE.Group(); scene.add(grp);
   for (const sd of [-1, 1]) { const pl = add(new THREE.BoxGeometry(.26, .26, .012), [side, side, side, side, sd > 0 ? face : side, sd > 0 ? side : face], 0, .12, sd * .045, grp); pl.rotation.x = sd * .36; }
-  grp.position.set(...[[10.9, .04, 3.75], [11.55, .04, 3.95], [12.2, .04, 3.75], [12.85, .04, 3.95], [1.6, FLOOR2, 3.4], [-1.6, FLOOR2, 2.9]][i]); grp.rotation.y = -.12 + (i % 3) * .08; grp.visible = false; markers.push(grp); }
+  grp.position.set(...[[11.25, .04, 4.55], [10.45, .04, 4.95], [9.6, .04, 5.15], [8.85, .04, 5.4], [1.6, FLOOR2, 3.4], [-1.6, FLOOR2, 2.9]][i]); grp.rotation.y = -.12 + (i % 3) * .08; grp.visible = false; markers.push(grp); }
 const wordAt = (lid, w) => L[lid].words.find(x => x.w.toLowerCase().startsWith(w)).t0;
-const markerAt = [0, 1, 2, 3].map(i => L.l9.t0 + .2 + i * .25).concat([wordAt('l10', 'maid') + .2, wordAt('l10', 'child') + .1]);
+const markerAt = [0, 1, 2, 3].map(i => wordAt('l13', 'found') + .2 + i * .25).concat([wordAt('l10', 'maid') + .2, wordAt('l10', 'child') + .1]);
 const IN = buildInterior({ add, mat, farm, scene });
 const glowA = new THREE.PointLight('#ffae5c', 0, 16, 2); glowA.position.set(-1, 2.5, 9); scene.add(glowA);
 const glowB = new THREE.PointLight('#ffae5c', 0, 10, 2); glowB.position.set(-6.2, 6.9, 4); scene.add(glowB);
@@ -217,6 +217,30 @@ const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THR
 const FS_ = .82, NAMES = ['andreas', 'cazilia', 'viktoria', 'maria', 'georg', 'stranger'], P = {};
 CAST.forEach((c, i) => { const r = puppet(c); r.root.scale.setScalar(FS_); r.root.visible = false; scene.add(r.root); P[NAMES[i]] = r; });
 const WALK = Object.fromEntries(TL.walks.map(w => [w.who, w]));
+// the killer's mattock (the police took the weapon to be a mattock, found in the house later): held at the end of the arm
+const mattock = new THREE.Group(); P.stranger.lantern.add(mattock);
+{ const wd = new THREE.MeshStandardMaterial({ color: '#5b4127', roughness: .8 }), ir = new THREE.MeshStandardMaterial({ color: '#34322f', metalness: .7, roughness: .4 });
+  add(new THREE.BoxGeometry(.055, 1.1, .045), wd, 0, -.33, 0, mattock);
+  add(new THREE.BoxGeometry(.5, .085, .06), ir, -.1, -.86, 0, mattock); add(new THREE.BoxGeometry(.06, .2, .055), ir, -.34, -.93, 0, mattock).rotation.z = -.35; }
+const bladeBlood = add(new THREE.BoxGeometry(.3, .095, .07), new THREE.MeshStandardMaterial({ color: '#4a0306', roughness: .25 }), -.2, -.86, 0, mattock); bladeBlood.visible = false;
+// Andreas's lantern, dropped where he fell, still burning on the floor
+const floorLantern = new THREE.Group(); scene.add(floorLantern); floorLantern.visible = false;
+{ const ir = new THREE.MeshStandardMaterial({ color: '#2b2a2a', metalness: .6, roughness: .5 });
+  add(new THREE.CylinderGeometry(.09, .09, .24, 10), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#ffb45e', emissiveIntensity: 2.4 }), 0, 0, 0, floorLantern);
+  add(new THREE.ConeGeometry(.13, .12, 10), ir, 0, .17, 0, floorLantern); add(new THREE.CylinderGeometry(.1, .1, .03, 10), ir, 0, -.13, 0, floorLantern);
+  floorLantern.position.set(9.55, .1, 4.75); floorLantern.rotation.set(0, .4, 1.45); }
+// blood thrown at each blow: drops on arcs that land on the floor and stay there
+const HIT_FROM = [[10.25, 1.3, 4.3, -1, 1], [9.3, .3, 4.3, 0, .6], [9.25, 1.3, 4.5, -1, 1], [5.5, 1.25, 4.6, -1, 1]];   // where, which way, how hard
+const NDROP = 110, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshStandardMaterial({ color: '#560306', roughness: .18, metalness: .1 }), NDROP * 4);
+drops.frustumCulled = false; drops.castShadow = false; scene.add(drops);
+const drop0 = HIT_FROM.flatMap(([x, y, z, dir, pow]) => Array.from({ length: NDROP }, () => { const a = rnd(), b = rnd(), c = rnd(), d = rnd();
+  const vx = dir ? dir * (1.0 + 3.6 * a) * pow : (a - .5) * 3.4, vy = (.3 + 3.0 * b) * pow, vz = (c - .5) * 3.0 * pow, r = .006 + .022 * d * d * d;
+  const tl = (vy + Math.sqrt(vy * vy + 2 * 9.8 * (y - .05))) / 9.8; return { x, y, z, vx, vy, vz, r, tl }; }));
+const dropO = new THREE.Object3D();
+function blood(t) { E.hits.forEach((h, i) => { for (let j = 0; j < NDROP; j++) { const d = drop0[i * NDROP + j], dt = Math.min(t - h, d.tl), k = i * NDROP + j;
+  if (t < h) dropO.scale.setScalar(0); else { dropO.position.set(d.x + d.vx * dt, Math.max(.05, d.y + d.vy * dt - 4.9 * dt * dt), d.z + d.vz * dt);
+    const landed = t - h >= d.tl; dropO.scale.set(d.r * (landed ? 1.9 : 1), d.r * (landed ? .22 : 1.3), d.r * (landed ? 1.9 : 1)); }
+  dropO.updateMatrix(); drops.setMatrixAt(k, dropO.matrix); } }); drops.instanceMatrix.needsUpdate = true; }
 function walkAt(w, t) { const k = clamp((t - w.t0) / (w.t1 - w.t0)), seg = w.pts.slice(1).map((q, i) => Math.hypot(q[0] - w.pts[i][0], q[1] - w.pts[i][1]));
   const tot = seg.reduce((x, y) => x + y, 0); let d = tot * k, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
   const a = w.pts[i], b = w.pts[i + 1], f = seg[i] ? Math.min(1, d / seg[i]) : 0, dx = b[0] - a[0], dz = b[1] - a[1];
@@ -232,10 +256,14 @@ const screenSide = (t, dx, dz) => { const [c, l] = camAt(t), fx = l.x - c.x, fz 
 const smoothSide = (side, t) => { let s = 0; for (let k = -4; k <= 4; k++) s += side(t + k * .06); return s / 9; };
 const wrapA = a => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 // fall: struck down, the card tips over backwards and drops out of sight (behind the hay, the bed); inside: hidden by walls
-function place(name, on, x, z, side, pose, t, { turn = 0, back = false, y = 0, fall = 0, inside = false } = {}) { const r = P[name];
+// lie: struck down in the open, the card topples about its feet and lies flat on the floor, face up (lieDir 1: head to -x)
+const qUp = new THREE.Quaternion(), qDown = new THREE.Quaternion(), eDown = new THREE.Euler();
+function place(name, on, x, z, side, pose, t, { turn = 0, back = false, y = 0, fall = 0, inside = false, lie = 0, lieDir = 1 } = {}) { const r = P[name];
   r.root.userData.inside = inside; r.root.visible = on; if (!on) return;
   const sx = smoothSide(side, t), face = yawTo(x, z, camera.position.x, camera.position.z) + (back ? Math.PI : 0), f2 = fall * fall;
   r.root.position.set(x, y - .45 * f2, z); r.root.rotation.set(0, face + turn, 1.35 * f2 * Math.sign(sx || 1));
+  if (lie > 0) { const k = lie * lie * (3 - 2 * lie); qUp.copy(r.root.quaternion); qDown.setFromEuler(eDown.set(-Math.PI / 2 + .62, 0, lieDir * Math.PI / 2));   // not quite flat: tipped a little toward the lens
+    r.root.quaternion.slerpQuaternions(qUp, qDown, k); r.root.position.y = y + .27 * k; }
   r.root.scale.set(FS_ * (Math.abs(sx) < .04 ? .04 * Math.sign(sx || 1) : sx), FS_, FS_);
   r.pose({ t, blink: name !== 'stranger' && fall === 0 && r.blinkAt(t), ...pose }); }
 // walkers leave their own prints, one per footfall (the same instants as the crunches in sfx.py)
@@ -315,11 +343,17 @@ const K = [
   [E.maidDoor[1] - .6, v(2.4, 3.6, 16.2), v(-.8, 1.3, 8.0)],   // in she goes; the door shuts
   [E.nightOpen[1] + .2, v(2.5, 6.2, 24), v(3, 2.8, 4)],      // that night: the house and the barn open
   [L.l8.t0 + .8, v(2.6, 3.8, 15.5), v(2.6, 1.7, 4.4)],      // the family in the living room
-  [B[0][0] - 2.8, v(7.6, 3.6, 15.2), v(7.6, 1.5, 4.2)],     // one goes through to the barn, past the cows
-  [B[0][0] + .2, v(10.6, 4.2, 14.0), v(11, .9, 3)],        // to the hay
-  [B[2][0] + .6, v(10.2, 4.4, 14.4), v(10.6, .9, 3.2)],
-  [L.l9.t1 + .6, v(11.8, 4.8, 9.8), v(11.8, 0, 3.4)],      // the blood, the markers
-  [L.l10.t0 + .4, v(11.4, 5.0, 10.4), v(11.6, .1, 3.4)],
+  [WALK.andreas_barn.t1 - 1.5, v(7.6, 3.0, 13.6), v(8.4, 1.3, 4.4)],      // Andreas goes through to the barn, lantern up
+  [WALK.andreas_barn.t1 + .5, v(10.0, 2.4, 11.0), v(11.0, 1.15, 4.0)],    // he looks round; something moves in the dark behind him
+  [E.hits[0] - .4, v(10.3, 2.2, 10.0), v(10.7, 1.2, 4.2)],
+  [E.hits[1] + .25, v(10.0, 3.3, 9.8), v(10.1, .45, 4.2)],               // on the floor, the second blow
+  [(E.drags[0][0] + E.drags[0][1]) / 2, v(11.2, 3.2, 10.6), v(11.6, .5, 3.6)],   // dragged to the hay
+  [WALK.cazilia_barn.t1 - .3, v(9.6, 2.5, 11.0), v(9.5, 1.05, 4.4)],      // his wife comes looking: the lantern on the floor, the blood
+  [E.hits[2] - .3, v(9.8, 2.4, 10.2), v(9.7, 1.1, 4.4)],
+  [WALK.viktoria_barn.t1, v(7.2, 2.5, 10.8), v(7.0, 1.0, 4.5)],          // her daughter, at the door, sees her mother
+  [E.hits[3] - .1, v(5.8, 2.5, 10.6), v(5.3, .9, 4.6)],                 // runs; is caught
+  [(E.drags[1][0] + E.drags[1][1]) / 2, v(8.4, 3.4, 11.4), v(8.6, .6, 4.0)],
+  [E.hayCover[1], v(11.4, 4.0, 10.6), v(11.6, .4, 3.4)],                  // and hay over them
   [E.maidKilled - .9, v(2.6, 4.5, 10.6), v(2.4, 3.7, 3.6)], // up to the maid's room, her candle
   [Wd('l10', 'child') - .5, v(2.2, 4.6, 10.4), v(2.2, 3.6, 3.6)],
   [Wd('l10', 'child'), v(.5, 4.5, 15.5), v(.1, 3.4, 3.2)],     // back out of the open front, past the partition
@@ -335,7 +369,7 @@ const K = [
   [E.allClose[0] - .1, v(7.5, 5, 16.5), v(7, 2, 4)],
   [E.allClose[1] + .2, v(8, 6.4, 25), v(6, 2.4, 4)],                 // morning: it is all shut again
   [E.barnDoor - .6, v(10.0, 3.0, 18.4), v(10.1, 2, 7)],   // the neighbours break in
-  [L.l13.t1 + .2, v(10.6, 2.2, 12.6), v(11.6, .5, 3.5)],    // and find them
+  [L.l13.t1 + .2, v(10.4, 2.4, 12.6), v(10.2, .4, 4.3)],    // and find them
   [E.houseOpen2[1] - .4, v(4.4, 3.4, 13.4), v(2.6, 1.4, 5.2)],
   [L.l14.t1 + .4, v(3.3, 1.5, 8.4), v(2.9, .6, 6.1)],       // the money, still there
   [L.l15.t0 - .6, v(1.8, 3.0, 20.4), v(1.2, 1.6, 8)],       // the inspector looks at it all
@@ -380,8 +414,22 @@ const barnPanel = t => SR(E.nightOpen, t) * (1 - SR(E.allClose, t));
 const outBack = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
 const fallAt = (t, t0) => clamp((t - t0) / .32);
 const sideOf = (w, side0) => tt => tt < w.t0 - .15 ? side0 : (p => screenSide(tt, p.dx, p.dz))(walkAt(w, Math.min(tt, w.t1 - .01)));
-const EVE = [L.l4.t0, E.nightOpen[0] - 6];     // the evening scenes inside (keys, footsteps): from when we leave the door till before the maid
+const EVE = [L.l4.t0, E.nightOpen[0] - 6];
+const VIC = E.victims, KW = TL.walks.filter(w => w.who.startsWith('killer'));
+function killerAt(t) { let w = KW[0]; for (const k of KW) if (t >= k.t0) w = k; return { ...walkAt(w, t), moving: t >= w.t0 && t <= w.t1 }; }
+function dragDir(t) { const k = killerAt(t), d = Math.hypot(k.dx, k.dz) || 1; return [k.dx / d, k.dz / d]; }
+// the killer's arm: the mattock lifted high behind the head, brought down on each blow (the second time onto the floor)
+function swingAt(t) { let a = .14;
+  E.hits.forEach((h, i) => { if (t < h - .65 || t > h + 1) return; const lo = i === 1 ? .75 : 1.65;
+    a = lerp(lerp(.14, 3.05, ss(h - .65, h - .2, t)), lo, ss(h - .2, h, t)); a = lerp(a, lo - .4, ss(h, h + .15, t)); a = lerp(a, .14, ss(h + .3, h + 1, t)); });
+  return a; }     // the evening scenes inside (keys, footsteps): from when we leave the door till before the maid
 
+// where they fell: pools by their heads; smears along the floor where they were dragged, laid as the body passes
+const POOLS = [[1.5, .95, 8.9, .052, 4.35, .3, VIC.andreas + .4, 3], [.8, .5, 9.5, .054, 4.25, 1.2, E.hits[1] + .2, 1.6],
+  [1.4, .9, 7.9, .052, 4.55, -.2, VIC.cazilia + .5, 3.5], [1.2, .8, 4.7, .052, 4.6, .5, VIC.viktoria + .4, 2.4]].map(([w, d, x, y, z, ry, t0, du]) => ({ p: IN.stain(w, d, x, y, z, ry), t0, du }));
+const SMEARS = E.drags.flatMap(d => Array.from({ length: 9 }, (_, j) => { const tj = d[0] + .25 + (j + .5) / 9 * (d[1] - d[0] - .25), k = killerAt(tj), u = dragDir(tj);
+  const w = .35 + .4 * ((j * 7) % 5) / 4, sd = .12 * Math.sin(j * 2.3);
+  return { p: IN.stain(w, .18 + .14 * ((j * 3) % 4) / 3, k.x - u[0] * 1.55 - u[1] * sd, .056 + j * .0005, k.z - u[1] * 1.55 + u[0] * sd, -Math.atan2(u[1], u[0]) + .25 * Math.sin(j * 1.7)), t0: tj, du: .5 }; }));
 function stage(t) {
   const u = uAt(t), look = lookC.getPoint(u);
   camera.position.copy(camC.getPoint(u)); camera.lookAt(look); camera.updateMatrixWorld();
@@ -401,10 +449,17 @@ function stage(t) {
       walk: A.walk, raise: t < wa.t0 ? .18 * ss(L.l2.t0, L.l2.t0 + .6, t) : .26 + .42 * stop, lean: -.07 * stop,
       headTurn: t < wa.t0 ? .35 * ss(L.l2.t0 + 1, L.l2.t0 + 1.6, t) * (1 - ss(L.l2.t1 - 1, L.l2.t1, t)) : stop * .3 * Math.sin((t - wa.t1) * 1.1),
       headTilt: -.06 * stop }, t, { turn: clamp(wrapA(forestYaw - camYaw), -.6, .6) * stop });
-  } else lured('andreas', ab, B[0][0], -1, { raise: .3 }, t);
+  } else { const lookC = ss(ab.t1 + .15, ab.t1 + .7, t);
+    victim('andreas', ab, VIC.andreas, tt => tt < ab.t1 + .3 ? sideOf(ab, -1)(tt) : screenSide(tt, -1, 0),
+      { raise: .3 + .45 * lookC, headTurn: .3 * lookC * Math.sin((t - ab.t1) * 1.4), lean: -.05 * lookC }, t, E.drags[0]); }
+  P.andreas.parts.frontArm.cards[1].g.visible = t < VIC.andreas;            // the lantern drops from his hand
+  floorLantern.visible = t >= VIC.andreas && t < E.allClose[1];
+  { const k = ss(VIC.andreas, VIC.andreas + .3, t); floorLantern.position.set(9.55 + .05 * (1 - k), lerp(.95, .1, k * k), 4.75); floorLantern.rotation.set(0, .4, 1.45 * k); }   // dropped
   for (const op of ownPrints) op.inst.count = op.at.filter(x => x <= t).length;
   P.andreas.lantern.getWorldPosition(lanternLight.position);
   lanternLight.intensity = P.andreas.root.visible && P.andreas.root.position.y > -.3 ? (t < wa.t0 ? 3 : 7) * (.85 + .1 * Math.sin(t * 11) + .05 * Math.sin(t * 23.7)) : 0;
+  if (t >= VIC.andreas) { lanternLight.position.copy(floorLantern.position); lanternLight.position.y += .25;      // on the floor now: it gutters, and slowly dies down
+    lanternLight.intensity = floorLantern.visible ? (5.5 - 3 * ss(VIC.andreas, VIC.andreas + 14, t)) * (.7 + .18 * Math.sin(t * 17) + .12 * Math.sin(t * 31.3)) : 0; }
 
   // his wife and daughter: at the door; inside that evening (keys, footsteps overhead); in the living room that night, then the barn
   const look5 = ss(L.l5.t0 - .3, L.l5.t0 + .4, t) * (1 - ss(L.l5.t1 + .4, L.l5.t1 + 1, t)), up6 = ss(L.l6.t0 + .3, L.l6.t0 + 1, t) * (1 - ss(L.l6.t1 + 1, L.l6.t1 + 1.8, t));
@@ -416,14 +471,22 @@ function stage(t) {
     place('cazilia', true, -.75, 6.3, () => -1, { headTurn: .35 * look5, armF: .32 * look5, lean: -.04 * look5, headTilt: .14 * up6 }, t, { inside: shutH });
     place('viktoria', true, -3.0, 5.4, () => 1, { headTurn: -.3 * look5 * Math.sin((t - L.l5.t0) * 1.3), headTilt: .16 * up6, lean: .03 * up6 }, t, { inside: shutH });
   } else {
-    lured('cazilia', WALK.cazilia_barn, B[1][0], 1, {}, t);
-    lured('viktoria', WALK.viktoria_barn, B[2][0], -1, {}, t);
+    const wc = WALK.cazilia_barn, k4 = WALK.killer_4, sees = ss(k4.t0 + .2, k4.t0 + .8, t);          // she sees him coming: an arm up
+    victim('cazilia', wc, VIC.cazilia, tt => tt < wc.t1 + .2 ? sideOf(wc, 1)(tt) : screenSide(tt, 1, 0),
+      { armF: 2.1 * sees, armB: .5 * sees, lean: -.1 * sees, headTilt: .1 * sees }, t);
+    const wv = WALK.viktoria_barn, wf = WALK.viktoria_flee, sv = ss(wv.t1 - .1, wv.t1 + .35, t) * (1 - ss(wf.t0 - .1, wf.t0 + .25, t));   // hands to her face
+    victim('viktoria', t < wf.t0 ? wv : wf, VIC.viktoria, tt => tt < wf.t0 - .15 ? sideOf(wv, -1)(tt) : sideOf(wf, 1)(tt),
+      { armF: 2.5 * sv + .5 * ss(wf.t0, wf.t0 + .2, t), armB: -.4 * sv, lean: -.12 * sv, headTilt: .12 * sv }, t, E.drags[1]);
+    P.viktoria.parts.frontArm.cards[1].g.visible = false; P.cazilia.parts.frontArm.cards[1].g.visible = t < VIC.cazilia;
   }
-  function lured(name, w, blow, side0, pose, t) {     // in the living room; through to the barn; struck down behind the hay
-    const p = walkAt(w, t), fall = fallAt(t, blow), on = t >= E.maidDoor[0] && fall < 1;
-    const chat = name === 'andreas' ? .25 * Math.sin(t * .9) : name === 'cazilia' ? -.2 * Math.sin(t * .7 + 1) : .3 * Math.sin(t * .8 + 2);
-    place(name, on, p.x, p.z, sideOf(w, side0), { ...pose, walk: p.walk, headTurn: t < w.t0 ? chat * ss(E.nightOpen[0], E.nightOpen[1], t) : 0 }, t,
-      { fall, inside: shutH || fall > .7 }); }
+  // in the living room, then through to the barn; struck down, falls to the floor; dragged by the feet to the hay and covered
+  function victim(name, w, hit, side, pose, t, drag) {
+    const p = walkAt(w, t), lie = clamp((t - hit) / .45), chat = name === 'andreas' ? .25 * Math.sin(t * .9) : name === 'cazilia' ? -.2 * Math.sin(t * .7 + 1) : .3 * Math.sin(t * .8 + 2);
+    let x = p.x, z = p.z;
+    if (drag && t > drag[0]) { const td = Math.min(t, drag[1] - .01), k = killerAt(td), u = dragDir(td), g = ss(drag[0], drag[0] + .3, t); x = lerp(x, k.x - u[0] * .35, g); z = lerp(z, k.z - u[1] * .35, g); }
+    const under = drag ? t > E.hayCover[0] + .5 : t > L.l10.t0 + 1.2;      // under the hay; or out of sight once we are upstairs
+    place(name, t >= E.maidDoor[0] && !under, x, z, side, { ...pose, walk: t < hit ? p.walk : { amp: 0, ph: 0 }, headTurn: (pose.headTurn || 0) + (t < WALK.andreas_barn.t0 ? chat * ss(E.nightOpen[0], E.nightOpen[1], t) : 0) }, t,
+      { lie, lieDir: 1, inside: shutH || (drag ? t > E.hayCover[0] : false) }); }
 
   // the maid: through the gate, to the door, in; that night in her room upstairs by her candle, until the candle goes out
   const wm = WALK.maria, M = walkAt(wm, t), mi = WALK.maria_in, G = walkAt(mi, t), r = P.maria;
@@ -438,9 +501,15 @@ function stage(t) {
   for (const m of r.root.userData.mats) { m.userData.base ??= m.color.clone(); m.color.copy(m.userData.base).multiplyScalar(1 - .9 * dark); }
   if (t >= mi.t0 && !indoors) r.root.userData.inside = t > E.maidDoor[1] - .3;
 
+  // the killer that night: waiting in the dark corner of the barn; then the mattock, three times; dragging; back into the dark
+  mattock.visible = t < E.strangerIn; bladeBlood.visible = t > E.hits[0];
+  if (t >= E.nightOpen[0] && t < E.strangerIn) { const k = killerAt(t), dragging = E.drags.some(d => t >= d[0] && t <= d[1]);
+    const side = tt => { const q = killerAt(tt), dr = E.drags.some(d => tt >= d[0] && tt <= d[1]); return q.moving && !dr ? screenSide(tt, q.dx, q.dz) : screenSide(tt, -1, 0); };
+    place('stranger', true, k.x, k.z, side, { walk: k.walk, armF: dragging ? .7 : swingAt(t), lean: dragging ? -.16 : .06 * ss(E.hits[0] - .6, E.hits[0] - .2, t), headTilt: .1 }, t,
+      { inside: barnPanel(t) < .03 }); }
   // the stranger: in the barn by the cows, while someone was living there; shut away with the model in the morning
   const stOn = t > E.strangerIn && t < E.allClose[1];
-  place('stranger', stOn, 7.9, 4.25, () => -1, { headTilt: .08 * ss(L.l12.t0, L.l12.t1 + 1, t), armF: .03 }, t, { inside: barnPanel(t) < .03 });
+  if (t >= E.strangerIn || t < E.nightOpen[0]) place('stranger', stOn, 7.9, 4.25, () => -1, { headTilt: .08 * ss(L.l12.t0, L.l12.t1 + 1, t), armF: .03 }, t, { inside: barnPanel(t) < .03 });
   strangerRim.intensity = stOn ? 26 : 0; strangerRim.position.set(10.5, 4.6, 9.5); strangerRim.target.position.set(7.9, 1, 4.25);
   // the inspector, at the end, looking at the open house
   place('georg', t > L.l14.t0, 1.4, 14.0, () => 1,
@@ -473,7 +542,10 @@ function scenery(t) {
   W1.forEach((m, i) => { m.emissiveIntensity = (1.6 * lit + (i === 0 ? .9 * burning : 0)) * (1 - day) * (.93 + .07 * Math.sin(t * 9 + i * 2)); });
   glowA.intensity = 30 * lit * (1 - day) * (1 - housePanel(t));
   // what the night left: blood from under the hay, one stain after each blow; in the maid's room; the eaten bread; hay in the trough
-  IN.blood.barn.forEach((p, i) => { const k = ss(B[i][1] + .3, B[i][1] + 2.6, t); p.visible = k > 0; p.scale.setScalar(Math.max(.001, k)); });
+  IN.blood.barn.forEach((p, i) => { const k = ss(E.hayCover[1] + i * .5, E.hayCover[1] + 2.5 + i * .5, t); p.visible = k > 0; p.scale.setScalar(Math.max(.001, k)); });
+  for (const b of POOLS.concat(SMEARS)) { const k = ss(b.t0, b.t0 + b.du, t); b.p.visible = k > 0; b.p.scale.setScalar(Math.max(.001, k)); }
+  blood(t);
+  const hc = SR(E.hayCover, t); IN.hay.scale.setScalar(.82 + .3 * hc); IN.hay.position.z = 1.8 + .55 * hc;   // hay heaped over them
   IN.blood.maid.forEach((p, i) => { const k = ss(E.maidKilled + .3 + i * .3, E.maidKilled + 1.8 + i * .3, t); p.visible = k > 0; p.scale.setScalar(Math.max(.001, k)); });
   IN.loafWhole.visible = t < E.maidKilled + 2; IN.loafCut.visible = !IN.loafWhole.visible;
   IN.troughHay.visible = t > E.strangerIn;

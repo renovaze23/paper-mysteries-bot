@@ -75,13 +75,44 @@ def fall(t, pan, gain):
     n = int(.5 * SR); tt = np.arange(n) / SR
     s = np.sin(2 * np.pi * 48 * tt) * np.exp(-tt * 10) + onepole_lp(rng.standard_normal(n), 1200) * env(n, .004, .09) * 1.2
     put(s / np.abs(s).max(), t, pan=pan, gain=gain)
-for b0, b1 in E['blows']:
-    blow(b0, .35, .55); fall(b0 + .3, .35, .28); blow(b1, .3, .45)
+def whoosh(t, pan, gain, dur=.24):          # the mattock coming down through the air
+    n = int(dur * SR); tt = np.arange(n) / SR; x = rng.standard_normal(n); k = tt / dur
+    y = np.zeros(n); acc = 0.0; al = np.exp(-2 * np.pi * (900 + 3500 * k) / SR)   # a low-pass that opens as it comes closer
+    for j in range(n): acc = (1 - al[j]) * x[j] + al[j] * acc; y[j] = acc
+    s = hp(y, 300) * np.sin(np.pi * k) ** 2
+    put(s / np.abs(s).max(), t - dur, pan=pan, gain=gain)
+def splat(t, pan, gain):                    # wet: blood thrown on straw and boards
+    n = int(.35 * SR); s = onepole_lp(rng.standard_normal(n) * (rng.random(n) < .25), 2400) * env(n, .002, .06)
+    put(s / np.abs(s).max(), t + .02, pan=pan, gain=gain)
+def drag(t0, t1, pan, gain):                # a body pulled over straw and planks: a rough, uneven scrape with tugs
+    n = int((t1 - t0) * SR); tt = np.arange(n) / SR
+    tug = .55 + .45 * np.abs(np.sin(np.pi * tt * 1.6)) ** 3
+    s = onepole_lp(hp(rng.standard_normal(n), 250), 1300) * tug * np.minimum(tt / .15, 1) * np.minimum((t1 - t0 - tt) / .2, 1)
+    put(s / np.abs(s).max(), t0, pan=pan, gain=gain)
+def rustle(t, dur, pan, gain):              # hay thrown over
+    n = int(dur * SR); s = hp(onepole_lp(rng.standard_normal(n) * (rng.random(n) < .5), 5000), 900) * env(n, .05, dur / 2.5)
+    put(s / np.abs(s).max(), t, pan=pan, gain=gain)
+def moo(t, pan, gain, f0=118, dur=1.3):     # a cow, uneasy
+    n = int(dur * SR); tt = np.arange(n) / SR; f = f0 + 25 * np.sin(np.pi * tt / dur) - 18 * tt
+    ph = 2 * np.pi * np.cumsum(f) / SR; s = sum(np.sin(ph * h) / h ** .9 for h in range(1, 9)) * env(n, .12, dur / 2.2)
+    put(onepole_lp(s, 900) / np.abs(s).max(), t, pan=pan, gain=gain)
+V = E['victims']
+moo(V['andreas'] - 3.0, -.5, .10); moo(V['andreas'] - 1.4, -.4, .08, f0=104, dur=1.0)
+for i, h in enumerate(E['hits']):
+    pan = [.2, .15, .1, -.25][i]
+    whoosh(h, pan, .22); blow(h, pan, .6 if i != 1 else .5); splat(h, pan, .2)
+for name, h in V.items(): fall(h + .38, {'andreas': .2, 'cazilia': .1, 'viktoria': -.25}[name], .34)
+n = int(.5 * SR); tt = np.arange(n) / SR                  # his lantern hits the boards and rolls
+clat = hp(rng.standard_normal(n), 2000) * env(n, .001, .03) + np.sin(2 * np.pi * 1900 * tt) * np.exp(-tt * 30) * .3
+put(clat / np.abs(clat).max(), V['andreas'] + .3, pan=.15, gain=.12)
+moo(V['andreas'] + .9, -.5, .12, f0=130, dur=1.6); moo(V['cazilia'] + .7, -.45, .1, f0=112)
+for (d0, d1), pan in zip(E['drags'], [.3, .0]): drag(d0, d1, pan, .16)
+rustle(E['hayCover'][0], E['hayCover'][1] - E['hayCover'][0] + .4, .35, .16)
 blow(E['maidKilled'] + .05, .15, .5); fall(E['maidKilled'] + .38, .15, .26)
 
 # the evidence markers set down one by one: a soft wooden tap each (the same instants as scene.js)
 wd = lambda lid, w: next(x for x in L[lid]['words'] if x['w'].lower().startswith(w))['t0']
-for i, t in enumerate([L['l9']['t0'] + .2 + i * .25 for i in range(4)] + [wd('l10', 'maid') + .2, wd('l10', 'child') + .1]):
+for i, t in enumerate([wd('l13', 'found') + .2 + i * .25 for i in range(4)] + [wd('l10', 'maid') + .2, wd('l10', 'child') + .1]):
     n = int(.12 * SR); tt = np.arange(n) / SR
     tap = (np.sin(2 * np.pi * 820 * tt) * .6 + np.sin(2 * np.pi * 1340 * tt) * .3) * np.exp(-tt * 55) + hp(rng.standard_normal(n), 1200) * env(n, .0005, .01) * .3
     put(tap, t + .05, pan=-.3 + i * .12, gain=.06)
