@@ -2,13 +2,16 @@
  "case": "Hinterkaifeck, Bavaria, 1922",
  "voice": "en-US-AndrewMultilingualNeural",
  "lines": [
-  {"id": "l1", "text": "March 1922. A lonely farm in Bavaria, called Hinterkaifeck.", "say": "March, nineteen twenty-two. A lonely farm in Bavaria, called Hinterkaifeck.", "rate": "-4%"},
-  {"id": "l2", "text": "The farmer found footprints in the snow, leading from the forest to his house.", "rate": "-2%"},
-  {"id": "l3", "text": "But none leading back.", "rate": "-8%"},
-  {"id": "l4", "text": "That week, his house keys went missing. At night, the family heard footsteps in the attic.", "rate": "-2%"},
-  {"id": "l5", "text": "Then, on the night of March 31st, all six people on the farm were murdered.", "say": "Then, on the night of March thirty-first, all six people on the farm were murdered.", "rate": "-4%"},
-  {"id": "l6", "text": "For days afterwards, someone fed the animals. Smoke rose from the chimney.", "rate": "-2%"},
-  {"id": "l7", "text": "The killer was still living there.", "rate": "-8%"},
-  {"id": "l8", "text": "More than a hundred years later, no one knows who it was.", "rate": "-4%"}
+  {"id": "l1", "text": "March 1922. A lonely farm in Bavaria, called Hinterkaifeck.", "say": "March, nineteen twenty-two. A lonely farm in Bavaria, called Hinterkaifeck.", "rate": "-8%"},
+  {"id": "l2", "text": "Andreas Gruber lived here with his wife, his widowed daughter, and her two young children.", "rate": "-6%"},
+  {"id": "l3", "text": "In late March, he found footprints in the snow, leading from the forest to the house.", "rate": "-6%"},
+  {"id": "l4", "text": "But none leading back.", "rate": "-12%"},
+  {"id": "l5", "text": "That week, his house keys went missing.", "rate": "-6%"},
+  {"id": "l6", "text": "At night, the family heard footsteps in the attic.", "rate": "-8%"},
+  {"id": "l7", "text": "On March 31st, a new maid arrived at the farm.", "say": "On March thirty-first, a new maid arrived at the farm.", "rate": "-6%"},
+  {"id": "l8", "text": "That night, all six people on the farm were murdered.", "rate": "-10%"},
+  {"id": "l9", "text": "For days afterwards, someone fed the animals. Smoke rose from the chimney.", "rate": "-6%"},
+  {"id": "l10", "text": "The killer was still living there.", "rate": "-12%"},
+  {"id": "l11", "text": "More than a hundred years later, no one knows who it was.", "rate": "-8%"}
  ]
 }

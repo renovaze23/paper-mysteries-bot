@@ -3,7 +3,7 @@
 import json, subprocess, sys, os
 here = os.path.dirname(os.path.abspath(__file__)); TL = json.load(open(os.path.join(here, 'timeline.json'))); D = TL['dur']
 L = {l['id']: l for l in TL['lines']}
-hit1 = next(w['t0'] for w in L['l5']['words'] if w['w'].startswith('murdered')); hit2 = L['l7']['t0'] - .15
+hit1 = next(w['t0'] for w in L['l8']['words'] if w['w'].startswith('murdered')); hit2 = L['l10']['t0'] - .15
 ins, f = [], []
 for i, l in enumerate(TL['lines']):
     ins += ['-i', os.path.join(here, l['wav'])]; f.append(f"[{i}:a]adelay={int(max(0, l['offset']) * 1000)}:all=1,volume=1.0[v{i}]")

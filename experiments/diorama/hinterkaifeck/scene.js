@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { CAST, piece } from '../characters/cast.js';
+import { CAST, puppet } from '../characters/cast.js';
 
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1920);
@@ -154,18 +154,18 @@ const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THR
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
   scene.add(new THREE.Points(snowG, new THREE.PointsMaterial({ size: .32, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: '#ffffff', opacity: .9 }))); }
 
-// ---------- the people: 2.5D cut-out figures, standing in the snow (no base) ----------
-const FS_ = .82, F = CAST.map(c => { const p = piece(c, { base: false }); p.scale.setScalar(FS_); p.visible = false; scene.add(p); return p; });
-const [andreas, cazilia, viktoria, maria, georg, stranger] = F;
-function setFig(f, x, z, op, turn = -.3, away = false) {
-  f.visible = op > .01; if (!f.visible) return;
-  f.position.set(x, -.14 * FS_, z);
-  f.rotation.y = away ? Math.PI + turn : Math.atan2(camera.position.x - x, camera.position.z - z) + turn;   // face the camera, a little turned to show the layers
-  for (const m of f.userData.mats) { m.transparent = op < .999; m.opacity = op; m.depthWrite = op > .5; } }
-// the lantern Andreas carries: a real light on the snow
-const lantern = new THREE.PointLight('#ffb25c', 0, 9, 1.6); lantern.castShadow = false; scene.add(lantern);
-const LANTERN_AT = new THREE.Vector3(.218, .958, .14);   // the lantern's place on the figure (its frame, before scaling)
-// a cold rim on the stranger, so he reads against the dark
+// ---------- the people: 2.5D cut-out puppets standing in the snow ----------
+const FS_ = .82, NAMES = ['andreas', 'cazilia', 'viktoria', 'maria', 'georg', 'stranger'], P = {};
+CAST.forEach((c, i) => { const r = puppet(c); r.root.scale.setScalar(FS_); r.root.visible = false; scene.add(r.root); P[NAMES[i]] = r; });
+const WALK = Object.fromEntries(TL.walks.map(w => [w.who, w]));
+function walkAt(w, t) { const k = clamp((t - w.t0) / (w.t1 - w.t0)), d = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]) * k;
+  return { x: lerp(w.from[0], w.to[0], k), z: lerp(w.from[1], w.to[1], k), dir: Math.atan2(w.to[0] - w.from[0], w.to[1] - w.from[1]),
+    walk: { amp: ss(w.t0 - .05, w.t0 + .35, t) * (1 - ss(w.t1 - .35, w.t1 + .05, t)), ph: Math.PI * d / w.stride } }; }
+const yawTo = (x, z, px, pz) => Math.atan2(px - x, pz - z);
+const turnAng = (a, b, k) => { let d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return a + d * k; };
+function place(name, on, x, z, yaw, pose, t) { const r = P[name]; r.root.visible = on; if (!on) return;
+  r.root.position.set(x, 0, z); r.root.rotation.y = yaw; r.pose({ t, blink: name !== 'stranger' && r.blinkAt(t), ...pose }); }
+const lanternLight = new THREE.PointLight('#ffb25c', 0, 9, 1.6); scene.add(lanternLight);
 const strangerRim = new THREE.SpotLight('#9fb4e8', 0, 14, .35, .8, 1.5); scene.add(strangerRim, strangerRim.target);
 
 // ---------- chimney smoke ----------
@@ -202,26 +202,36 @@ composer.addPass(grade);
 
 // ---------- the one continuous camera move, keyed to the narration ----------
 const K = [
-  [0, v(-46, 5, 60), v(-33, -2.7, 34)],                            // the case file on the desk
-  [L.l1.t0 + 1.6, v(-36, 24, 52), v(-6, 0, 4)],                     // up: the model farm in the snow
-  [L.l1.t0 + 4.0, v(-4.5, 5.4, 21), v(2.4, 1.2, 9.6)],                // the family at their door
-  [L.l1.t1 + .3, v(-32, 17, 22), v(-18, 0, -12)],                   // to the forest edge, where the trail begins
-  [(L.l2.t0 + L.l2.t1) / 2 + .6, v(-27, 12, 14), v(-11, 0, 1.5)],    // along the footprints
-  [L.l2.t1 + .1, v(-14, 8, 21), v(-3.5, 0, 8.8)],                   // they reach the door
-  [L.l3.t1 + .4, v(-5, 7.5, 21), v(-15, 0, -6)],                    // turn back: no prints leading away
-  [(L.l4.t0 + L.l4.t1) / 2, v(-18, 9, 10), v(-5, 6.4, 4)],          // round to the west gable
-  [L.l4.t1, v(-14, 9.6, 6.5), v(-5, 6.9, 4)],                       // the attic window
-  [L.l5.t0 + 1.9, v(-3.5, 5.2, 20.5), v(2.2, 1.1, 9.8)],               // the four in front of the house: the lights go out
-  [L.l5.t1 + .6, v(-1, 22, 31), v(4, 3, 3)],
-  [(L.l6.t0 + L.l6.t1) / 2 + .5, v(12, 15, 23), v(2, 7, 3)],        // the chimney smokes, the barn
-  [L.l7.t0, v(-18, 7.5, 13), v(-6.5, 3.7, 3.5)],                    // back to the attic: a light, and someone below it
-  [L.l7.t1 + .7, v(-17, 6.5, 10), v(-6.6, 3.3, 3.3)],
-  [L.l8.t0 + 1.4, v(-4, 3.4, 26), v(-1.2, .9, 19)],                   // the inspector at the fence, looking at the farm
-  [DUR, v(-54, 46, 66), v(0, 0, 2)],                                // pull away into the dark
+  [0, v(-46, 5, 60), v(-33, -2.7, 34)],                 // the case file on the desk
+  [2.4, v(-44, 8, 58), v(-31, -2.3, 33)],
+  [6.2, v(-30, 21, 45), v(-4, 0, 6)],                   // up: the model farm in the snow
+  [9.2, v(-9, 6.5, 22), v(-.5, 1.2, 8.6)],              // down to the house
+  [11.6, v(-1.2, 3.6, 16.6), v(-.3, .75, 8.7)],        // the family at the door
+  [15.0, v(-1.5, 3.5, 16.2), v(-.6, .75, 8.6)],
+  [17.6, v(-7.6, 3.4, 15.2), v(-4.6, .8, 8.2)],          // with Andreas, along the trail
+  [20.6, v(-12.6, 3.4, 13.4), v(-8.6, .8, 6.3)],
+  [22.6, v(-13.6, 3.6, 11.4), v(-10.4, .9, 5.0)],        // he stops, lifts the lantern to the forest
+  [24.8, v(-8.4, 3.9, 10.2), v(-17, .6, -8)],              // past him: the snow, no prints leading away
+  [27.2, v(-.4, 3.5, 15.9), v(.4, .8, 8.9)],        // back at the door: the keys
+  [29.8, v(-11, 6, 12.5), v(-5, 5.6, 4.2)],             // up to the attic window
+  [33.0, v(-13.5, 7.6, 9), v(-5, 6.8, 4)],
+  [35.8, v(5.5, 3.6, 18.5), v(-2.6, 1, 14.6)],          // the new maid comes through the gate
+  [39.4, v(3.6, 3.3, 15.6), v(-2.2, 1.1, 10.4)],
+  [41.2, v(1.2, 7.6, 14.6), v(.3, 5.4, 7)],             // up to the windows: the lights go out
+  [44.2, v(.6, 8, 14.4), v(.3, 5.6, 7)],
+  [46.0, v(-1.2, 3.6, 16.2), v(-.6, .9, 8.6)],         // down again: no one at the door
+  [49.2, v(6.5, 7.5, 20), v(4.5, 5.6, 5)],              // the barn, the chimney smoking
+  [52.0, v(8, 8.6, 19.5), v(2.6, 8, 4)],
+  [53.4, v(-5, 7.6, 19), v(-3, 4.4, 6)],
+  [55.0, v(-16.5, 6.6, 12.4), v(-6.5, 3.6, 3.5)],       // the attic light, and who stands below it
+  [57.4, v(-12.6, 4.4, 8.6), v(-6.9, 2.8, 3.1)],
+  [60.0, v(-4, 3.2, 26.6), v(-1.2, .9, 19.2)],          // the inspector at the fence
+  [62.4, v(-4.8, 3.7, 28), v(-1.2, 1, 19)],
+  [DUR, v(-50, 40, 62), v(0, 0, 4)],                    // pull away into the dark
 ];
 const camC = new THREE.CatmullRomCurve3(K.map(k => k[1]), false, 'centripetal'), lookC = new THREE.CatmullRomCurve3(K.map(k => k[2]), false, 'centripetal');
 const idxAt = t => { if (t <= K[0][0]) return 0; for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1][0]) return i + (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K.length - 1; };
-const uAt = t => { let s = 0, n = 0; for (let k = -6; k <= 6; k++) { s += idxAt(clamp(t + k * .18, 0, DUR)); n++; } return s / n / (K.length - 1); };   // smoothed: no jolts between keys
+const uAt = t => { let s = 0, n = 0; for (let k = -8; k <= 8; k++) { s += idxAt(clamp(t + k * .09, 0, DUR)); n++; } return s / n / (K.length - 1); };   // smoothed: no jolts between keys
 
 // ---------- captions ----------
 const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
@@ -231,7 +241,7 @@ function wrap(words, maxW) { const rows = [[]]; ox.font = `700 ${FS}px Georgia, 
 function captions(t) {
   const l = TL.lines.find(l => t >= l.t0 - .15 && t < l.t1 + .35); if (!l) return;
   const a = ss(l.t0 - .15, l.t0 + .1, t) * (1 - ss(l.t1 + .15, l.t1 + .35, t));
-  const rows = wrap(l.words, W * .82), lh = FS * 1.3, y0 = H * .73 - (rows.length - 1) * lh / 2;
+  const rows = wrap(l.words, W * .82), lh = FS * 1.3, y0 = H * .785 - (rows.length - 1) * lh / 2;
   ox.textBaseline = 'middle'; ox.lineJoin = 'round';
   rows.forEach((row, ri) => { const full = row.map(x => x.w).join(' '); let x = (W - ox.measureText(full).width) / 2; const y = y0 + ri * lh;
     for (const w of row) { const said = t >= w.t0, now = t >= w.t0 && t < w.t1 + .05;
@@ -249,48 +259,75 @@ function titles(t) {
     ox.lineWidth = W * .01; ox.strokeStyle = 'rgba(0,0,0,.7)'; ox.strokeText(s, (W - ox.measureText(s).width) / 2, H * .5); ox.fillStyle = '#f4efe6'; ox.fillText(s, (W - ox.measureText(s).width) / 2, H * .5); }
   ox.globalAlpha = 1; ox.letterSpacing = '0px'; }
 
-// ---------- one frame ----------
-window.DUR = DUR;
-window.frame = t => {
+// ---------- one frame: staging (camera, people, lights) then drawing ----------
+const CAMF = [-1.3, 16.4];   // where the camera stands when it meets the family
+const offAt = [L.l8.t0 + .9, L.l8.t0 + 1.4, L.l8.t0 + 1.9, L.l8.t0 + 2.4, L.l8.t0 + 2.9];
+function stage(t) {
   const u = uAt(t), look = lookC.getPoint(u);
   camera.position.copy(camC.getPoint(u)); camera.lookAt(look); camera.updateMatrixWorld();
   const fd = camera.position.distanceTo(look); for (const p of [dofH, dofV]) { p.uniforms.focus.value = fd; p.uniforms.maxR.value = 4 + 4 * ss(4, 9, t); }
-  // the house lights: on at first, put out one by one on the night of the murders
-  const offAt = [L.l5.t0 + 2.2, L.l5.t0 + 2.75, L.l5.t0 + 3.25, L.l5.t0 + 3.7, L.l5.t0 + 4.2];
+  // Andreas: at the door; then along the trail with his lantern; at the forest edge he turns to it and lifts the lantern
+  const wa = WALK.andreas, A = walkAt(wa, t), home = [wa.from[0], wa.from[1]];
+  if (t < wa.t0) place('andreas', true, home[0], home[1], yawTo(home[0], home[1], ...CAMF) - .15,
+      { raise: .18 * ss(L.l2.t0, L.l2.t0 + .6, t), headTurn: .35 * ss(L.l2.t0 + 1, L.l2.t0 + 1.6, t) * (1 - ss(L.l2.t1 - 1, L.l2.t1, t)) }, t);
+  else if (t < L.l5.t0 + 1.2) { const face = yawTo(A.x, A.z, -11, 12) - .25, forest = yawTo(A.x, A.z, -16, -8);
+    place('andreas', true, A.x, A.z, turnAng(face, forest, ss(wa.t1 + .1, wa.t1 + 1.0, t)),
+      { walk: A.walk, raise: .3 + .3 * ss(wa.t1, wa.t1 + 1, t), headTurn: ss(wa.t1 + 1, wa.t1 + 2, t) * .35 * Math.sin((t - wa.t1) * 1.4) }, t); }
+  else place('andreas', false);
+  P.andreas.lantern.getWorldPosition(lanternLight.position);
+  lanternLight.intensity = P.andreas.root.visible ? (t < wa.t0 ? 3 : 7) * (.85 + .1 * Math.sin(t * 11) + .05 * Math.sin(t * 23.7)) : 0;
+  // his wife and daughter at the door: talking, then searching for the keys; gone (off camera) before the night
+  const home2 = t < L.l8.t0 + 1.0;
+  const look5 = ss(L.l5.t0 - .3, L.l5.t0 + .4, t) * (1 - ss(L.l6.t0, L.l6.t0 + .6, t));
+  place('cazilia', home2, -.2, 9.3, yawTo(-.2, 9.3, ...CAMF) - .1,
+    { headTurn: .5 * ss(L.l2.t0 + 2, L.l2.t0 + 2.6, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) + look5 * .55 * Math.sin((t - L.l5.t0) * 1.5), armF: .04 }, t);
+  place('viktoria', home2, 1.0, 8.6, yawTo(1.0, 8.6, ...CAMF) - .2,
+    { headTurn: -.45 * ss(L.l2.t0 + 2.2, L.l2.t0 + 2.8, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) - look5 * .5 * Math.sin((t - L.l5.t0) * 1.2 + 1),
+      armF: .16 * ss(L.l2.t0 + 2.4, L.l2.t0 + 3, t) * (1 - ss(L.l2.t1, L.l2.t1 + .6, t)) * (.6 + .4 * Math.sin(t * 2.6)), lean: look5 * .05 }, t);
+  // the maid: through the gate with her suitcase, to the door
+  const wm = WALK.maria, M = walkAt(wm, t);
+  place('maria', t > L.l6.t0 && t < L.l8.t0 + 1.0, M.x, M.z, t < wm.t1 + .2 ? yawTo(M.x, M.z, 5.5, 18.5) - .35 : turnAng(yawTo(M.x, M.z, 5.5, 18.5) - .35, yawTo(M.x, M.z, 3.6, 15.6), ss(wm.t1, wm.t1 + .8, t)),
+    { walk: M.walk, armF: -.04, headTurn: -.4 * ss(wm.t1 + .2, wm.t1 + 1, t) }, t);
+  // the stranger under the attic window
+  const stOn = t > L.l9.t0;
+  place('stranger', stOn, -7.4, 2.8, yawTo(-7.4, 2.8, -16, 12), { headTilt: .09 * ss(L.l10.t0, L.l10.t1 + 1, t) }, t);
+  strangerRim.intensity = stOn ? 60 : 0; strangerRim.position.set(-14, 9, -6); strangerRim.target.position.set(-7.4, 1, 2.8);
+  // the inspector at the fence, his back to us, writing
+  place('georg', t > L.l10.t0, -1.2, 20.2, yawTo(-1.2, 20.2, -1, 8),
+    { armF: .05 * Math.sin(t * 9) * (1 - ss(L.l11.t0 + 1, L.l11.t0 + 1.4, t)), headTilt: -.07 * (1 - ss(L.l11.t0 + 1, L.l11.t0 + 1.6, t)) }, t);
+  return look; }
+
+function scenery(t) {
+  // the house lights, put out one by one on the night of the murders
   W1.forEach((m, i) => { m.emissiveIntensity = 1.6 * (1 - ss(offAt[i], offAt[i] + .15, t)) * (.93 + .07 * Math.sin(t * 9 + i * 2)); });
   glowA.intensity = 30 * (1 - ss(offAt[1], offAt[4] + .2, t));
   // after: a faint light in the attic, flickering like a candle
-  const att = ss(L.l6.t1 - .5, L.l7.t0 + .3, t) * (.75 + .25 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1));
+  const att = ss(L.l9.t1 - .5, L.l10.t0 + .3, t) * (.75 + .25 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1));
   atticM.emissiveIntensity = 2.2 * att; glowB.intensity = 14 * att;
-  // smoke from the chimney once the story reaches the days after
-  const sm = ss(L.l6.t0 - .3, L.l6.t0 + 1.2, t);
+  // smoke from the chimney in the days after
+  const sm = ss(L.l9.t0 - .3, L.l9.t0 + 1.2, t);
   puffs.forEach((p, i) => { const age = ((t * .42 + i / puffs.length) % 1); p.position.set(1.5 + age * 2.6 + Math.sin(age * 6 + i) * .3, 9.7 + age * 7, 3.2 - age * 1.2);
     p.scale.setScalar(.6 + age * 2.2); p.material.opacity = sm * .55 * Math.sin(age * Math.PI); p.visible = sm > 0; });
-  // snow falling, drifting a little
   for (let i = 0; i < NS; i++) { const [x, y, z, ph] = snow0[i]; snowPos[i * 3] = x + Math.sin(t * .7 + ph) * .6; snowPos[i * 3 + 1] = ((y - t * 1.6) % 34 + 34) % 34; snowPos[i * 3 + 2] = z + Math.cos(t * .5 + ph) * .6; }
-  snowG.attributes.position.needsUpdate = true;
-  // the people, keyed to the story
-  const fam = ss(.6, 1.8, t) * (1 - ss(L.l1.t1 - .1, L.l1.t1 + .9, t));
-  setFig(andreas, 1.4, 9.4, Math.max(fam, 0), -.25); setFig(cazilia, 2.9, 9.9, fam, -.3); setFig(viktoria, 4.4, 9.5, fam, -.35);
-  const lan = ss(L.l2.t0 - .8, L.l2.t0 + .3, t) * (1 - ss(L.l4.t0 + .4, L.l4.t0 + 1.4, t));
-  if (lan > .01) setFig(andreas, -12.4, -4.2, lan, -.35);
-  andreas.updateMatrixWorld(); lantern.position.copy(andreas.localToWorld(LANTERN_AT.clone()));
-  lantern.intensity = 7 * lan * (.85 + .1 * Math.sin(t * 11) + .05 * Math.sin(t * 23.7));
-  // the night: the four in front of the house, gone one by one as the lights go out
-  const tab = ss(L.l5.t0 - .4, L.l5.t0 + .5, t);
-  if (tab > .01) { const xs = [-.1, 1.3, 2.7, 4.0], who = [andreas, cazilia, viktoria, maria];
-    who.forEach((f, i) => setFig(f, xs[i], 10.1 + (i % 2) * .5, tab * (1 - ss(offAt[i] - .1, offAt[i] + .5, t)), -.3)); }
-  else if (lan <= .01 && fam <= .01) andreas.visible = cazilia.visible = viktoria.visible = false;
-  if (tab <= .01) maria.visible = false;
-  // the stranger under the attic window, lit by its glow and a cold rim
-  const st = ss(L.l7.t0 - .7, L.l7.t0 + .3, t) * (1 - ss(DUR - 1.6, DUR - .4, t));
-  setFig(stranger, -7.4, 2.8, st, -.2);
-  strangerRim.intensity = 60 * st; strangerRim.position.set(-14, 9, -6); strangerRim.target.position.set(-7.4, 1, 2.8);
-  // the inspector outside the fence, his back to us
-  setFig(georg, -1.2, 20.2, ss(L.l8.t0 - 1, L.l8.t0, t), -.25, true);
+  snowG.attributes.position.needsUpdate = true; }
+
+window.DUR = DUR;
+window.frame = t => {
+  stage(t); scenery(t);
   grade.uniforms.t.value = t; grade.uniforms.fade.value = ss(0, .8, t) * (1 - .55 * ss(DUR - 2.8, DUR - .2, t));
   renderer.setRenderTarget(base); renderer.render(scene, camera); renderer.setRenderTarget(null); composer.render();
   ox.clearRect(0, 0, W, H); ox.drawImage(renderer.domElement, 0, 0); titles(t); captions(t);
   return out.toDataURL('image/jpeg', .92).split(',')[1];
 };
+// the continuity check: a person may appear, vanish or jump only while the camera cannot see them
+window.audit = () => {
+  const fr = new THREE.Frustum(), m = new THREE.Matrix4(), sp = new THREE.Sphere(), prev = {}, issues = [];
+  for (let f = 0; f <= DUR * 24; f++) { const t = f / 24; stage(t);
+    m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(m);
+    for (const n of NAMES) { const r = P[n].root, cur = { vis: r.visible, p: r.position.clone() }, pv = prev[n];
+      if (pv && (pv.vis !== cur.vis || (cur.vis && pv.p.distanceTo(cur.p) > .3))) {
+        const at = (cur.vis ? cur.p : pv.p).clone(); sp.set(at.add(new THREE.Vector3(0, .75, 0)), .85);
+        if (fr.intersectsSphere(sp)) issues.push(`${t.toFixed(2)}s ${n} ${pv.vis !== cur.vis ? (cur.vis ? 'appears' : 'vanishes') : 'jumps'} in view`); }
+      prev[n] = cur; } }
+  return issues; };
 window.READY = true;

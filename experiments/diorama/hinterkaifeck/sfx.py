@@ -23,14 +23,17 @@ def reverb(x, secs=1.4, wet=.35):
     return x * (1 - wet) + y * wet
 
 # footsteps in the snow while the camera follows the trail: a crunch = filtered noise grains under a short envelope
-t = L['l2']['t0'] - .2; k = 0
-while t < L['l3']['t1'] - .2:
-    n = int(.2 * SR); g = rng.standard_normal(n) * (rng.random(n) < .35)
-    s = hp(onepole_lp(g, 3800), 500) * env(n, .006, .06) + onepole_lp(rng.standard_normal(n), 300) * env(n, .004, .03) * .6
-    put(s / (np.abs(s).max() + 1e-9), t, pan=(-.25 if k % 2 else .25), gain=.16); t += .58 + rng.random() * .05; k += 1
+# each crunch lands where the puppet's foot is planted (half a stride after each step start), so sound and picture agree
+for wk in TL['walks']:
+    half = wk['stride'] / wk['speed'] / 2
+    for k, t in enumerate(wk['steps']):
+        if t + half > wk['t1']: break
+        n = int(.2 * SR); g = rng.standard_normal(n) * (rng.random(n) < .35)
+        s = hp(onepole_lp(g, 3800), 500) * env(n, .006, .06) + onepole_lp(rng.standard_normal(n), 300) * env(n, .004, .03) * .6
+        put(s / (np.abs(s).max() + 1e-9), t + half, pan=(-.25 if k % 2 else .25), gain=(.16 if wk['who'] == 'andreas' else .12))
 
 # footsteps in the attic: heavy, slow, muffled thumps over the line "the family heard footsteps in the attic", then a creak
-w = next(x for x in L['l4']['words'] if x['w'].startswith('footsteps'))
+w = next(x for x in L['l6']['words'] if x['w'].startswith('footsteps'))
 for j, dt in enumerate([.05, .8, 1.55, 2.35]):
     n = int(.5 * SR); tt = np.arange(n) / SR
     s = np.sin(2 * np.pi * 58 * tt) * np.exp(-tt * 11) + onepole_lp(rng.standard_normal(n), 180) * env(n, .003, .05) * 3
@@ -40,7 +43,7 @@ creak = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.5 + .5 * np.sign(np.sin(2 * np
 put(onepole_lp(creak, 1500), w['t0'] + 2.9, pan=-.4, gain=.07)
 
 # the stove crackling while the chimney smokes
-t0, t1 = L['l6']['t0'] - .3, L['l7']['t1'] + 1.0; t = t0
+t0, t1 = L['l9']['t0'] - .3, L['l10']['t1'] + 1.0; t = t0
 while t < t1:
     n = int(.02 * SR); s = hp(rng.standard_normal(n), 1500) * env(n, .0005, .003)
     put(s, t, pan=rng.uniform(-.5, .5), gain=.05 + .05 * rng.random()); t += rng.exponential(.12)
@@ -52,7 +55,7 @@ def note(freq, dur=2.4):
 A5, B5, C6, D6, E6, G5 = 880, 987.77, 1046.5, 1174.66, 1318.5, 783.99
 mb = np.zeros((N, 2)); keep = out; out = mb
 for i, f in enumerate([A5, C6, E6, D6, C6, B5, A5]): put(note(f), .9 + i * .72, pan=(-.3 if i % 2 else .3), gain=.07)
-for i, f in enumerate([A5, C6, B5, G5, A5]): put(note(f, 3.2), L['l8']['t0'] + .2 + i * .95, pan=(-.3 if i % 2 else .3), gain=.06)
+for i, f in enumerate([A5, C6, B5, G5, A5]): put(note(f, 3.2), L['l11']['t0'] + .2 + i * .95, pan=(-.3 if i % 2 else .3), gain=.06)
 out = keep + np.stack([reverb(mb[:, 0]), reverb(mb[:, 1])], 1)
 
 out = np.clip(out, -1, 1)

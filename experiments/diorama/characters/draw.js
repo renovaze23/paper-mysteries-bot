@@ -24,10 +24,11 @@ const dot = (g, x, y, r, col) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillSt
 const folds = (g, list, a = .35) => { for (const f of list) line(g, f, 3, 'rgba(25,12,8,1)', a); };
 
 // ---------- parts ----------
-function legs(g, s) {
+function legs(g, s, which) {
   if (s.skirt) { // a long skirt hides the legs: only the boots show under it
+    if (which === 'R') return;
     for (const x of [172, 228]) paint(g, c => { c.moveTo(x - 24, 905); c.lineTo(x + 22, 905); c.quadraticCurveTo(x + 34, 950, x + 30, 962); c.lineTo(x - 26, 962); c.closePath(); }, s.boots, { grain: false }); return; }
-  for (const [x, k] of [[172, -1], [230, 1]]) {
+  for (const [x, k] of (which === 'L' ? [[172, -1]] : [[230, 1]])) {
     paint(g, c => { c.moveTo(x - 26, 520); c.lineTo(x + 26, 520); c.quadraticCurveTo(x + 28 + k * 4, 720, x + 22, 905); c.lineTo(x - 22, 905); c.quadraticCurveTo(x - 30, 720, x - 26, 520); c.closePath(); }, s.trousers, { weave: true, box: [x - 30, 520, 60, 390] });
     folds(g, [[[x - 10, 640], [x + 6, 660, x + 14, 700]], [[x - 14, 800], [x, 815, x + 12, 840]]]);
     paint(g, c => { c.moveTo(x - 25, 880); c.lineTo(x + 24, 880); c.lineTo(x + 26, 935); c.quadraticCurveTo(x + 48, 940, x + 46, 962); c.lineTo(x - 28, 962); c.quadraticCurveTo(x - 30, 940, x - 25, 880); c.closePath(); }, s.boots, { grain: false });
@@ -92,6 +93,7 @@ function head(g, s) {
   else {
     // eyes: lid line, iris, glint
     for (const k of [-1, 1]) { const ex = cx + k * 22, ey = cy + 4;
+      if (s.blink) { line(g, [[ex - 12, ey], [ex, ey + 5, ex + 12, ey]], 3.2); line(g, [[ex - 14, ey - 18 - (s.brow || 0)], [ex, ey - 24 - (s.brow || 0), ex + 13, ey - 17]], 4.5, s.browCol || shade(s.hair || '#4a3a2c', -.2)); continue; }
       g.save(); g.beginPath(); g.ellipse(ex, ey, 11, 6.5, 0, 0, 7); g.fillStyle = '#f4eee4'; g.fill(); g.clip(); dot(g, ex + 1, ey + 1, 5.6, s.eyes || '#4a3524'); dot(g, ex + 1, ey + 1, 2.6, '#120c08'); g.restore();
       dot(g, ex + 3, ey - 1, 1.6, '#fff');
       line(g, [[ex - 12, ey - 1], [ex, ey - 9, ex + 12, ey - 1]], 3.2);
@@ -158,13 +160,17 @@ function frameOf(c, kind) { const g = c.getContext('2d'); g.translate(12, 60); g
   if (kind === 'head') { g.translate(200, 236); g.scale(1.22, 1.22); g.translate(-200, -236); }
   else { g.translate(200, 0); g.scale(1.14, 1); g.translate(-200, 0); }
   return g; }
+// where the joints are, in the layers' canvas pixels (after frameOf), and where the lantern hangs
+const TB = (x, y) => [12 + .94 * (200 + 1.14 * (x - 200)), 60 + .94 * y];
+export const PIVOT = { backArm: TB(100, 262), frontArm: TB(300, 262), legL: TB(172, 520), legR: TB(230, 520), body: TB(200, 520), head: TB(200, 236), lantern: TB(302, 546) };
 export function figure(s) {
   sd = s.seed || 7;
-  const L = { backArm: mk(), legs: mk(), body: mk(), head: mk(), frontArm: mk(), prop: mk() };
+  const L = { backArm: mk(), legL: mk(), legR: mk(), body: mk(), head: mk(), headBlink: mk(), frontArm: mk(), prop: mk() };
   arm(frameOf(L.backArm), s, -1, s.backPose || 'down');
-  legs(frameOf(L.legs), s);
+  legs(frameOf(L.legL), s, 'L'); legs(frameOf(L.legR), s, 'R');
   body(frameOf(L.body), s);
-  head(frameOf(L.head, 'head'), s);
+  sd = (s.seed || 7) + 100; head(frameOf(L.head, 'head'), s);
+  sd = (s.seed || 7) + 100; head(frameOf(L.headBlink, 'head'), { ...s, blink: true });
   const hand = arm(frameOf(L.frontArm), s, 1, s.pose || 'down');
   prop(frameOf(L.prop), s, hand);
   return L;
