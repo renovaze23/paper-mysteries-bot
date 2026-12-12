@@ -2,11 +2,13 @@
 
 **Respect.** These were real victims, and the case is still open. The family is never shown: a framed photo of four paper silhouettes stands for them. Nothing violent is shown, and the narration names the killing once, plainly. The man is a faceless black paper cut-out, never a face. The morning shot stops at the front door, with the New Year wreath still hanging on it.
 
-**Hook (0-6 s).** The house across a dark lane, one warm window upstairs. "An intruder": a black figure stands in the lane, his back to us. "A family of four": their photo on the shelf. "And then he didn't leave": his shadow drifts across the lit curtain and stops dead.
+**Hook (0-3.6 s), one breath.** "He killed a family of four... then stayed in their house for hours." The family's photo sits on the shelf by the New Year rice cakes, and a man's shadow slides over it. His shadow crosses the lit curtain and stops on "stayed". The clock's hands race on "hours".
 
-**The night (6-14 s).** The wall clock's hands race on "hours". The freezer drawer slides out and its cold light spills over the floor; the ice-cream cups are left on the table. At 1:18 he sits at the family computer, back to us, the screen lighting his outline. The dial-up box connects.
+**The night (3.6-10 s).** The freezer drawer slides out and its cold light spills; the ice-cream cups are on the wooden table. At 1:18 he sits at the family computer, back to us, the screen lighting his outline. The dial-up box connects.
 
-**Title (14-18 s).** The lane at night: wires, poles, a vending machine glowing. The map puts a pin in Setagaya, Tokyo, December 2000.
+**Look.** Paper grain on every surface and an ink outline on every solid. The rooms are lived in and dated to New Year's Eve 2000: kagami mochi, mandarins, a rug, the TV, a kettle and a rice cooker. The evidence is laid on brown kraft paper with scale rulers in a green-walled room with a cork board.
+
+**Title (10-14 s).** The lane at night, the man standing in it with his back to us: wires, poles, a vending machine glowing. The map puts a pin in Setagaya, Tokyo, December 2000.
 
 **How he came and went (18-27 s).** Up from the dark park at the tiny bathroom window, open, then inside it. The first-aid box on the floor, lid open, the bandage unwound. The same window at first light.
 
