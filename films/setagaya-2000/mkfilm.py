@@ -18,13 +18,10 @@ def shot(line, frm, view, cast=(), **k):
     d.update(k); S.append(d)
 G = lambda **k: {'who': 'grandma', **k}
 D1, D2 = (lambda **k: {'who': 'det1', **k}), (lambda **k: {'who': 'det2', **k})
-# l1 the hook: the house at night, the family photo, a shadow behind the lit curtain
-shot('l1', None, 'house_night', hand='house_open', mood='night')
-shot('l1', 'intruder', 'house_night', hand='shadow_lane', mood='night')
-shot('l1', 'family', 'photo', hand='photo', mood='night')
+# l1 the hook, in one breath: his shadow falls over the family's photo; on his curtain it stops on "stayed"; the clock races on "hours"
+shot('l1', None, 'photo', hand='photo_shadow', mood='night')
 shot('l1', 'then', 'window_up', hand='shadow_window', mood='night')
-# l2 hours: the clock races
-shot('l2', None, 'living_clock', hand='clock_hours', mood='night')
+shot('l1', 'hours', 'living_clock', hand='clock_hours', mood='night')
 # l3 the freezer, the cups
 shot('l3', None, 'freezer', hand='freezer_open', mood='night')
 shot('l3', 'ate', 'cups', hand='cups', mood='night')
@@ -32,7 +29,7 @@ shot('l3', 'ate', 'cups', hand='cups', mood='night')
 shot('l4', None, 'living_pc', hand='pc_glow', mood='night')
 shot('l4', 'family', 'screen', hand='screen', mood='night')
 # l5 the title: the lane, then the map
-shot('l5', None, 'lane_wide', hand='lane', mood='night')
+shot('l5', None, 'lane_wide', hand='lane', mood='night')  # he stands in the lane, back to us
 shot('l5', 'Tokyo', 'lane_wide', hand='lane_map', mood='night',
      overlay={'type': 'map', 'lat': 35.66, 'lon': 139.62, 'span': 1.2, 'label': 'Setagaya, Tokyo · Dec. 2000', 'sea': 'Tokyo Bay'})
 # l6 in through the bathroom window

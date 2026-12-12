@@ -279,6 +279,86 @@ const EV = room(v(240, 0, 0), 5.0, 2.7, 4.0, '#c8ccc8', '#7a7a76');
   for (const x of [-1.2, 1.2]) { box(1.2, .05, .12, mat('#f4f8ff', { emissive: '#f4f8ff', emissiveIntensity: 2.2 }), x, 2.66, -.6, S, false); const L = new THREE.PointLight('#f0f6ff', 3.5, 6, 1.5); L.position.set(x, 2.5, -.6); S.add(L); }
   const poster = cardFlat(posterC(), .72, 1.0, v(0, 1.05, -1.98), S); S.userData.items = items; S.userData.poster = poster; }
 
+// ---------- small things that make the rooms lived in (and dated: New Year's Eve, 2000) ----------
+const cyl = (r0, r1, h, m, x, y, z, parent, seg = 18) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m); c.position.set(x, y, z); c.castShadow = c.receiveShadow = true; parent.add(c); return c; };
+const flatCard = (c, w, h, x, y, z, parent, ry = 0) => { const m = cardFlat(c, w, h, v(x, y, z + h / 2), parent); m.rotation.set(-Math.PI / 2, 0, ry); m.position.set(x, y, z); m.geometry.translate(0, -h / 2, 0); return m; };
+const drawC = (w, h, f) => { const c = P.cv(w, h), x = c.getContext('2d'); x.lineJoin = 'round'; f(x, w, h); return c; };
+{ const S = LV, wM = mat('#f6f4ec');
+  // kagami mochi on the shelf: two white rice cakes and a bitter orange, on a red-and-white paper square
+  const km = new THREE.Group(); km.position.set(-.58, 1.265, -2.05); S.add(km);
+  box(.16, .012, .16, mat('#f4f0e8'), 0, .006, 0, km); box(.13, .014, .13, mat('#c8322a'), 0, .013, 0, km, false).rotation.y = Math.PI / 4;
+  cyl(.06, .065, .035, wM, 0, .04, 0, km); cyl(.045, .05, .03, wM, 0, .072, 0, km);
+  const dd = new THREE.Mesh(new THREE.SphereGeometry(.025, 14, 10), mat('#f0901a', { roughness: .6 })); dd.position.set(0, .105, 0); km.add(dd); box(.04, .004, .015, mat('#2a6a2a'), .01, .128, 0, km, false);
+  // the low table: a bowl of mandarins, the TV remote, a folded newspaper
+  cyl(.12, .08, .05, mat('#8a2a20', { roughness: .4 }), -1.35, .38, -.6, S);
+  for (const [dx, dz, dy] of [[-.04, -.03, 0], [.04, -.02, 0], [0, .04, 0], [0, 0, .04]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 9), mat('#f08a1a', { roughness: .7 })); o.scale.y = .8; o.position.set(-1.35 + dx, .42 + dy, -.6 + dz); o.castShadow = true; S.add(o); }
+  box(.05, .02, .18, mat('#2a2a2e'), -.95, .365, -.5, S); for (let k = 0; k < 4; k++) box(.012, .006, .012, mat('#c83a2a'), -.95 + (k % 2 ? .01 : -.01), .377, -.56 + k * .025, S, false);
+  flatCard(drawC(256, 180, (x, w, h) => { x.fillStyle = '#ece8dc'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a2a2a'; x.fillRect(12, 12, 150, 26); for (let k = 0; k < 9; k++) { x.fillStyle = 'rgba(40,40,40,.5)'; x.fillRect(12 + (k % 2) * 120, 50 + (k >> 1) * 24, 108, 8); } x.fillStyle = '#9aa0a8'; x.fillRect(150, 52, 92, 70); }), .3, .21, -1.05, .358, -.72, S, .2);
+  // a patterned rug under the table
+  const rug = flatCard(drawC(512, 384, (x, w, h) => { x.fillStyle = '#6a3a3a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8b878'; x.lineWidth = 10; x.strokeRect(24, 24, w - 48, h - 48); x.lineWidth = 3; x.strokeRect(48, 48, w - 96, h - 96);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#8a4a3a' : '#5a3030'; x.beginPath(); x.moveTo(90 + i * 66, 80 + j * 72); x.lineTo(120 + i * 66, 110 + j * 72); x.lineTo(90 + i * 66, 140 + j * 72); x.lineTo(60 + i * 66, 110 + j * 72); x.fill(); } }), 1.9, 1.4, -1.2, .004, -.55, S);
+  rug.receiveShadow = true;
+  // the TV on its cabinet by the right wall, dark
+  box(.5, .45, 1.1, mat('#5a4030'), 2.3, .225, .5, S); box(.48, .42, .5, mat('#2a2a2c', { roughness: .5 }), 2.3, .66, .5, S); box(.01, .32, .4, mat('#1a2024', { roughness: .15, metalness: .4 }), 2.05, .67, .5, S, false);
+  for (const z of [.25, .75]) box(.3, .02, .02, mat('#8a7a6a'), 2.12, .33, z, S, false);
+  // the ceiling lamp, off: a round shade on a cord
+  cyl(.25, .3, .12, mat('#f0ece0', { roughness: .8 }), 0, 2.2, -.4, S, 24); box(.01, .2, .01, mat('#333'), 0, 2.35, -.4, S, false);
+  // a cushion on the sofa, a coat over its arm
+  box(.38, .32, .14, mat('#c8a050'), -1.75, .58, -1.75, S).rotation.z = .2; box(.3, .45, .06, mat('#3a3a4a'), -.2, .5, -1.6, S).rotation.set(.3, 0, -.2);
+  // the first-aid things spread on the floor: gauze pads, scissors, torn packets, a tape roll
+  const fa = S.userData.firstAid;
+  for (const [x, z, r] of [[-.32, .1, .3], [-.25, .25, -.2], [.25, .3, .6]]) flatCard(drawC(128, 128, (x2, w, h) => { x2.fillStyle = '#fbfbf6'; x2.fillRect(8, 8, 112, 112); x2.strokeStyle = '#c8c8c0'; x2.lineWidth = 3; for (let k = 1; k < 6; k++) { x2.beginPath(); x2.moveTo(8, 8 + k * 19); x2.lineTo(120, 8 + k * 19); x2.stroke(); } }), .09, .09, x, .003, z, fa, r);
+  for (const [x, z, r] of [[-.4, -.1, .8], [.4, .05, -.4]]) flatCard(drawC(160, 100, (x2, w, h) => { x2.fillStyle = '#f4f2ea'; x2.beginPath(); x2.moveTo(6, 10); x2.lineTo(150, 6); x2.lineTo(156, 90); x2.lineTo(60, 94); x2.lineTo(40, 70); x2.lineTo(10, 92); x2.closePath(); x2.fill(); x2.strokeStyle = '#1a1a1a'; x2.lineWidth = 3; x2.stroke(); x2.fillStyle = '#2a7ac8'; x2.fillRect(20, 20, 70, 14); x2.fillStyle = '#c8322a'; x2.fillRect(110, 20, 26, 26); }), .12, .075, x, .004, z, fa, r);
+  flatCard(drawC(200, 80, (x2) => { x2.strokeStyle = '#1a1a1a'; x2.lineWidth = 6; x2.fillStyle = '#c8322a'; x2.beginPath(); x2.ellipse(30, 25, 22, 16, 0, 0, TAU); x2.fill(); x2.stroke(); x2.beginPath(); x2.ellipse(30, 58, 22, 16, 0, 0, TAU); x2.fill(); x2.stroke(); x2.fillStyle = '#c8ccd0'; x2.beginPath(); x2.moveTo(50, 32); x2.lineTo(190, 40); x2.lineTo(50, 50); x2.closePath(); x2.fill(); x2.stroke(); }), .13, .052, -.05, .004, .32, fa, -.5);
+  { const tp = new THREE.Mesh(new THREE.TorusGeometry(.028, .012, 8, 18), mat('#f0ece0')); tp.rotation.x = Math.PI / 2; tp.position.set(.3, .012, -.18); fa.add(tp); }
+}
+{ const S = KT;
+  // the dining table in wood, placemats; the kettle and the rice cooker on the counter; magnets on the fridge
+  const tw = new THREE.MeshStandardMaterial({ map: tex(plankTex('#9a6a44', 77, 6)), roughness: .6 });
+  S.traverse(o => { const g = o.geometry?.parameters; if (o.isMesh && g && Math.abs(g.width - 1.2) < .01 && Math.abs(g.depth - .8) < .01) o.material = tw; });
+  for (const [x, z] of [[-.62, -.12], [-.2, -.12], [-.62, .18], [-.2, .18]]) box(.3, .004, .22, mat('#d8c8a0'), x, .742, z, S, false);
+  cyl(.14, .15, .2, mat('#f4f4f0', { roughness: .4 }), -1.3, 1.03, -1.6, S); box(.16, .05, .05, mat('#888'), -1.3, 1.16, -1.6, S, false); box(.04, .02, .02, mat('#4af07a', { emissive: '#4af07a', emissiveIntensity: 1.5 }), -1.3, 1.0, -1.45, S, false);
+  cyl(.08, .1, .16, mat('#b8bcc0', { metalness: .7, roughness: .3 }), .1, 1.01, -1.6, S); box(.1, .02, .02, mat('#222'), .2, 1.06, -1.6, S, false);
+  for (const [y, z, c] of [[1.5, -1.4, '#e84a3a'], [1.35, -1.7, '#3a8ad8'], [1.62, -1.6, '#f0c82a']]) box(.01, .05, .05, mat(c), 1.245, y, z, S, false);
+  flatCard(drawC(200, 260, (x) => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 200, 260); x.fillStyle = '#2a2a2a'; x.font = 'bold 22px sans-serif'; x.fillText('12', 80, 34); x.strokeStyle = '#999'; for (let i = 0; i <= 7; i++) { x.beginPath(); x.moveTo(10 + i * 25.7, 50); x.lineTo(10 + i * 25.7, 250); x.stroke(); } for (let j = 0; j <= 5; j++) { x.beginPath(); x.moveTo(10, 50 + j * 40); x.lineTo(190, 50 + j * 40); x.stroke(); } }), .24, .3, -1.6, 1.4, -1.89, S).rotation.set(0, 0, 0);
+}
+{ const S = BT;
+  // the tub's edge: shampoo, a basin and a low bath stool; a towel on its bar
+  for (const [x, c, h] of [[-.95, '#f0f0f0', .2], [-.85, '#e86a9a', .17], [-.76, '#5ab8e8', .15]]) cyl(.035, .035, h, mat(c, { roughness: .4 }), x, .6 + h / 2, -1.0, S, 12);
+  cyl(.15, .12, .1, mat('#e8c84a', { roughness: .5 }), .4, .05, -.4, S); box(.3, .2, .22, mat('#5ab8c8'), .65, .1, -.2, S);
+  box(.5, .02, .02, mat('#aaa', { metalness: .6 }), .7, 1.25, -1.06, S, false); box(.36, .42, .02, mat('#e89aa0'), .7, 1.05, -1.04, S, false);
+}
+{ const S = EV;
+  // the table in steel; each thing on its own sheet of brown evidence paper with a scale ruler; green walls, files, a cork board
+  S.traverse(o => { const g = o.geometry?.parameters; if (o.isMesh && g && Math.abs(g.width - 3.2) < .01 && Math.abs(g.depth - 1.1) < .01) o.material = mat('#8a9298', { metalness: .5, roughness: .45 }); });
+  S.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.material.map && o.position.y > .5 && o.position.y < 2 && Math.abs(o.rotation.x) < .01 && !o.userData.keep) { const g = o.geometry.parameters; if (g.height > 2) o.material = new THREE.MeshStandardMaterial({ map: tex(noiseCanvas(256, 41, '#a8b8a4', ['#ffffff', '#8a9a88'], .08, 200, 10), [2, 1]), roughness: .95, side: THREE.DoubleSide }); } });
+  const kraft = tex(noiseCanvas(256, 52, '#c8a070', ['#e0b888', '#a88050', '#d8b080'], .18, 400, 6));
+  const it = S.userData.items, sz = { jacket: .6, hat: .34, bag: .44, gloves: .42, cloth: .3, print: .3 };
+  for (const k in it) { const m = it[k], p = m.position, s = sz[k] + .08; const sh = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: kraft, roughness: 1 })); sh.rotation.x = -Math.PI / 2; sh.position.set(p.x, .787, p.z - sz[k] / 2); sh.receiveShadow = true; S.add(sh);
+    const ru = flatCard(drawC(256, 24, (x) => { x.fillStyle = '#f4f2ea'; x.fillRect(0, 0, 256, 24); x.fillStyle = '#1a1a1a'; for (let i = 0; i <= 25; i++) x.fillRect(i * 10, 0, 2, i % 5 ? 8 : 14); }), s * .7, .025, p.x, .789, p.z - sz[k] / 2 + s / 2 - .02, S); }
+  box(.5, 1.3, .55, mat('#7a8288', { metalness: .4, roughness: .5 }), -2.1, .65, -1.65, S); for (let k = 0; k < 4; k++) box(.2, .02, .02, mat('#ccc'), -2.1, .25 + k * .32, -1.37, S, false);
+  for (let k = 0; k < 6; k++) { const bx = box(.38, .26, .3, mat(k % 2 ? '#d8c8a0' : '#c8b890'), 1.9 + (k % 2) * .05, .13 + Math.floor(k / 2) * .26, -1.7 + (k % 3) * .02, S); bx.rotation.y = (k % 3 - 1) * .05; }
+  const cork = flatCard(drawC(512, 320, (x) => { x.fillStyle = '#b88a58'; x.fillRect(0, 0, 512, 320); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${i % 2 ? 90 : 220},${i % 2 ? 60 : 180},40,.25)`; x.fillRect(Math.random() * 512, Math.random() * 320, 3, 3); }
+      x.strokeStyle = '#5a3a1a'; x.lineWidth = 14; x.strokeRect(0, 0, 512, 320);
+      [[40, 40, 110, 80], [170, 30, 90, 120], [290, 50, 100, 70], [400, 30, 80, 100], [60, 170, 120, 100], [230, 190, 90, 90], [360, 170, 110, 110]].forEach(([a, b, w, h], i) => { x.fillStyle = i % 3 ? '#f4f2ea' : '#d8dcd0'; x.fillRect(a, b, w, h); x.fillStyle = 'rgba(30,30,30,.55)'; for (let k = 0; k < 5; k++) x.fillRect(a + 8, b + 12 + k * 12, w - 16, 4); x.fillStyle = '#c82a2a'; x.beginPath(); x.arc(a + w / 2, b + 6, 6, 0, TAU); x.fill(); });
+      x.strokeStyle = '#c82a2a'; x.lineWidth = 3; x.beginPath(); x.moveTo(95, 46); x.lineTo(215, 36); x.lineTo(340, 56); x.moveTo(215, 36); x.lineTo(275, 196); x.stroke(); }), 1.3, .8, 1.15, 1.0, -1.98, S);
+  cork.rotation.set(0, 0, 0); cork.userData.keep = true;
+}
+// ---------- paper: every solid gets a paper grain, and the small ones a cut edge (an ink outline) ----------
+{ const gc = P.cv(256, 256), gx = gc.getContext('2d'), R2 = mulberry(77); gx.fillStyle = '#ffffff'; gx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2200; i++) { const s = 215 + R2() * 40 | 0; gx.fillStyle = `rgba(${s},${s - 4},${s - 12},.35)`; gx.fillRect(R2() * 256, R2() * 256, 1 + R2() * 2, 3 + R2() * 10); }
+  for (let i = 0; i < 400; i++) { gx.fillStyle = `rgba(120,100,80,${.05 * R2()})`; gx.fillRect(R2() * 256, R2() * 256, 2, 2); }
+  const grain = tex(gc); const inkM = new THREE.MeshBasicMaterial({ color: '#16120e', side: THREE.BackSide });
+  const solids = []; G.traverse(o => { if (o.isMesh && (o.geometry.type === 'BoxGeometry' || o.geometry.type === 'CylinderGeometry')) solids.push(o); });
+  for (const o of solids) {
+    const m = o.material; if (m.isMeshStandardMaterial && !m.map && !(m.emissiveIntensity > 0 && m.emissive.getHex())) { o.material = m.clone(); o.material.map = grain; }
+    if (o.geometry.type !== 'BoxGeometry' || (m.emissiveIntensity > 0 && m.emissive?.getHex()) || m.isMeshBasicMaterial) continue;
+    const g = o.geometry.parameters, dims = [g.width, g.height, g.depth], mx = Math.max(...dims); if (mx > 8) continue;
+    const th = Math.min(.03, Math.max(.004, mx * .01)), sc = dims.map(d => 1 + 2 * Math.min(th, d * .5) / d);
+    const ol = new THREE.Mesh(o.geometry, inkM); ol.scale.set(...sc); ol.castShadow = ol.receiveShadow = false; ol.userData.outline = true; o.add(ol);
+  }
+}
+
 // ---------- views ----------
 const views = {
   house_night: { desc: 'Across the lane at night, looking up at the family house: the lit upstairs window with its curtain, the door with its New Year wreath, the block wall, wires overhead.', mood: 'night', lit: true,

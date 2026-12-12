@@ -2,9 +2,9 @@
 // silhouettes stands for them), nothing violent is shown, and the man is a faceless black paper shadow, never a face.
 // Light: the night rooms are lit only by what was on in the house that night: the computer screen, the freezer, the moon
 // round the curtains. after() turns the sky light almost off in those shots, so the practicals carry the picture.
-const PUNCH = { shadow_window: ['leave', .14], clock_hours: ['hours', .16], pc_glow: ['1:18', .12], evidence_wide: ['everything', .12],
+const PUNCH = { shadow_window: ['stayed', .14], photo_shadow: ['four', .1], clock_hours: ['hours', .16], pc_glow: ['1:18', .12], evidence_wide: ['everything', .12],
   no_match: ['match', .16], poster: ['name', .18], house_end: ['stayed', .1] };
-const NIGHT_IN = new Set(['photo', 'clock_hours', 'freezer_open', 'cups', 'pc_glow', 'screen', 'bath_window', 'first_aid', 'bath_dawn', 'clock_forever']);
+const NIGHT_IN = new Set(['photo', 'photo_shadow', 'clock_hours', 'freezer_open', 'cups', 'pc_glow', 'screen', 'bath_window', 'first_aid', 'bath_dawn', 'clock_forever']);
 export function moves(s) {
   const p = PUNCH[s.hand], m = p ? [s.atW(p[0]) - .04, s.atW(p[0]) + .12] : [];
   if (s.hand === 'freezer_open') for (let k = 0; k <= 6; k++) m.push(s.t0 + k * .1);   // the drawer's light comes up as it slides out
@@ -60,14 +60,13 @@ export function setup(X) {
   const BLOOD = card(bloodC, .26, .26); BLOOD.rotation.x = -Math.PI / 2;
   // the scanner bar for "again and again": a thin green light swept over the print
   const SCAN = new THREE.Mesh(new THREE.PlaneGeometry(.36, .012), new THREE.MeshBasicMaterial({ color: '#4ac080', transparent: true, opacity: .75 })); SCAN.rotation.x = -Math.PI / 2; X.scene.add(SCAN); SCAN.visible = false;
-  const scanGlow = new THREE.PointLight('#7dffb0', 0, .8, 2); X.scene.add(scanGlow);
   // the computer screen: 1:18 AM
   const items = EV.userData.items, fz = KT.userData.freezer, fzL = KT.userData.freezerLight, fz0 = fz.position.z;
   const clk = LV.userData.clock, setClock = mins => { clk.mh.rotation.z = -mins / 60 * TAU; clk.hh.rotation.z = -mins / 720 * TAU; };
   const facing = (m, p) => { m.position.copy(p); m.rotation.set(0, Math.atan2(camera.position.x - p.x, camera.position.z - p.z), 0); };
   const place = (r, p) => { r.root.visible = true; r.root.position.copy(p); r.root.rotation.set(0, Math.atan2(camera.position.x - p.x, camera.position.z - p.z), 0); };
   const head = r => { r.root.updateWorldMatrix(true, true); return r.headG.getWorldPosition(v(0, 0, 0)); };
-  let night = false;
+  let night = false; const hiddenT = [];
   // the freezer drawer: its box lowered so the ice-cream tubs show over its rim from above
   for (const o of fz.children) { const g = o.geometry?.parameters; if (!g) continue; if (Math.abs(g.width - .62) < .01) { o.scale.y = .55; o.position.y = .2; } if (Math.abs(g.width - .1) < .01) o.position.y = .36; }
   let gapM = null; BT.userData.window.traverse(o => { if (o.material?.isMeshBasicMaterial) gapM = o.material; });
@@ -76,7 +75,7 @@ export function setup(X) {
 
   const H = {
     _frame({ t, s }) {
-      T.frame(t); MAN.visible = SEAT.visible = SHADE.visible = BLOOD.visible = SCAN.visible = false; scanGlow.intensity = 0;
+      while (hiddenT.length) hiddenT.pop().visible = true; T.frame(t); SHADE.scale.setScalar(1); MAN.visible = SEAT.visible = SHADE.visible = BLOOD.visible = SCAN.visible = false;
       fz.position.z = fz0; fzL.intensity = 0; LV.userData.screen.material.emissiveIntensity = 1.1; gapM.color.set('#0c1a24'); T.curtain.material.emissiveIntensity = .9; night = NIGHT_IN.has(s.hand);
       BLOOD.visible = s.set === 'tokyo_house' && s.view0 && ['evidence', 'poster'].includes(s.view); BLOOD.position.set(239.95, .797, -.28);
     },
@@ -85,11 +84,18 @@ export function setup(X) {
     // "an intruder": he stands in the dark lane, back to us, looking at the house
     shadow_lane({ t, lin: u }) { cam(v(lerp(-2.2, -2.0, u), 1.35, lerp(8.6, 8.2, u)), v(.2, 2.2, 0), 46); facing(MAN, v(-.6, 0, 4.6)); MAN.position.y = .875; MAN.visible = true; hand(t, .3); return { focus: v(-.6, 1.3, 4.6), aper: 9 }; },
     // "a family of four": only their photo on the shelf, four paper silhouettes, in the screen's blue
+    // l1 the hook: the family's photo on the shelf by the New Year rice cakes; a man's shadow slides over it and covers it on "four"
+    photo_shadow({ t, lin: u, s }) {
+      cam(wv(LV, lerp(-.3, -.32, u), lerp(1.52, 1.48, u), lerp(-.6, -.85, u)), wv(LV, -.38, 1.36, -2.02), 42); punch(s, t);
+      const k = ss(s.t0 + .1, s.atW('four') + .1, t); SHADE.visible = true; SHADE.material.opacity = .9 * ss(s.t0, s.t0 + .3, t);
+      SHADE.scale.setScalar(.75); SHADE.position.copy(wv(LV, lerp(.25, -.22, k), 1.42, -1.99)); SHADE.rotation.set(0, 0, 0);
+      return { focus: wv(LV, -.25, 1.38, -2.02), aper: 16, after: after(.2) };
+    },
     photo({ t, lin: u }) { cam(wv(LV, lerp(-.1, -.16, u), 1.42, lerp(-1.05, -1.3, u)), wv(LV, -.25, 1.37, -2.02), 34); hand(t, .3); return { focus: wv(LV, -.25, 1.38, -2.02), aper: 18, after: after(.2) }; },
     // "and then he didn't leave": close on the lit curtain; his shadow drifts in and stops dead on "leave"
     shadow_window({ t, lin: u, s }) {
       cam(v(lerp(-1.05, -1.2, u), lerp(3.05, 3.2, u), lerp(4.4, 3.9, u)), v(-1.4, 4.1, 0), 32); punch(s, t);
-      const w = s.atW('leave'), k = ss(s.t0, w, t); SHADE.visible = true; SHADE.material.opacity = ss(s.t0, s.t0 + .35, t); SHADE.position.set(lerp(-1.72, -1.38, k), 4.0 + Math.sin(t * 1.3) * .004, .075); SHADE.rotation.set(0, 0, 0);
+      const w = s.atW('stayed'), k = ss(s.t0, w, t); SHADE.visible = true; SHADE.material.opacity = ss(s.t0, s.t0 + .35, t); SHADE.position.set(lerp(-1.72, -1.38, k), 4.0 + Math.sin(t * 1.3) * .004, .075); SHADE.rotation.set(0, 0, 0);
       return { focus: v(-1.4, 4.1, .06), aper: 10 };
     },
     // l2 "for hours": the wall clock, its hands racing round in the dark
@@ -103,7 +109,7 @@ export function setup(X) {
     },
     // "and ate their ice cream": the table, the cups he left, the spoons still in them; the freezer light from the side
     cups({ t, lin: u }) { fz.position.z = fz0 + .42; fzL.intensity = 1.1;
-      cam(wv(KT, lerp(-.36, -.4, u), lerp(1.38, 1.32, u), lerp(.6, .5, u)), wv(KT, -.38, .78, -.03), 32); hand(t, .3); return { focus: wv(KT, -.4, .79, -.03), aper: 20, after: after(.25) }; },
+      cam(wv(KT, lerp(-.7, -.66, u), lerp(1.3, 1.25, u), lerp(.55, .48, u)), wv(KT, -.38, .78, -.04), 36); hand(t, .3); return { focus: wv(KT, -.4, .79, -.03), aper: 20, after: after(.5) }; },
     // l4 "at 1:18": the living room black but for the screen; he sits at it, back to us, the screen lighting his outline
     pc_glow({ t, lin: u, s }) {
       cam(wv(LV, lerp(.35, .55, u), lerp(1.45, 1.4, u), lerp(1.3, .85, u)), wv(LV, 1.4, 1.0, -1.7), 42); punch(s, t);
@@ -111,16 +117,16 @@ export function setup(X) {
       return { focus: wv(LV, 1.4, 1.1, -1.4), aper: 14, after: after(.12) };
     },
     // "the family computer went online": the screen, the dial-up box, 1:18 AM
-    screen({ t, lin: u }) { cam(wv(LV, 1.4, lerp(1.1, 1.08, u), lerp(-1.0, -1.1, u)), wv(LV, 1.4, 1.0, -1.73), 40); hand(t, .2); LV.userData.screen.material.emissiveIntensity = .35; LV.userData.glow.intensity = .4; return { focus: wv(LV, 1.4, 1.01, -1.725), aper: 4, after: after(.12) }; },
+    screen({ t, lin: u }) { cam(wv(LV, 1.4, lerp(1.1, 1.08, u), lerp(-1.0, -1.1, u)), wv(LV, 1.4, 1.0, -1.73), 40); hand(t, .2); LV.userData.screen.material.emissiveIntensity = .35; LV.userData.glow.intensity = 0; return { focus: wv(LV, 1.4, 1.01, -1.725), aper: 4, after: after(.12) }; },
     // l5: the lane, poles and wires, the vending machine glowing; the title line
-    lane({ t, lin: u }) { cam(v(lerp(-3.6, -3.1, u), 1.6, lerp(5.7, 5.3, u)), v(4.6, 2.3, 1.2), 50); hand(t, .3); return { aper: 4 }; },
+    lane({ t, lin: u }) { cam(v(lerp(-3.6, -3.1, u), 1.6, lerp(5.7, 5.3, u)), v(4.6, 2.3, 1.2), 50); hand(t, .3); facing(MAN, v(.6, 0, 4.0)); MAN.position.y = .875; MAN.visible = true; return { focus: v(.6, 1.3, 4.0), aper: 4 }; },   // he stands in the lane, back to us, looking at the house
     lane_map({ t, lin: u }) { cam(v(-3.0, 1.6, 5.2), v(4.6, 2.3, 1.2), 50); return { aper: 3 }; },
     // l6: from the dark park, up at the side of the house: the small window high up, open
-    park_side({ t, lin: u }) { cam(v(lerp(-8.4, -7.9, u), 1.3, lerp(-1.4, -2.1, u)), v(-3.5, 3.9, -3.6), 38); hand(t, .4); return { focus: v(-3.5, 4.3, -3.6), aper: 8 }; },
+    park_side({ t, lin: u }) { cam(v(lerp(-8.2, -7.9, u), 1.3, lerp(-1.2, -1.7, u)), v(-3.5, 4.0, -3.6), 44); for (const cr of T.trees) { const g = cr.parent; if (Math.hypot(g.position.x - camera.position.x, g.position.z - camera.position.z) < 2.6) { g.visible = false; hiddenT.push(g); } }; hand(t, .4); return { focus: v(-3.5, 4.3, -3.6), aper: 8 }; },
     // "bathroom window": inside, the window slid open on the night, the screen gone, a branch outside
-    bath_window({ t, lin: u }) { cam(wv(BT, lerp(.05, .15, u), 1.4, lerp(.75, .5, u)), wv(BT, .3, 1.72, -1.07), 40); hand(t, .3); return { focus: wv(BT, .3, 1.75, -1.07), aper: 10, after: after(.3) }; },
+    bath_window({ t, lin: u }) { cam(wv(BT, lerp(.6, .5, u), lerp(1.3, 1.35, u), lerp(1.0, .8, u)), wv(BT, -.05, 1.2, -1.0), 50); hand(t, .3); return { focus: wv(BT, .3, 1.75, -1.07), aper: 10, after: after(.3) }; },
     // l7 "he was hurt": the first-aid box on the floor, lid open, the bandage unwound, in the screen's blue
-    first_aid({ t, lin: u }) { cam(wv(LV, lerp(.25, .18, u), lerp(1.05, .95, u), lerp(.15, -.05, u)), wv(LV, -.1, .06, -.95), 44); hand(t, .3); return { focus: wv(LV, -.1, .1, -.95), aper: 18, after: after(.15) }; },
+    first_aid({ t, lin: u }) { cam(wv(LV, lerp(.55, .45, u), lerp(1.25, 1.15, u), lerp(.35, .15, u)), wv(LV, -.15, .1, -.85), 44); hand(t, .3); return { focus: wv(LV, -.1, .1, -.95), aper: 18, after: after(.15) }; },
     // l8 "when he finally left": the same window, the sky beyond it going grey
     bath_dawn({ t, lin: u }) { cam(wv(BT, lerp(.2, .1, u), 1.45, lerp(.55, .75, u)), wv(BT, .3, 1.72, -1.07), 40); gapM.color.set('#0c1a24').lerp(new THREE.Color('#6a7a9a'), .3 + .5 * u); return { focus: wv(BT, .3, 1.75, -1.07), aper: 10, mood: ['night', 'dawn', .35 * u], after: after(.4) }; },
     // "he left almost everything behind": the evidence table, all of it
@@ -151,7 +157,7 @@ export function setup(X) {
     // "again and again": the print under a scanner bar, sweeping, sweeping
     print_scan({ t, lin: u, s }) {
       const c = items.print.getWorldPosition(v(0, 0, 0)); cam(v(c.x, 1.25, c.z + .2), v(c.x, .79, c.z - .14), 32);
-      const ph = ((t - s.t0) / .7) % 1, z = c.z - .3 + ph * .32; SCAN.visible = true; SCAN.position.set(c.x, .802, z); scanGlow.position.set(c.x, .86, z); scanGlow.intensity = .08;
+      const ph = ((t - s.t0) / .7) % 1, z = c.z - .3 + ph * .32; SCAN.visible = true; SCAN.position.set(c.x, .802, z);
       return { focus: v(c.x, .79, c.z - .14), aper: 10 };
     },
     // l12 "not one match": the print again, the stamp comes down (the overlay)

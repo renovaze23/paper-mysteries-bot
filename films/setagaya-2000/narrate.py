@@ -13,8 +13,7 @@ OUT = os.path.join(HERE, os.environ.get('NARR_OUT', 'voice')); os.makedirs(OUT, 
 VOICE = sys.argv[1] if len(sys.argv) > 1 else 'en-US-AndrewMultilingualNeural'
 PROXY = os.environ.get('HTTPS_PROXY')
 LINES = [  # id, text, rate, pitch. Numbers spelled out so the voice can't misread them; DISPLAY turns them back into digits
-    ('l1', "On a winter night in Tokyo, an intruder killed a family of four... and then he didn't leave.", '+8%', '-3Hz'),
-    ('l2', "He stayed in their house for hours.", '+0%', '-5Hz'),
+    ('l1', "He killed a family of four... then stayed in their house for hours.", '+6%', '-4Hz'),
     ('l3', "He opened their freezer... and ate their ice cream.", '+6%', '-3Hz'),
     ('l4', "At one eighteen in the morning, the family computer went online.", '+10%', '-2Hz'),
     ('l5', "This is the Setagaya case. Tokyo, December two thousand.", '+12%', '+0Hz'),

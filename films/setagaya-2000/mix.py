@@ -126,13 +126,13 @@ def box(a, b, q=.3, vol=1.0, skip=()):   # the music box: glockenspiel, softly, 
         if p and k not in skip: sc.append((s + (rng.random() - .5) * .02, 'glockenspiel', p, 1.0, .055 * vol, .3))
         k += 1; s += q * (1 + .015 * k)
 # l1: the box plays; a low D drone under the house; "killed a family": the strings sink a semitone; "didn't leave": the cluster
-leave = E1('l1', 'leave')
-sc += [(0, 'contrabass', 'D1', leave, .35, 0), (.1, 'cellos', 'D2', W1('l1', 'killed'), .16, -.25), (W1('l1', 'killed'), 'cellos', 'C#2', leave - W1('l1', 'killed'), .2, -.25),
-       (W1('l1', 'an'), 'violins_trem', 'A5', leave - W1('l1', 'an'), .05, .3), (W1('l1', 'then'), 'violins_trem', 'Bb5', leave - W1('l1', 'then'), .06, -.3)]
-box(.05, W1('l1', 'killed') - .1, .32, 1.0)
-sc += [(leave + .02, 'piano', 'D1', 2.2, .5, -.1), (leave + .02, 'piano', 'Eb2', 2.2, .36, .05), (leave + .02, 'piano', 'A2', 2.2, .3, .1), (leave + .02, 'contrabass', 'D1', L['l3'] - leave, .4, 0)]
-# l2-l3: hours: the bowed vibraphone, a held air; the freezer: a thin high cluster; "ate their ice cream": the box again, slower, wrong notes
-sc += [(L['l2'], 'vibraphone_bowed', 'F4', L['l3'] - L['l2'], .12, .2), (L['l2'] + .1, 'violas', 'A3', L['l4'] - L['l2'], .08, 0), (E1('l2', 'hours'), 'piano', 'D1', 1.6, .35, -.1)]
+# l1: the box plays under the hook, soft; "four": a low cluster lands; "then": the strings rub; "hours": the floor drops out
+four = E1('l1', 'four'); then = W1('l1', 'then'); hours = E1('l1', 'hours')
+sc += [(0, 'contrabass', 'D1', L['l3'], .35, 0), (.05, 'cellos', 'D2', four, .16, -.25), (four, 'cellos', 'C#2', L['l3'] - four, .18, -.25),
+       (then, 'violins_trem', 'Bb5', L['l3'] - then, .05, -.3), (then, 'violins_trem', 'A5', L['l3'] - then, .04, .3)]
+box(.02, then - .05, .3, 1.0)
+sc += [(four + .02, 'piano', 'D1', 1.6, .42, -.1), (four + .02, 'piano', 'Eb2', 1.6, .3, .05), (four + .02, 'piano', 'A2', 1.6, .26, .1)]
+sc += [(hours + .02, 'piano', 'D1', 1.8, .4, -.1), (hours + .02, 'vibraphone_bowed', 'F4', L['l3'] - hours, .12, .2)]
 sc += [(L['l3'], 'violins_trem', 'E6', L['l4'] - L['l3'], .04, .3), (L['l3'], 'contrabass', 'D1', L['l5'] - L['l3'], .3, 0)]
 for i, p in enumerate(['D6', 'F6', 'A6', 'Ab6', 'F6']): sc.append((W1('l3', 'ate') + i * .4, 'glockenspiel', p, 1.0, .05, .3))
 # l4: 1:18: a pulse begins, two low notes like a slow heart; "online": the high tremolo cracks open
@@ -211,39 +211,39 @@ for k, s in enumerate(SH):
 for e in allt('cut'): add(buf, lp(whoosh(.3, .1), 2200), e['t'] - .2, .4 if inword(e['t'] - .05, 0) else .8, .1)
 for e in allt('whoosh'): add(buf, paper(.4), e['t'] - .1, 1, -.1)
 # the far train behind the opening and the end, the vending machine's hum in the lane
-add(bed, fade(train(4.0, .12), .5, .8), .2, 1, -.4)
-add(bed, fade(train(2.6, .08), .4, .6), SHK[29]['t0'] - .2, 1, -.4)
-for k in (9, 10, 26): s = SHK[k]; add(bed, fade(hum(s['t1'] - s['t0'] + .4, 50, .01, .5), .2, .2), s['t0'] - .2, 1, .4)
+add(bed, fade(train(3.2, .06), .5, .8), .2, 1, -.4)
+add(bed, fade(train(2.6, .08), .4, .6), SHK[27]['t0'] - .2, 1, -.4)
+for k in (7, 8, 24): s = SHK[k]; add(bed, fade(hum(s['t1'] - s['t0'] + .4, 50, .01, .5), .2, .2), s['t0'] - .2, 1, .4)
 # l1 "didn't leave": a floorboard upstairs takes his weight
-add(buf, creakb(.55), gap(E1('l1', 'leave') + .02, .45), 1, -.2)
+add(buf, creakb(.55), gap(E1('l1', 'stayed') + .02, .45), 1, -.2)
 # l2: the clock: ticks, then racing as the hands spin; l13: racing again, faster
-ticks(SHK[4]['t0'] + .05, SHK[4]['t1'] - .05, .5, .1, .86)
-ticks(SHK[25]['t0'] + .05, SHK[25]['t1'] - .05, .25, .08, .93)
+ticks(SHK[2]['t0'] + .05, SHK[2]['t1'] - .05, .5, .1, .86)
+ticks(SHK[23]['t0'] + .05, SHK[23]['t1'] - .05, .25, .08, .93)
 # l3: the drawer slides out, cold air; a spoon on the cup
-add(buf, drawer(.6), SHK[5]['t0'] + .02, 1, .2); add(bed, fade(frost(1.4, .4), .1, .5), SHK[5]['t0'] + .2, 1, .2)
-for g in quiet_spots(SHK[6]['t0'], SHK[6]['t1'], .15, 2, .3): add(buf, spoon(.18), g, 1, -.1)
+add(buf, drawer(.6), SHK[3]['t0'] + .02, 1, .2); add(bed, fade(frost(1.4, .4), .1, .5), SHK[3]['t0'] + .2, 1, .2)
+for g in quiet_spots(SHK[4]['t0'], SHK[4]['t1'], .15, 2, .3): add(buf, spoon(.18), g, 1, -.1)
 # l4: the modem connecting, small and far, under the screen
-s = SHK[8]; add(buf, fade(modem(s['t1'] - s['t0'] + .3, .02), .05, .3), s['t0'], 1, .25)
+s = SHK[6]; add(buf, fade(modem(s['t1'] - s['t0'] + .3, .02), .05, .3), s['t0'], 1, .25)
 # l6: a bare branch taps the open window; l7: gauze unrolling
-for g in quiet_spots(SHK[12]['t0'], SHK[12]['t1'] + .3, .12, 3, .35): add(buf, tapb(.15), g, 1, .3)
-for g in quiet_spots(SHK[13]['t0'] + .1, SHK[13]['t1'], .55, 2, 1.0): add(buf, rustle(.6, .5), g, 1, -.1)
+for g in quiet_spots(SHK[10]['t0'], SHK[10]['t1'] + .3, .12, 3, .35): add(buf, tapb(.15), g, 1, .3)
+for g in quiet_spots(SHK[11]['t0'] + .1, SHK[11]['t1'], .55, 2, 1.0): add(buf, rustle(.6, .5), g, 1, -.1)
 # l8: first light at the window: a crow
-for g in quiet_spots(SHK[14]['t0'] + .2, SHK[14]['t1'] + .5, .9, 1): add(bed, crow(.05), g, 1, -.4)
+for g in quiet_spots(SHK[12]['t0'] + .2, SHK[12]['t1'] + .5, .9, 1): add(bed, crow(.05), g, 1, -.4)
 # the evidence: a bag set down; the papers
-for k in (15, 18, 27):
+for k in (13, 16, 25):
     for g in quiet_spots(SHK[k]['t0'], SHK[k]['t1'], .45, 1): add(buf, rustle(.45, .4), g, 1, .15)
 # l10: the grandmother's steps on the lane; the gate latch as the door shot comes in
 for e in allt('step'): add(buf, fstep(.25), e['t'], 1, -.15 if int(e['t'] * 10) % 2 else .15)
-add(buf, latch(.35), gap(SHK[20]['t0'], .2), 1, .1)
+add(buf, latch(.35), gap(SHK[18]['t0'], .2), 1, .1)
 # l11: the comparison scanner, sweep after sweep
-s = SHK[22]; t = s['t0'] + .02
+s = SHK[20]; t = s['t0'] + .02
 while t < s['t1'] - .2: add(buf, scanner(.68, .06), t, 1, .2); t += .7
 for e in allt('stamp'): add(buf, fit(thump(1.0, 65), .4) * .75 + fit(clack(.8, .6), .4) * .3, match + .02, 1)
 for e in allt('tick'):
     for k in range(8): add(buf, tick(.07, 1.2), e['t'] + k * .11, 1, .2)
 # l16: the upstairs light switched off on "stayed"
 add(buf, switch(.4), E1('l16', 'stayed') + .33, 1, -.25)
-for t0 in (W1('l1', 'leave'), W1('l12', 'match'), W1('l15', 'name')): add(buf, lp(whoosh(.25, .1), 3000) * .5, t0 - .2, 1, 0)
+for t0 in (W1('l1', 'stayed'), W1('l12', 'match'), W1('l15', 'name')): add(buf, lp(whoosh(.25, .1), 3000) * .5, t0 - .2, 1, 0)
 DIPS = ()
 # ---------- narration: warm and close; beds and music ducked under it ----------
 fx = buf.copy(); buf[:] = 0

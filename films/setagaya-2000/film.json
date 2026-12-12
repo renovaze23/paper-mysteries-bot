@@ -48,39 +48,13 @@
   {
    "line": "l1",
    "set": "tokyo_house",
-   "view": "house_night",
-   "cast": [],
-   "camera": {
-    "move": "push_in",
-    "handheld": 0.5
-   },
-   "hand": "house_open",
-   "mood": "night"
-  },
-  {
-   "line": "l1",
-   "set": "tokyo_house",
-   "view": "house_night",
-   "cast": [],
-   "camera": {
-    "move": "push_in",
-    "handheld": 0.5
-   },
-   "from_word": "intruder",
-   "hand": "shadow_lane",
-   "mood": "night"
-  },
-  {
-   "line": "l1",
-   "set": "tokyo_house",
    "view": "photo",
    "cast": [],
    "camera": {
     "move": "push_in",
     "handheld": 0.5
    },
-   "from_word": "family",
-   "hand": "photo",
+   "hand": "photo_shadow",
    "mood": "night"
   },
   {
@@ -97,7 +71,7 @@
    "mood": "night"
   },
   {
-   "line": "l2",
+   "line": "l1",
    "set": "tokyo_house",
    "view": "living_clock",
    "cast": [],
@@ -105,6 +79,7 @@
     "move": "push_in",
     "handheld": 0.5
    },
+   "from_word": "hours",
    "hand": "clock_hours",
    "mood": "night"
   },
