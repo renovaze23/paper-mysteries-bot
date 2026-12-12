@@ -7,7 +7,7 @@ ins, f = [], []
 for i, l in enumerate(TL['lines']):
     ins += ['-i', os.path.join(here, l['wav'])]; f.append(f"[{i}:a]adelay={int(max(0, l['offset']) * 1000)}:all=1,volume=1.0[v{i}]")
 n = len(TL['lines'])
-f.append(''.join(f'[v{i}]' for i in range(n)) + f"amix=inputs={n}:normalize=0,aecho=0.8:0.5:60:0.12,highpass=f=70,aformat=channel_layouts=stereo[voice]")
+f.append(''.join(f'[v{i}]' for i in range(n)) + f"amix=inputs={n}:normalize=0,aecho=0.8:0.5:60:0.12,highpass=f=70,aformat=channel_layouts=stereo,apad=whole_dur={D}[voice]")
 ins += ['-i', os.path.join(here, 'fx.wav')]; f.append(f"[{n}:a]volume=1.0[fx]")   # footsteps, attic, stove, music box (sfx.py)
 f.append("[voice]asplit=2[vo][vk]")                                # the effects dip a little under the narration, so every word is clear
 f.append("[fx][vk]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=350:makeup=1[fxd]")
