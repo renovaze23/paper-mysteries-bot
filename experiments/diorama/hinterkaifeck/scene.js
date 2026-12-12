@@ -12,6 +12,8 @@ import { build as buildInterior, FLOOR2 } from './interior.js';
 
 const Q = new URLSearchParams(location.search);
 const W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1920);
+// stills for artwork: ?clean (no titles or captions) and ?cam=px,py,pz,lx,ly,lz (a fixed camera instead of the move)
+const CLEAN = Q.has('clean'), CAM = Q.get('cam') && Q.get('cam').split(',').map(Number);
 const TL = await (await fetch('./timeline.json')).json();
 const L = Object.fromEntries(TL.lines.map(l => [l.id, l])), DUR = TL.dur, E = TL.ev;
 
@@ -471,7 +473,8 @@ const SMEARS = E.drags.flatMap(d => Array.from({ length: 9 }, (_, j) => { const 
   return { p: IN.stain(w, .18 + .14 * ((j * 3) % 4) / 3, k.x - u[0] * 1.55 - u[1] * sd, .056 + j * .0005, k.z - u[1] * 1.55 + u[0] * sd, -Math.atan2(u[1], u[0]) + .25 * Math.sin(j * 1.7)), t0: tj, du: .5 }; }));
 function stage(t) {
   const u = uAt(t), look = lookC.getPoint(u);
-  camera.position.copy(camC.getPoint(u)); camera.lookAt(look); camera.updateMatrixWorld();
+  camera.position.copy(camC.getPoint(u)); if (CAM) { camera.position.set(CAM[0], CAM[1], CAM[2]); look.set(CAM[3], CAM[4], CAM[5]); }
+  camera.lookAt(look); camera.updateMatrixWorld();
   const fd = camera.position.distanceTo(look); for (const p of [dofH, dofV]) { p.uniforms.focus.value = fd; p.uniforms.maxR.value = 4 + 4 * ss(4, 9, t); }
   // the model: its fronts fold down onto the snow and back; doors
   const hp = housePanel(t), bp = barnPanel(t), shutH = hp < .03;
@@ -647,9 +650,9 @@ scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray
 window.DUR = DUR;
 window.frame = t => {
   stage(t); scenery(t); for (const l of SHADOW_LAMPS) l.shadow.needsUpdate = l.intensity > .01;
-  grade.uniforms.t.value = t; grade.uniforms.fade.value = ss(0, .8, t) * (1 - .55 * ss(DUR - 2.8, DUR - .2, t));
+  grade.uniforms.t.value = t; grade.uniforms.fade.value = CLEAN ? 1 : ss(0, .8, t) * (1 - .55 * ss(DUR - 2.8, DUR - .2, t));
   renderer.setRenderTarget(base); renderer.render(scene, camera); renderer.setRenderTarget(null); composer.render();
-  ox.clearRect(0, 0, W, H); ox.drawImage(renderer.domElement, 0, 0); titles(t); captions(t);
+  ox.clearRect(0, 0, W, H); ox.drawImage(renderer.domElement, 0, 0); if (!CLEAN) { titles(t); captions(t); }
   return out.toDataURL('image/jpeg', .92).split(',')[1];
 };
 // the continuity check: a person may appear, vanish or jump only while the camera cannot see them
