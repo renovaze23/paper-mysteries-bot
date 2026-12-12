@@ -1,0 +1,470 @@
+{
+ "title": "He Stayed in Their House for Hours After 🏠 #shorts",
+ "script": "hand.js",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "lead": 0,
+ "tail": 0.3,
+ "gaps": {},
+ "luma_min": 40,
+ "cast": {
+  "grandma": {
+   "name": "The grandmother",
+   "kind": "dress",
+   "main": "#7a6a8a",
+   "trouser": "#4a4050",
+   "hat": "none",
+   "skin": "#f0d4b4",
+   "hair": "#c8c8c8",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "det1": {
+   "name": "A detective",
+   "kind": "suit",
+   "main": "#3a3e48",
+   "trouser": "#2a2e36",
+   "hat": "none",
+   "skin": "#e8c8a4",
+   "hair": "#1a1614",
+   "hairStyle": "slick",
+   "face": {}
+  },
+  "det2": {
+   "name": "A second detective",
+   "kind": "suit",
+   "main": "#4a4a4e",
+   "trouser": "#2e2e32",
+   "hat": "none",
+   "skin": "#e0bc98",
+   "hair": "#2a2420",
+   "hairStyle": "fringe",
+   "face": {}
+  }
+ },
+ "sets": {
+  "tokyo_house": {}
+ },
+ "shots": [
+  {
+   "line": "l1",
+   "set": "tokyo_house",
+   "view": "house_night",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "house_open",
+   "mood": "night"
+  },
+  {
+   "line": "l1",
+   "set": "tokyo_house",
+   "view": "house_night",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "intruder",
+   "hand": "shadow_lane",
+   "mood": "night"
+  },
+  {
+   "line": "l1",
+   "set": "tokyo_house",
+   "view": "photo",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "family",
+   "hand": "photo",
+   "mood": "night"
+  },
+  {
+   "line": "l1",
+   "set": "tokyo_house",
+   "view": "window_up",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "then",
+   "hand": "shadow_window",
+   "mood": "night"
+  },
+  {
+   "line": "l2",
+   "set": "tokyo_house",
+   "view": "living_clock",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "clock_hours",
+   "mood": "night"
+  },
+  {
+   "line": "l3",
+   "set": "tokyo_house",
+   "view": "freezer",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "freezer_open",
+   "mood": "night"
+  },
+  {
+   "line": "l3",
+   "set": "tokyo_house",
+   "view": "cups",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "ate",
+   "hand": "cups",
+   "mood": "night"
+  },
+  {
+   "line": "l4",
+   "set": "tokyo_house",
+   "view": "living_pc",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "pc_glow",
+   "mood": "night"
+  },
+  {
+   "line": "l4",
+   "set": "tokyo_house",
+   "view": "screen",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "family",
+   "hand": "screen",
+   "mood": "night"
+  },
+  {
+   "line": "l5",
+   "set": "tokyo_house",
+   "view": "lane_wide",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "lane",
+   "mood": "night"
+  },
+  {
+   "line": "l5",
+   "set": "tokyo_house",
+   "view": "lane_wide",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "Tokyo",
+   "hand": "lane_map",
+   "mood": "night",
+   "overlay": {
+    "type": "map",
+    "lat": 35.66,
+    "lon": 139.62,
+    "span": 1.2,
+    "label": "Setagaya, Tokyo · Dec. 2000",
+    "sea": "Tokyo Bay"
+   }
+  },
+  {
+   "line": "l6",
+   "set": "tokyo_house",
+   "view": "park_side",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "park_side",
+   "mood": "night"
+  },
+  {
+   "line": "l6",
+   "set": "tokyo_house",
+   "view": "bath_window",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "bathroom",
+   "hand": "bath_window",
+   "mood": "night"
+  },
+  {
+   "line": "l7",
+   "set": "tokyo_house",
+   "view": "first_aid",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "first_aid",
+   "mood": "night"
+  },
+  {
+   "line": "l8",
+   "set": "tokyo_house",
+   "view": "bath_window",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "bath_dawn",
+   "mood": "night"
+  },
+  {
+   "line": "l8",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "left#2",
+   "hand": "evidence_wide",
+   "mood": "room"
+  },
+  {
+   "line": "l9",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "ev_print",
+   "mood": "room"
+  },
+  {
+   "line": "l9",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "His#2",
+   "hand": "ev_blood",
+   "mood": "room"
+  },
+  {
+   "line": "l9",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "His#3",
+   "hand": "ev_things",
+   "mood": "room"
+  },
+  {
+   "line": "l10",
+   "set": "tokyo_house",
+   "view": "gate_morning",
+   "cast": [
+    {
+     "who": "grandma",
+     "spot": "a",
+     "to": "b",
+     "emo": "calm",
+     "action": "walk"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "grandma_walk",
+   "mood": "day"
+  },
+  {
+   "line": "l10",
+   "set": "tokyo_house",
+   "view": "gate_morning",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "found",
+   "hand": "door_morning",
+   "mood": "day"
+  },
+  {
+   "line": "l11",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [
+    {
+     "who": "det1",
+     "spot": "a",
+     "emo": "worried",
+     "action": "think"
+    },
+    {
+     "who": "det2",
+     "spot": "b",
+     "emo": "puzzled",
+     "action": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "detectives",
+   "mood": "room"
+  },
+  {
+   "line": "l11",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "again",
+   "hand": "print_scan",
+   "mood": "room"
+  },
+  {
+   "line": "l12",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "no_match",
+   "mood": "room",
+   "overlay": {
+    "type": "stamp",
+    "text": "NO MATCH",
+    "y": 0.42
+   }
+  },
+  {
+   "line": "l13",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "law",
+   "mood": "room",
+   "overlay": {
+    "type": "document",
+    "title": "JAPAN, 2010",
+    "text": "The time limit on murder is abolished.",
+    "signature": "The case stays open.",
+    "from_word": "scrapped"
+   }
+  },
+  {
+   "line": "l13",
+   "set": "tokyo_house",
+   "view": "living_clock",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "so",
+   "hand": "clock_forever",
+   "mood": "night"
+  },
+  {
+   "line": "l14",
+   "set": "tokyo_house",
+   "view": "lane_wide",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "lane_years",
+   "mood": "night",
+   "overlay": {
+    "type": "counter",
+    "value": 26,
+    "unit": "YEARS",
+    "label": "still unsolved"
+   }
+  },
+  {
+   "line": "l14",
+   "set": "tokyo_house",
+   "view": "evidence",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "from_word": "police",
+   "hand": "ev_pan",
+   "mood": "room"
+  },
+  {
+   "line": "l15",
+   "set": "tokyo_house",
+   "view": "poster",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "poster",
+   "mood": "room"
+  },
+  {
+   "line": "l16",
+   "set": "tokyo_house",
+   "view": "house_night",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.5
+   },
+   "hand": "house_end",
+   "mood": "night"
+  }
+ ]
+}

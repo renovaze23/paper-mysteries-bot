@@ -1076,6 +1076,159 @@
      "rain": false
     }
    }
+  },
+  "tokyo_house": {
+   "desc": "A Tokyo suburb in 2000 and the rooms of a family house: the lane at night with utility poles, wires, a vending machine and a block wall; the cream two-storey house with a New Year wreath and a small upstairs bathroom window over a dark park; the grandmother's house next door; inside, the living room with a beige computer, the kitchen fridge and freezer, the small bathroom, and a police evidence room.",
+   "opts": {
+    "clock": "the living-room wall clock as [hour, minute] (default [1, 18])",
+    "screen": "text on the computer screen (default a dial-up connect box)"
+   },
+   "views": {
+    "house_night": {
+     "desc": "Across the lane at night, looking up at the family house: the lit upstairs window with its curtain, the door with its New Year wreath, the block wall, wires overhead.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "lane_wide": {
+     "desc": "Down the narrow lane at night: utility poles and wires, the street lamp, the glowing vending machine, the house behind its block wall.",
+     "mood": "night",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "window_up": {
+     "desc": "Close on the lit upstairs window with its warm curtain drawn (a shadow can pass behind it).",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "park_side": {
+     "desc": "From the dark park, up at the side of the house: the small frosted bathroom window high in the wall, open, its screen gone.",
+     "mood": "night",
+     "spots": [
+      "a"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "gate_morning": {
+     "desc": "The lane in the morning: the grandmother's house next door and the family's gate and door, the wreath; someone walks from one door to the other (spot a to b).",
+     "mood": "day",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": false,
+     "rain": false
+    },
+    "living_pc": {
+     "desc": "The living room at night, dark but for the beige computer's screen glowing on its desk.",
+     "mood": "night",
+     "spots": [
+      "chair"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "screen": {
+     "desc": "Close on the computer screen: a dial-up box connecting, the clock in the corner reading 1:18 AM.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "living_clock": {
+     "desc": "The wall clock over the sofa in the dark living room.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "photo": {
+     "desc": "The framed family photo on the shelf: four paper silhouettes.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "first_aid": {
+     "desc": "Low on the living-room floor: the white first-aid box open, a bandage roll unwound.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "living_wide": {
+     "desc": "The whole living room in the dark, a little street light round the curtains, the computer glowing.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "freezer": {
+     "desc": "The kitchen in the dark: the freezer drawer pulled open, its light spilling out.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "cups": {
+     "desc": "Close on the kitchen table: ice-cream cups left open, wooden spoons, a lid.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "bath_window": {
+     "desc": "Inside the small upstairs bathroom: the high window slid open onto the night, the screen gone.",
+     "mood": "night",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "evidence": {
+     "desc": "A police evidence room: the killer's things laid out on a white table under strip lights, numbered tents.",
+     "mood": "room",
+     "spots": [
+      "a",
+      "b"
+     ],
+     "path": false,
+     "lit": true,
+     "rain": false
+    },
+    "poster": {
+     "desc": "The police poster on the evidence-room wall: a black silhouette and NAME: ?",
+     "mood": "room",
+     "spots": [],
+     "path": false,
+     "lit": true,
+     "rain": false
+    }
+   }
   }
  },
  "moods": [
