@@ -40,6 +40,8 @@ def loud(path, af=None):
     chain = (af + ",") if af else ""
     out = sh(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", chain + "ebur128=peak=true", "-f", "null", "-"]).stderr
     summ = out.split("Summary:")[-1]
+    if "I:" not in summ:
+        raise RuntimeError(f"ebur128 failed on {path}:\n{out[-800:]}")
     I = float(summ.split("I:")[1].split("LUFS")[0]); tp = float(summ.split("Peak:")[1].split("dBFS")[0])
     lra = float(summ.split("LRA:")[1].split("LU")[0])
     return I, tp, lra
@@ -102,9 +104,12 @@ def main():
     # contrast 171, edge density 0.169. Edge density above 0.25 means texture noise, not detail.
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "fps=2,scale=270:480:flags=neighbor", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True).stdout
-    rgb = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270, 3).astype(float)
+    fr_first, fr_last = fr[0].copy(), fr[-1].copy()
+    del fr
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270, 3)
     cf, ct, ed = [], [], []
     for a in rgb:
+        a = a.astype(float)
         R, G, B = a[..., 0], a[..., 1], a[..., 2]
         rg, yb = R - G, 0.5 * (R + G) - B
         cf.append(np.hypot(rg.std(), yb.std()) + 0.3 * np.hypot(rg.mean(), yb.mean()))
@@ -112,6 +117,7 @@ def main():
         ct.append(np.percentile(L, 95) - np.percentile(L, 5))
         ed.append(((np.abs(np.diff(L, axis=1))[:-1] + np.abs(np.diff(L, axis=0))[:, :-1]) > 30).mean())
     cf, ct, ed = np.mean(cf), np.mean(ct), np.mean(ed)
+    del rgb, raw
     ok &= result("colour", cf >= 55, f"colourfulness {cf:.1f} (reference 67.9, gate 55)")
     ok &= result("contrast", ct >= 130, f"p95-p5 luma {ct:.0f} (reference 171, gate 130)")
     ok &= result("detail", 0.10 <= ed <= 0.25, f"edge density {ed:.3f} (reference 0.169, gate 0.10-0.25; above = noise)")
@@ -184,7 +190,7 @@ def main():
         rise = 20 * np.log10((np.sqrt(np.mean(m[-w:] ** 2)) + 1e-9) / (np.sqrt(np.mean(m[-6 * w:-5 * w] ** 2)) + 1e-9))
         ok &= result("loop seam (audio)", abs(d_db) < 8 and rise > 0,
                      f"last 50 ms vs first 50 ms: {d_db:+.1f} dB; building into the loop: {rise:+.1f} dB over the last 0.3 s")
-        fdiff = np.abs(fr[-1] - fr[0]).mean()
+        fdiff = np.abs(fr_last - fr_first).mean()
         ok &= result("loop seam (picture)", fdiff < 6, f"mean pixel difference last frame vs frame 0: {fdiff:.1f} (0-255)")
 
     # ---- review sheets

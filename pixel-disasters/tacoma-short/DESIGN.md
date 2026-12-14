@@ -253,3 +253,18 @@ What changed:
 - cross-section and truss rebuilt as real extruded chunks of deck (`section3.py`), with the windward wall visible, filled vortices, and red arrows for the pull each vortex puts on the deck edge.
 
 `qc.py` now gates colour (≥ 55), contrast (≥ 130) and edge density (0.10–0.25).
+
+## Extended cut (59.6 s)
+
+The 30 s cut showed what happened. The extended cut adds the why and the surprising facts, while staying under 60 s. Each beat is one typed label every 3–4 s, so it can be read without a voice.
+
+New beats, in story order:
+- **blueprint:** the cost cut, from a 25 ft truss to an 8 ft girder;
+- **Galloping Gertie:** a calm day, and it bounces;
+- **myth-buster:** resonance vs flutter;
+- **aftermath:** Tubby;
+- **the film:** National Film Registry;
+- **wind-tunnel testing** in the fix shot;
+- **today:** the reef.
+
+Every fact is listed with its source in `extended.py` and `UPLOAD.md`. Contested details (the 190 vs 195 ft drop, the origin of the nickname) are left out or worded loosely.
