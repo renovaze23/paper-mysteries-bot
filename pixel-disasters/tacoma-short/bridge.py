@@ -5,6 +5,7 @@ Units: 1 unit ~ 9.3 ft (the 2,800 ft main span is 300 units). The deck is 59 uni
 water. The deck is drawn wider than life (18 units) so the twist reads on a phone.
 """
 import math, random
+import art as A
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
@@ -34,6 +35,7 @@ class State:
     lift_phase: float = 0.0
     car_z: Optional[float] = None          # one car crossing (shot 3)
     truss: bool = False                    # the 1950 bridge: a deep open truss instead of the plate girder
+    foreground: bool = True                # the near shore with pines
 
 
 def twist_at(st, z):
@@ -79,27 +81,52 @@ def draw(st, seed=4):
     t = st.t
     rnd = random.Random(seed)
 
-    # ---- sky, clouds (drifting), hills, sea with moving whitecaps
+    # ---- sky: flat hue-shifted bands with a warm break at the horizon, layered clouds with rim light
     yh = int(P(0, 45.0, 5000)[1])
-    cv.vgrad(0, max(yh + 1, 1), ["sky0", "sky1", "sky2", "sky3", "sky4"] if st.storm else ["sky2", "sky3", "sky4", "rd2"])
+    if st.storm:
+        A.bands(cv, 0, yh - 32, ["sk1", "sk2", "sk3", "sk4"])
+        A.bands(cv, yh - 32, yh + 1, ["gl0", "gl1", "gl2", "gl3"], seam=3)
+        ccol = dict(body="sk3", shade="cl1", rim="sk5", hi="sk4")
+    else:
+        A.bands(cv, 0, yh - 14, ["sk2", "sk3", "sk4", "sk5"])
+        A.bands(cv, yh - 14, yh + 1, ["gl2", "gl3"], seam=2)
+        ccol = dict(body="sk4", shade="sk3", rim="sk5", hi="sk5")
+    for k in range(6):
+        cw = rnd.uniform(50, 110)
+        cx = (rnd.uniform(-40, W) + t * (3 + k % 3)) % (W + 140) - 120
+        cy = rnd.uniform(14, max(yh - 40, 30))
+        A.cloud(cv, cx, cy, cw, rnd.uniform(10, 18), seed + k, **ccol)
+    # far shore: two forested ridges, the near one with tree tips along its top
+    for layer, (dy, amp, col, edge_) in enumerate(((10, 6, "lf1", "lf2"), (4, 4, "lf0", "lf1"))):
+        ridge = [(x, yh - dy - amp * math.sin(x * 0.025 + layer * 2) - rnd.uniform(0, 2)) for x in range(-9, W + 18, 9)]
+        cv.poly(ridge + [(W + 9, yh + 1), (-9, yh + 1)], col)
+        for i in range(len(ridge) - 1):
+            cv.line(*ridge[i], *ridge[i + 1], edge_)
+        for x in range(0, W, 4):
+            ytop = yh - dy - amp * math.sin(x * 0.025 + layer * 2)
+            cv.line(x, ytop - 2, x + 1, ytop, col)
+    # sea: three calm bands, a warm glow reflection, then scattered crests - few and small far away,
+    # bigger and sparser near the camera (structure, not noise)
+    A.bands(cv, yh + 1, H, ["se3", "se2", "se1"], seam=4)
+    gx = W * 0.62
     for k in range(14):
-        cx = (rnd.uniform(0, W) + t * (4 + k % 3)) % (W + 80) - 40
-        cy, r = rnd.uniform(10, max(yh - 30, 20)), rnd.uniform(10, 24)
-        for j in range(5):
-            cv.disc(cx + j * r * 0.6 - r, cy + rnd.uniform(-3, 3), r * rnd.uniform(0.5, 0.8), "sky1" if st.storm else "sky4")
-    hill = [(0, yh)] + [(x, yh - 7 - 9 * math.sin(x * 0.03) - rnd.uniform(0, 4)) for x in range(0, W + 9, 9)] + [(W, yh + 1), (0, yh + 1)]
-    cv.poly(hill, "ld1"); outline(cv, hill[:-2], "ld2")
-    for x in range(0, W, 3):
-        cv.px(x, yh - 3 - rnd.uniform(0, 4), "ld0")
-    cv.vgrad(yh + 1, H, ["sea4", "sea3", "sea2", "sea1", "sea0"])
-    for i in range(260 if st.storm else 120):
-        y = rnd.uniform(yh + 3, H); L = 1 + int((y - yh) / 40)
-        x = (rnd.uniform(0, W) + t * (6 + (y - yh) / 20)) % (W + 10) - 5
-        on = (int(t * 7.5) + i) % 4 != 0                         # caps shimmer on and off
-        if on:
-            cv.line(x, y, x + L + 1, y, "white" if rnd.random() < 0.35 else "sea4")
-        else:
-            rnd.random()
+        y = yh + 3 + k * k * 0.8
+        w_ = 14 - k * 0.7 + rnd.uniform(-3, 3)
+        if w_ < 2:
+            break
+        cv.line(gx - w_ + rnd.uniform(-4, 4), y, gx + w_, y, "gl1" if k < 5 else "gl0")
+    wr = random.Random(seed * 7 + 1)
+    crest = ("se4", "se5") if st.storm else ("se4", "se4")
+    for _ in range(170 if st.storm else 90):
+        u = wr.random() ** 1.6                       # more crests toward the horizon, where they are tiny
+        y = yh + 3 + (1 - u) * (H - yh - 3)
+        sc = 0.35 + (y - yh) / (H - yh) * 1.5
+        x = (wr.uniform(0, W + 40) + t * (8 + 22 * sc)) % (W + 40) - 20
+        L = max(2, int(5 * sc))
+        cv.line(x, y + 1, x + L, y + 1, "se1" if y > yh + 80 else "se2")
+        cv.line(x + 1, y, x + L - 1, y, crest[1] if y < yh + 80 else crest[0])
+        if L > 4:
+            cv.px(x + L // 2, y - 1, crest[1])
 
     # ---- splash foam rings on the water surface (under the deck pieces)
     for z, age, size in st.splashes:
@@ -156,12 +183,18 @@ def draw(st, seed=4):
                     cv.line(*g[1], *g[3], "gr2")
             else:
                 cv.poly(g, "gr2"); cv.line(*g[2], *g[3], "gr0")
+                k = int(round(za / 2.5))
+                if k % 4 == 0:                                 # web stiffeners: the plate girder reads as riveted steel
+                    cv.line(*g[0], *g[3], "bg1")
+                    cv.px((g[0][0] + g[3][0]) / 2 + 1, (g[0][1] + g[3][1]) / 2, "bg4")
+                cv.line(g[0][0], g[0][1] + 1, g[1][0], g[1][1] + 1, "bg3")                  # lit top flange
             g2 = [P(ra[0], ra[1], za), P(rb[0], rb[1], zb), P(rb[0] + dn[0], rb[1] + dn[1], zb), P(ra[0] + dn[0], ra[1] + dn[1], za)]
             if math.cos(th) < 0.35:                            # rolled far enough to see the far girder
                 cv.poly(g2, "gr1")
             road = [P(la[0], la[1], za), P(ra[0], ra[1], za), P(rb[0], rb[1], zb), P(lb[0], lb[1], zb)]
             face = math.cos(th) * 0.6 + math.sin(th) * 0.9
-            cv.poly(road, "rd2" if face > 0.82 else "rd1" if face > 0.5 else "rd0" if face > -0.2 else "st0")
+            cv.poly(road, "ro3" if face > 0.9 else "rd2" if face > 0.75 else "rd1" if face > 0.45 else "rd0" if face > -0.2 else "st0")
+            cv.line(*road[0], *road[3], "bs0"); cv.line(*road[1], *road[2], "bs1")       # crisp deck edges
             if int(za / 5) % 2 == 0:
                 cv.line(*P(0, (la[1] + ra[1]) / 2 + 0.05, za), *P(0, (lb[1] + rb[1]) / 2 + 0.05, zb), "yellow")
             nx_, ny_ = -math.sin(th), math.cos(th)
@@ -231,7 +264,7 @@ def draw(st, seed=4):
             za, zb = it[2], it[3]
             for side in (1, -1):
                 p0, p1 = P(side * B, cable_y(st, za), za), P(side * B, cable_y(st, zb), zb)
-                cv.line(*p0, *p1, "st0"); cv.line(p0[0], p0[1] - 1, p1[0], p1[1] - 1, "st2")
+                cv.line(p0[0], p0[1] + 1, p1[0], p1[1] + 1, "bs0"); cv.line(*p0, *p1, "bs2"); cv.line(p0[0], p0[1] - 1, p1[0], p1[1] - 1, "bs4")
         elif kind == "debris":
             x, y, z, c = it[2:]
             p = P(x, y, z)
@@ -286,13 +319,24 @@ def draw(st, seed=4):
             w_ = (24 + 30 * min(1, age)) * size
             cv.line(sx - w_, sy + 1, sx + w_, sy + 1, "white" if age < 1.5 else "sea4")
 
-    # ---- rain, falling with time
+    # ---- the near shore: a forested headland across the lower third - the vantage point the film was shot from
+    if st.foreground:
+        fy = H - 150
+        ridge = [(-5, fy)] + [(x, fy + 4 + (x / 260) ** 1.7 * 120 + 3 * math.sin(x * 0.09)) for x in range(10, 271, 12)] + [(280, H - 6)]
+        cv.poly(ridge + [(280, H), (-5, H)], "lf1")
+        for i in range(len(ridge) - 1):                                   # surf line where land meets water
+            cv.line(ridge[i][0], ridge[i][1] + 1, ridge[i + 1][0], ridge[i + 1][1] + 1, "se5" if i % 2 else "se4")
+        A.bands(cv, H - 46, H, ["lf1", "lf0"], x1=W, seam=4)
+        A.rocks(cv, 150, 290, H - 2, seed + 9, 18)
+        fr = random.Random(seed + 11)
+        trees = []
+        for _ in range(26):
+            x = fr.uniform(-10, 200)
+            gy = fy + 4 + (max(x, 0) / 260) ** 1.7 * 120 + 18 + fr.uniform(0, 40)
+            trees.append((gy, x, fr.uniform(28, 62) * (0.7 + (gy - fy) / 200)))
+        for gy, x, h in sorted(trees):                                    # back to front
+            A.pine(cv, x, gy, h)
+    # ---- rain: long thin streaks, one colour
     if st.storm:
-        rr = random.Random(seed + 1)
-        for _ in range(170):
-            x0, y0, L = rr.uniform(-60, W), rr.uniform(0, H), rr.choice((4, 5, 7))
-            v = 380 + L * 30
-            y = (y0 + v * t) % (H + 20) - 10
-            x = (x0 + v * 0.7 * t) % (W + 60) - 60
-            cv.line(x, y, x + L * 0.7, y + L, "sky4")
+        A.rain_streaks(cv, t, seed + 1, 45, col="sk3")
     return cv, P

@@ -6,6 +6,7 @@ sheet (every 0.25 s) and a spectrogram for a visual review.
 Checks
   video : 1080x1920, 30 fps, h264 + yuv420p, audio and video the same length
   video : no stretch frozen longer than 3.5 s; no black frames
+  look  : colourfulness, contrast and edge density near the reference reel (see the gates in main)
   layout: every label box inside the Shorts safe zone (rendered boxes come from the shot's .json)
   audio : -14 LUFS +-0.5, true peak <= -1.0 dBTP, no clipped samples, no clicks
   audio : phone-speaker loudness (everything under 200 Hz removed) within 2 dB of the reference
@@ -96,6 +97,24 @@ def main():
     ok &= result("motion", still / 30 < 3.5, f"longest still stretch {still / 30:.2f}s (limit 3.5s)")
     dark = int((fr.mean((1, 2)) < 8).sum())
     ok &= result("black frames", dark == 0, f"{dark}")
+
+    # ---- picture quality vs the reference reel (2 fps, 270x480 RGB). Reference: colourfulness 67.9,
+    # contrast 171, edge density 0.169. Edge density above 0.25 means texture noise, not detail.
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "fps=2,scale=270:480:flags=neighbor", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270, 3).astype(float)
+    cf, ct, ed = [], [], []
+    for a in rgb:
+        R, G, B = a[..., 0], a[..., 1], a[..., 2]
+        rg, yb = R - G, 0.5 * (R + G) - B
+        cf.append(np.hypot(rg.std(), yb.std()) + 0.3 * np.hypot(rg.mean(), yb.mean()))
+        L = 0.299 * R + 0.587 * G + 0.114 * B
+        ct.append(np.percentile(L, 95) - np.percentile(L, 5))
+        ed.append(((np.abs(np.diff(L, axis=1))[:-1] + np.abs(np.diff(L, axis=0))[:, :-1]) > 30).mean())
+    cf, ct, ed = np.mean(cf), np.mean(ct), np.mean(ed)
+    ok &= result("colour", cf >= 55, f"colourfulness {cf:.1f} (reference 67.9, gate 55)")
+    ok &= result("contrast", ct >= 130, f"p95-p5 luma {ct:.0f} (reference 171, gate 130)")
+    ok &= result("detail", 0.10 <= ed <= 0.25, f"edge density {ed:.3f} (reference 0.169, gate 0.10-0.25; above = noise)")
 
     # ---- layout
     if meta.get("boxes"):

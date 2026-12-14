@@ -24,9 +24,32 @@ _PAL = [
     ("air0", 0x5E95A8), ("air1", 0xA8DBE4), ("air2", 0xEEFBFF),
     ("vx0", 0xA8331F), ("vx1", 0xE0632C), ("vx2", 0xF7A644),
     ("grey", 0x9AA0AD), ("white", 0xF4F4EC), ("spark", 0xF9E27A),
+    # v3: hue-shifted ramps (shadows lean cool/purple, lights lean warm) for the reference-quality pass
+    ("sk0", 0x121126), ("sk1", 0x201F45), ("sk2", 0x34356A), ("sk3", 0x50538C), ("sk4", 0x7E81B4), ("sk5", 0xB0B0D6),
+    ("gl0", 0x8C4A6A), ("gl1", 0xD07560), ("gl2", 0xF4AE6C), ("gl3", 0xFFE0A0),
+    ("cl0", 0x17162F), ("cl1", 0x272649), ("cl2", 0x403F6E), ("cl3", 0x6C6B9E),
+    ("se0", 0x061C2A), ("se1", 0x0A3449), ("se2", 0x0F5670), ("se3", 0x18808F), ("se4", 0x3FB4B4), ("se5", 0x9BE6D6),
+    ("lf0", 0x0B1F17), ("lf1", 0x143A26), ("lf2", 0x1F5E35), ("lf3", 0x358845), ("lf4", 0x72B957),
+    ("rk0", 0x221D2C), ("rk1", 0x3F3749), ("rk2", 0x635A70), ("rk3", 0x948AA0),
+    ("bs0", 0x111119), ("bs1", 0x2A2C3C), ("bs2", 0x4A4F66), ("bs3", 0x777F98), ("bs4", 0xB4BCD3), ("bs5", 0xE6ECF7),
+    ("bg0", 0x0E2A1C), ("bg1", 0x1B5332), ("bg2", 0x2B7D44), ("bg3", 0x55AE5E), ("bg4", 0x9EDB85),
+    ("ro0", 0x25252F), ("ro1", 0x43434F), ("ro2", 0x686879), ("ro3", 0x9596A8), ("ln", 0xF6C945),
+    ("cc0", 0x47444F), ("cc1", 0x706D79), ("cc2", 0x9D99A3), ("cc3", 0xCBC6CC),
+    ("ai0", 0x5EA9DE), ("ai1", 0x9FD6FA), ("ai2", 0xEAF8FF),
+    ("vo0", 0x7A1A2C), ("vo1", 0xC8392F), ("vo2", 0xF0782C), ("vo3", 0xFFC24A), ("vo4", 0xFFF0A8),
+    ("fr0", 0xE8453C), ("fr1", 0xFF8A70),
 ]
 C = {n: i for i, (n, _) in enumerate(_PAL)}
 RGB = np.array([[(v >> 16) & 255, (v >> 8) & 255, v & 255] for _, v in _PAL], np.uint8)
+# v3 art pass: the older ramp names now show the hue-shifted v3 colours, so every shot picks them up
+_V3 = {"sky0": "sk0", "sky1": "sk1", "sky2": "sk2", "sky3": "sk3", "sky4": "sk4",
+       "sea0": "se0", "sea1": "se1", "sea2": "se2", "sea3": "se3", "sea4": "se4",
+       "st0": "bs0", "st1": "bs1", "st2": "bs2", "st3": "bs3", "st4": "bs4",
+       "gr0": "bg0", "gr1": "bg1", "gr2": "bg2", "gr3": "bg3",
+       "rd0": "ro0", "rd1": "ro1", "rd2": "ro2", "ld0": "lf0", "ld1": "lf1", "ld2": "lf2",
+       "air0": "ai0", "air1": "ai1", "air2": "ai2", "vx0": "vo1", "vx1": "vo2", "vx2": "vo3", "yellow": "ln"}
+for _a, _b in _V3.items():
+    RGB[C[_a]] = RGB[C[_b]]
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 

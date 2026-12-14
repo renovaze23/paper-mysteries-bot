@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from px import Canvas, text_width  # noqa: E402
 
 W, H = 270, 480
-CAM = ((-70.0, 45.0, 60.0), (0.0, -8.0, 160.0), 260.0)
+CAM = ((-60.0, 30.0, 40.0), (0.0, 0.0, 150.0), 300.0)
 OUT = os.path.join(HERE, "out")
 
 

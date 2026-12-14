@@ -16,14 +16,15 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 from px import Canvas, RGB, text_width  # noqa: E402
-from storyboard import section_bg, solid_section, angle_arc, label, time_tag, W, H, OUT  # noqa: E402
+import section3 as S3  # noqa: E402
+from storyboard import angle_arc, label, time_tag, W, H, OUT  # noqa: E402
 import sound as S  # noqa: E402
 
 BPM = 100
 BEAT = 60 / BPM
 DUR = 14 * BEAT                 # 8.4 s
 FPS, DRAW_FPS = 30, 15          # drawings on twos
-CX, CY, HW = 104, 292, 72
+CX, CY, HW = 116, 280, 90
 A0, A1 = 3.0, 18.0              # swing amplitude grows from 3 to 18 degrees ("each swing grows")
 CHORDS = [("D", [50, 53, 57]), ("Bb", [46, 50, 53]), ("G", [43, 46, 50]), ("A", [45, 49, 52])]  # Dm Bb Gm A
 
@@ -63,7 +64,7 @@ def events():
         if t < DUR:
             ev.append(("groan", t, {"amt": amp(t) / A1, "side": 1 if k % 2 else -1, "k": k}))
     for k in range(14):                                      # level crossings: off-beats -> shed a vortex
-        ev.append(("shed", k * BEAT + BEAT / 2, {"top": k % 2 == 0, "k": k}))
+        ev.append(("shed", k * BEAT + BEAT / 2, {"top": k % 2 == 1, "k": k}))
     for b0, b1, s, row, al in LABELS:
         t0 = b0 * BEAT
         ev.append(("pop", t0, {"s": s}))
@@ -79,8 +80,8 @@ EV = events()
 
 # ------------------------------------------------------------------ picture
 def obstacle_box(ang):
-    hw, gd = HW, 38
-    pts = [(CX - hw - 6, CY - gd * 0.35), (CX + hw + 6, CY - gd * 0.35), (CX + hw + 6, CY + gd * 0.65), (CX - hw - 6, CY + gd * 0.65)]
+    hw, gd = HW, S3.GD
+    pts = [(CX - hw - 8, CY - gd * 0.35), (CX + hw + 8, CY - gd * 0.35), (CX + hw + 8, CY + gd * 0.65), (CX - hw - 8, CY + gd * 0.65)]
     ca, sa = math.cos(ang), math.sin(ang)
     r = [(CX + (x - CX) * ca - (y - CY) * sa, CY + (x - CX) * sa + (y - CY) * ca) for x, y in pts]
     xs, ys = [p[0] for p in r], [p[1] for p in r]
@@ -101,9 +102,9 @@ def flow_y(x, lane, box):
 
 
 class Particles:
-    def __init__(self, n=420, seed=3):
+    def __init__(self, n=150, seed=3):
         rnd = random.Random(seed)
-        lanes = list(range(174, 426, 7))
+        lanes = list(range(200, 356, 9))
         self.p = [[rnd.uniform(-20, W), rnd.choice(lanes) + rnd.choice((0, 0, 1)), rnd.uniform(95, 140), rnd.choice((4, 6, 7, 9))] for _ in range(n)]
         self.lanes = lanes
 
@@ -113,7 +114,8 @@ class Particles:
                 y, off, hh = flow_y(x, lane, box)
                 if x > box[1] + 4 and abs(off) < hh + 10:
                     continue
-                cv.px(x, y, "sky3")
+                if x % 4 < 2:
+                    cv.px(x, y, "sk4")
 
     def draw(self, cv, t, box):
         x0, x1 = box[0], box[1]
@@ -130,10 +132,8 @@ class Particles:
             col = "air2" if v > 128 else "air1" if v > 108 else "air0"
             for k in range(L):
                 yy, _, _ = flow_y(x - k, lane, box)
-                if k == 0:
-                    cv.px(x - k, yy, "white" if col == "air2" else col)
-                else:
-                    cv.px(x - k, yy, col if k < 2 else "air0")
+                c = ("white" if col == "air2" else col) if k == 0 else col if k < 3 else "air0"
+                cv.px(x - k, yy, c); cv.px(x - k, yy + 1, "air0" if k else col)
 
 
 def draw_vortex(cv, vx, vy, r, rot, cw, fade):
@@ -163,24 +163,27 @@ def vortices_at(t):
             continue
         x0, x1, y0, y1, r = obstacle_box(theta(te))
         tip = r[1] if d["top"] else r[2]                         # trailing edge, top or bottom corner
-        vx = tip[0] + 10 + 30 * age
-        vy = tip[1] + (-1 if d["top"] else 1) * (6 + 6 * age)
-        rad = 6 + 12 * min(1, age / 1.0)
+        vx = tip[0] + 12 + 17 * age
+        vy = tip[1] + (-1 if d["top"] else 1) * (10 + 7 * age)
+        rad = 5 + 10 * min(1, age / 0.8)
         out.append((vx, vy, rad, age * 7, d["top"], age / life, d["k"]))
     return out
 
 
 def frame(t, parts):
     cv = Canvas(W, H)
-    section_bg(cv)
+    S3.section_bg(cv, t)
     ang = theta(t)
     box = obstacle_box(ang)
-    parts.guides(cv, box)
     parts.draw(cv, t, box)
     vs = vortices_at(t)
     for v in vs:
-        draw_vortex(cv, *v[:6])
-    solid_section(cv, CX, CY, ang, HW)
+        S3.vortex(cv, *v[:6])
+    S3.solid_section(cv, CX, CY, ang, HW)
+    for name, te, d in EV:                                   # the pull each shed vortex puts on the trailing edge
+        if name == "shed" and 0 <= t - te < 0.5:
+            tip = box[4][1] if d["top"] else box[4][2]
+            S3.force_arrow(cv, tip[0] - 14, tip[1] + (-3 if d["top"] else 3), d["top"], 0.8 + 0.4 * (1 - (t - te) / 0.5))
     angle_arc(cv, CX, CY, ang)
     tag = ">> MINUTES"
     for name, te, d in EV:

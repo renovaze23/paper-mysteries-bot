@@ -234,3 +234,22 @@ Left out on purpose:
 | `600 FT FALLS` | Confirmed: a section about 600 ft long, in the eastern half of the centre span, fell first. Animated off-centre at 21% of the span, as it was. | WSDOT; Irvine (vibrationdata) |
 | `10 YEARS LATER`, `OPEN TRUSS` | Confirmed: the new bridge opened 14 Oct 1950, with a 33 ft deep open Warren truss | WSDOT "Tale of three bridges"; ASCE |
 | Drop height | **Not shown.** Sources say 190 or 195 ft. | WSDOT (195); endaq (190) |
+
+## v3 art pass (matching the reference reel's colour and clarity)
+
+Measured on frames at 2 fps (270x480), reference reel vs this film:
+
+| metric | reference | v2 | v3 |
+|---|---|---|---|
+| colourfulness (Hasler-Süsstrunk) | 67.9 | 37.9 | 72.7 |
+| contrast (p95-p5 luma) | 171 | 117 | 144 |
+| edge density (clear edges; higher = noise) | 0.169 | 0.413 | 0.147 |
+
+What changed:
+- hue-shifted v3 ramps (indigo storm sky, warm horizon glow, teal sea, forest greens); the old colour names point to them in `px.py`;
+- flat colour bands with short dithered seams instead of full-frame dither, and rain as fewer, longer streaks;
+- closer wide camera, plus a forested headland across the lower third, so the frame is filled with picture rather than empty sea;
+- riveted, outlined steel, and clouds with rim light (`art.py`);
+- cross-section and truss rebuilt as real extruded chunks of deck (`section3.py`), with the windward wall visible, filled vortices, and red arrows for the pull each vortex puts on the deck edge.
+
+`qc.py` now gates colour (≥ 55), contrast (≥ 130) and edge density (0.10–0.25).

@@ -164,15 +164,9 @@ JOLTS = [0.6, 1.2, 1.8]                                         # on the beats
 
 def cable_frame(t):
     cv = Canvas(W, H)
-    cv.vgrad(0, H, ["sky0", "sky1", "sky2", "sky3", "sky2"])
-    cv.vgrad(390, H, ["sea1", "sea0"])
-    rnd = random.Random(8)
-    for _ in range(40):
-        x, y = rnd.uniform(0, W), rnd.uniform(395, H)
-        x = (x + 8 * t) % W
-        cv.line(x, y, x + 4, y, "sea2")
-    cv.poly([(-5, 372), (W + 5, 352), (W + 5, 358), (-5, 379)], "sky1")
-    cv.rect(210, 250, 222, 392, "sky1"); cv.rect(232, 250, 244, 392, "sky1")
+    S3.section_bg(cv, 5.4 + t, seed=8)
+    cv.poly([(-5, 372), (W + 5, 352), (W + 5, 358), (-5, 379)], "bs1")       # the deck far below, in silhouette
+    cv.rect(210, 250, 222, 392, "bs1"); cv.rect(232, 250, 244, 392, "bs1")
     a = math.radians(16); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux
     c0 = (-30, 170)
     def on(s_, n_): return (c0[0] + ux * s_ + nx * n_, c0[1] + uy * s_ + ny * n_)
@@ -291,29 +285,26 @@ def f_dolly(t, boxes):
 
 
 # ------------------------------------------------------------------ shot 10: the open truss
-TR_CX, TR_CY, TR_HW = 104, 270, 72
+TR_CX, TR_CY, TR_HW = 116, 262, 90
+import section3 as S3  # noqa: E402
 
 
 class Through:
-    def __init__(self, n=520, seed=4):
+    def __init__(self, n=170, seed=4):
         rnd = random.Random(seed)
-        lanes = list(range(174, 426, 7))
+        lanes = list(range(200, 356, 9))
         self.p = [(rnd.uniform(-20, W), rnd.choice(lanes), rnd.uniform(95, 140), rnd.choice((4, 6, 7, 9))) for _ in range(n)]
         self.lanes = lanes
 
     def draw(self, cv, t, box):
         x0, x1, y0, y1 = box
-        for lane in self.lanes:
-            for x in range(0, W, 2):
-                inside = x0 < x < x1 and y0 < lane < y1
-                if not inside or x % 4 == 0:
-                    cv.px(x, lane, "sky3")
         for lane0, lane, v, L in self.p:
             x = (lane0 + v * t) % (W + 40) - 20
             jit = 1 if (x0 < x < x1 and y0 < lane < y1 and int(x / 23) % 2) else 0   # barely nudged by the members
             col = "air2" if v > 128 else "air1" if v > 108 else "air0"
             for k in range(L):
-                cv.px(x - k, lane + jit, "white" if k == 0 and col == "air2" else col if k < 2 else "air0")
+                cv.px(x - k, lane + jit, "white" if k == 0 and col == "air2" else col if k < 3 else "air0")
+                cv.px(x - k, lane + jit + 1, "air0" if k else col)
 
 
 THROUGH = Through()
@@ -321,18 +312,18 @@ THROUGH = Through()
 
 def truss_frame(t, morph):
     cv = Canvas(W, H)
-    section_bg(cv)
-    box = (TR_CX - TR_HW - 6, TR_CX + TR_HW + 6, TR_CY - 8, TR_CY + 70)
+    S3.section_bg(cv, 27.2 + t)
+    box = (TR_CX - TR_HW - 6, TR_CX + TR_HW + 6, TR_CY - 8, TR_CY + 66)
     THROUGH.draw(cv, t, box)
+    ang = math.radians(0.6) * math.sin(t * 3)
     if morph < 1:
         solid = Canvas(W, H); solid.a = cv.a.copy()
-        solid_section(solid, TR_CX, TR_CY, 0.0, TR_HW)
-        truss_section(cv, TR_CX, TR_CY, TR_HW, 70)
+        S3.solid_section(solid, TR_CX, TR_CY, ang, TR_HW)
+        S3.truss_section(cv, TR_CX, TR_CY, TR_HW, 64, ang)
         a = dissolve(solid.a, cv.a, morph)
         cv.a = a
     else:
-        truss_section(cv, TR_CX, TR_CY, TR_HW, 70)
-    ang = math.radians(0.6) * math.sin(t * 3)
+        S3.truss_section(cv, TR_CX, TR_CY, TR_HW, 64, ang)
     angle_arc(cv, TR_CX, TR_CY, ang)
     return cv, box
 
