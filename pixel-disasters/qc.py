@@ -99,7 +99,9 @@ def main():
 
     # ---- layout
     if meta.get("boxes"):
-        bad = [b for b in meta["boxes"] if b[0] < SAFE["left"] * 270 or b[2] > SAFE["right"] * 270 or b[1] < SAFE["top"] * 480 or b[3] > SAFE["bottom"] * 480]
+        # DESIGN.md: text inside x 12-258, y 40-365, and nothing at x > 237 below y 250 (the button rail)
+        bad = [b for b in meta["boxes"] if b[0] < SAFE["left"] * 270 or b[2] > SAFE["right"] * 270 or b[1] < SAFE["top"] * 480
+               or b[3] > 365 or (b[2] > 237 and b[3] > 250)]
         ok &= result("safe zone", not bad, f"{len(meta['boxes'])} label boxes, {len(bad)} outside" + (f" e.g. {bad[0]}" if bad else ""))
     if "palette_ok" in meta:
         ok &= result("palette", meta["palette_ok"], "all pixels are palette indices")
@@ -131,18 +133,40 @@ def main():
     # ---- sync
     if hits and meta.get("events"):
         tt, flux = onsets(m, sr)
+        pk, _ = signal.find_peaks(flux, prominence=np.percentile(flux, 75))
+        ptimes = tt[pk]
         lags = []
         for name, te in meta["events"]:
             if name not in hits:
                 continue
-            sel = (tt > te - 0.06) & (tt < te + 0.06)
-            if not sel.any():
+            near = ptimes[np.abs(ptimes - te) < 0.06]
+            if not len(near):
                 continue
-            peak = tt[sel][np.argmax(flux[sel])]
-            lags.append((name, te, peak - te))
+            lags.append((name, te, near[np.argmin(np.abs(near - te))] - te))   # the nearest onset, not the loudest
         worst = max(lags, key=lambda l: abs(l[2])) if lags else None
         ok &= result("sync", bool(lags) and abs(worst[2]) <= 0.034,
                      f"{len(lags)} hits, worst {worst[0]}@{worst[1]:.2f}s off by {worst[2]*1000:+.0f} ms" if lags else "no hits found")
+
+    # ---- per-shot loudness (short-term) and the loop seam
+    if meta.get("shots"):
+        import soundfile as sf
+        rows = []
+        for name, st_, d in meta["shots"]:
+            seg = m[int(st_ * sr):int((st_ + d) * sr)]
+            rows.append((name, 20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-9)))
+        lv = [r[1] for r in rows]
+        med = float(np.median(lv))
+        print("        per-shot RMS dB: " + "  ".join(f"{n} {v:.1f}" for n, v in rows))
+        out_ = [n for n, v in rows if abs(v - med) > 6 and n != "fall"]
+        result("shot levels", not out_, f"all shots within 6 dB of the median ({med:.1f})" if not out_ else f"outside: {out_}", warn=True)
+        w = int(0.05 * sr)
+        a_end, a_start = m[-w:], m[:w]
+        d_db = 20 * np.log10((np.sqrt(np.mean(a_end ** 2)) + 1e-9) / (np.sqrt(np.mean(a_start ** 2)) + 1e-9))
+        rise = 20 * np.log10((np.sqrt(np.mean(m[-w:] ** 2)) + 1e-9) / (np.sqrt(np.mean(m[-6 * w:-5 * w] ** 2)) + 1e-9))
+        ok &= result("loop seam (audio)", abs(d_db) < 8 and rise > 0,
+                     f"last 50 ms vs first 50 ms: {d_db:+.1f} dB; building into the loop: {rise:+.1f} dB over the last 0.3 s")
+        fdiff = np.abs(fr[-1] - fr[0]).mean()
+        ok &= result("loop seam (picture)", fdiff < 6, f"mean pixel difference last frame vs frame 0: {fdiff:.1f} (0-255)")
 
     # ---- review sheets
     sh(["ffmpeg", "-v", "error", "-y", "-i", path, "-vf", "fps=4,scale=180:320:flags=neighbor,tile=10x3:padding=4", "-frames:v", "1", base + "_sheet.png"])

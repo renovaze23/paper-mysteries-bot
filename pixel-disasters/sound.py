@@ -595,3 +595,59 @@ def rumble(dur=3.0, seed=90):
     x = sat(x * 2.5, 2.5) * 0.6 + lp(x, 80) * 0.6
     e = env_adsr(n, 0.3, 0.5, 0.6, dur * 0.6)
     return x * e * 0.8
+
+
+# ------------------------------------------------------------------ film transitions and small effects
+def rewind_fx(dur=0.6, seed=101):
+    """VHS rewind: a chirping descending pulse run (the chip 'rewind' trill), tape hiss with 30 Hz
+    flutter, and a whine that bends down - ends with a short mechanical clunk."""
+    n = secs(dur); t = np.arange(n) / SR; u = t / dur
+    trill_f = midi_hz(96 - 30 * u) * (1 + 0.08 * np.sign(np.sin(2 * np.pi * 28 * t)))
+    trill = lp(pulse(trill_f, n, 0.25), 7000) * 0.35
+    hiss = bp(noise(n, seed), 2000, 9000) * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * t)) * 0.4
+    whine = sine(3200 * 2 ** (-2.5 * u), n) * 0.12
+    e = env_adsr(n, 0.01, 0.05, 0.9, 0.04)
+    out = (trill + hiss + whine) * e
+    clunk = thump(0.12, 160, 70) * 0.5
+    out[-len(clunk):] += clunk
+    return out
+
+
+def creak(dur=0.5, m=40, seed=111):
+    """A softer steel creak for the galloping waves: a groan with little drive and a wobbling pitch."""
+    return groan(dur, m, 0.8, 0.25, seed) * 0.8
+
+
+def clank(k=0, seed=121):
+    """The cable band jolting along the cable: a hard metal hit (inharmonic, bright) with a crushed
+    transient and a short knock; k nudges the pitch so three jolts don't sound identical."""
+    n = secs(0.6); t = np.arange(n) / SR
+    base = 420 * 2 ** (k / 12)
+    partials = sum(sine(base * r, n) * w * np.exp(-t / d) for r, w, d in ((1.0, 0.5, 0.25), (2.76, 0.35, 0.12), (5.40, 0.25, 0.07), (8.93, 0.15, 0.04)))
+    tr_n = secs(0.02)
+    tr = crush(hp(noise(tr_n, seed + k), 1500), 5, 2) * env_perc(tr_n, 0.0003, 0.006)
+    out = partials * 0.9
+    out[:tr_n] += tr * 1.2
+    kn = thump(0.15, 180, 70, grit=False)
+    out[:len(kn)] += kn * 0.5
+    a = secs(0.001); out[:a] *= np.linspace(0, 1, a)
+    return sat(out, 1.3) * 0.9
+
+
+def spark_ticks(dur=0.3, seed=131):
+    """Sparks: a spray of tiny bright clicks."""
+    n = secs(dur); out = np.zeros(n); rng = np.random.default_rng(seed)
+    for _ in range(18):
+        i = int((rng.uniform(0, 1) ** 1.5) * (n - 400)); L = secs(0.004)
+        out[i:i + L] += hp(rng.standard_normal(L), 5000) * np.hanning(L) * rng.uniform(0.3, 1)
+    return out * 0.7
+
+
+def zoom_whoosh(dur=0.8, up=True, seed=141):
+    """Camera zoom: a swelling noise sweep with a faint rising tone under it."""
+    n = secs(dur); u = np.linspace(0, 1, n)
+    f0, f1 = (300, 4500) if up else (4500, 300)
+    x = svf_sweep(noise(n, seed), f0 * (f1 / f0) ** u, 0.5, "bp")
+    tone = sine(midi_hz(50 + (24 if up else -24) * u), n) * 0.08
+    e = np.sin(np.pi * u) ** 1.2 if not up else u ** 2 * (1 - u ** 8)
+    return (x * 0.9 + tone) * e

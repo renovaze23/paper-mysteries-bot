@@ -270,19 +270,27 @@ def sfx(mix):
     mix.add("sfx", T_FALL + 0.6, S.rumble(DUR - T_FALL), gain_db=-8)
 
 
-def audio(path):
-    mix = S.Mix(DUR)
-    n = S.secs(DUR)
-    s = np.concatenate([np.linspace(0.9, 1.0, S.secs(T_SIL)), np.full(n - S.secs(T_SIL), 0.45)])
-    mix.add("amb", 0, S.wind_bed(DUR, s, seed=23), gain_db=-4)
+def stem(wind=True, tail=0.0):
+    mix = S.Mix(DUR + tail)
+    n = S.secs(DUR + tail)
+    if wind:
+        nn = S.secs(DUR)
+        s = np.concatenate([np.linspace(0.9, 1.0, S.secs(T_SIL)), np.full(nn - S.secs(T_SIL), 0.45)])
+        mix.add("amb", 0, S.wind_bed(DUR, s, seed=23), gain_db=-4)
     score(mix)
     sfx(mix)
     mix.mute(T_SIL, T_FALL)                                    # the held breath before the fall
     x = mix.render(duck_db=5.0)[: n]
-    x = S.peak_eq(x, 450, 4.0, 0.6)
+    x = S.peak_eq(x, 450, 4.0, 0.6)                                       # body: the debris and booms are noise-heavy
     x = S.peak_eq(x, 170, 3.5, 0.9)                                       # punch of the impacts, phone-audible
-    x = S.shelf(x, 45, -2.5, high=False)                                  # less rumble the phone can't play anyway                                       # body: the debris and booms are noise-heavy
+    x = S.shelf(x, 45, -2.5, high=False)                                  # less rumble the phone can't play anyway
     x = S.shelf(x, 3500, 0.5, high=True)
+    return x
+
+
+def audio(path):
+    n = S.secs(DUR)
+    x = stem()[:n]
     F = S.secs(0.01)
     x[:F] *= np.linspace(0, 1, F)[:, None]; x[-S.secs(0.03):] *= np.linspace(1, 0, S.secs(0.03))[:, None]
     return S.master(x, path)

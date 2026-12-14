@@ -274,15 +274,21 @@ def sfx(mix, t_off=0.0):
             mix.add("sfx", T, S.tick_tag(), gain_db=-13)
 
 
-def audio(path):
-    mix = S.Mix(DUR)
-    n = S.secs(DUR)
-    s = np.linspace(0.7, 0.9, n)                                         # wind strength
-    mix.add("amb", 0, S.wind_bed(DUR, s), gain_db=-4)
+def stem(wind=True, tail=0.0):
+    """The shot's pre-master mix (n x 2). wind=False when the film supplies one continuous wind."""
+    mix = S.Mix(DUR + tail)
+    n = S.secs(DUR + tail)
+    if wind:
+        mix.add("amb", 0, S.wind_bed(DUR, np.linspace(0.7, 0.9, S.secs(DUR))), gain_db=-4)
     score(mix)
     sfx(mix)
     x = mix.render(duck_db=4.0)[: n]
-    x = S.shelf(x, 3500, 2.5, high=True)                                  # phone-speaker presence
+    return S.shelf(x, 3500, 2.5, high=True)                               # phone-speaker presence
+
+
+def audio(path):
+    n = S.secs(DUR)
+    x = stem()[:n]
     F = S.secs(0.02)
     x[:F] *= np.linspace(0, 1, F)[:, None]; x[-F:] *= np.linspace(1, 0, F)[:, None]
     return S.master(x, path)

@@ -30,6 +30,10 @@ class State:
     splashes: list = field(default_factory=list)   # (z, age, size)
     debris: list = field(default_factory=list)     # (x, y, z, colour) in world units
     tear: float = 0.0                      # 0..1 cracks opening at the gap ends
+    lift_amp: float = 0.0                  # galloping: a vertical wave travelling along the span
+    lift_phase: float = 0.0
+    car_z: Optional[float] = None          # one car crossing (shot 3)
+    truss: bool = False                    # the 1950 bridge: a deep open truss instead of the plate girder
 
 
 def twist_at(st, z):
@@ -52,9 +56,16 @@ def cable_y(st, z):
     return 3.0 + (TOP - 3.0) * (2 * u - 1) ** 2 + rise
 
 
+def lift_at(st, z):
+    if not st.lift_amp or not (T1 < z < T2):
+        return 0.0
+    u = (z - T1) / S
+    return st.lift_amp * math.sin(math.pi * u) ** 0.5 * math.sin(2 * math.pi * 2.0 * u - st.lift_phase)
+
+
 def edge(st, z, side):
     th = twist_at(st, z)
-    y0 = 0.0
+    y0 = lift_at(st, z)
     if st.piece:
         p = st.piece(z)
         if p:
@@ -81,7 +92,7 @@ def draw(st, seed=4):
     for x in range(0, W, 3):
         cv.px(x, yh - 3 - rnd.uniform(0, 4), "ld0")
     cv.vgrad(yh + 1, H, ["sea4", "sea3", "sea2", "sea1", "sea0"])
-    for i in range(260):
+    for i in range(260 if st.storm else 120):
         y = rnd.uniform(yh + 3, H); L = 1 + int((y - yh) / 40)
         x = (rnd.uniform(0, W) + t * (6 + (y - yh) / 20)) % (W + 10) - 5
         on = (int(t * 7.5) + i) % 4 != 0                         # caps shimmer on and off
@@ -133,9 +144,18 @@ def draw(st, seed=4):
             if min(la[1], ra[1], lb[1], rb[1]) - D < WATER + 0.5:
                 continue                                       # below the surface: hidden by the water
             th = (la[2] + lb[2]) / 2
-            dn = (math.sin(th) * D, -math.cos(th) * D)
+            dd = 7.0 if st.truss else D
+            dn = (math.sin(th) * dd, -math.cos(th) * dd)
             g = [P(la[0], la[1], za), P(lb[0], lb[1], zb), P(lb[0] + dn[0], lb[1] + dn[1], zb), P(la[0] + dn[0], la[1] + dn[1], za)]
-            cv.poly(g, "gr2"); cv.line(*g[2], *g[3], "gr0")
+            if st.truss:                                       # open Warren truss: chords + diagonals, sky shows through
+                cv.line(*g[0], *g[1], "gr2"); cv.line(*g[2], *g[3], "gr1")
+                k = int(za / 2.5)
+                if k % 2 == 0:
+                    cv.line(*g[0], *g[2], "gr2")
+                else:
+                    cv.line(*g[1], *g[3], "gr2")
+            else:
+                cv.poly(g, "gr2"); cv.line(*g[2], *g[3], "gr0")
             g2 = [P(ra[0], ra[1], za), P(rb[0], rb[1], zb), P(rb[0] + dn[0], rb[1] + dn[1], zb), P(ra[0] + dn[0], ra[1] + dn[1], za)]
             if math.cos(th) < 0.35:                            # rolled far enough to see the far girder
                 cv.poly(g2, "gr1")
@@ -155,6 +175,16 @@ def draw(st, seed=4):
                 for e_ in (la, ra):
                     p0 = P(e_[0], e_[1], za); p1 = P(e_[0] + nx_ * 5, e_[1] + ny_ * 5, za)
                     cv.line(*p0, *p1, "st3"); cv.px(*p1, "spark")
+            if st.car_z is not None and za <= st.car_z < zb:
+                lx = -3.5                                        # the car's lane, across the deck
+                cy0 = (la[1] + ra[1]) / 2 + math.sin(th) * lx
+                body = [P(lx - 1.6 * math.cos(th), cy0 - 1.6 * math.sin(th), st.car_z - 2.2),
+                        P(lx + 1.6 * math.cos(th), cy0 + 1.6 * math.sin(th), st.car_z - 2.2),
+                        P(lx + 1.6 * math.cos(th) + nx_ * 1.4, cy0 + 1.6 * math.sin(th) + ny_ * 1.4, st.car_z + 2.2),
+                        P(lx - 1.6 * math.cos(th) + nx_ * 1.4, cy0 - 1.6 * math.sin(th) + ny_ * 1.4, st.car_z + 2.2)]
+                cv.poly(body, "vx0"); outline(cv, body, "st0")
+                roof = P(lx + nx_ * 1.9, cy0 + ny_ * 1.9, st.car_z)
+                cv.rect(roof[0] - 2, roof[1] - 1, roof[0] + 2, roof[1] + 1, "sky4")
             # jagged torn ends: concrete teeth and bent stringers where the section tore out
             if g0 is not None and st.tear > 0:
                 for zt in (g0, g1):

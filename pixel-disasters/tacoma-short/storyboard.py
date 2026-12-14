@@ -257,8 +257,7 @@ def solid_section(cv, cx, cy, ang, hw=92):
     return R([(cx - hw - 6, cy - gd * 0.35), (cx + hw + 6, cy - gd * 0.35), (cx + hw + 6, cy + gd * 0.65), (cx - hw - 6, cy + gd * 0.65)])
 
 
-def truss_section(cv, cx, cy):
-    hw, td = 92, 70
+def truss_section(cv, cx, cy, hw=92, td=70):
     for gx in (cx - hw - 3, cx + hw + 3):
         cv.line(gx, 150, gx, cy - 6, "st3")
     road = [(cx - hw, cy - 4), (cx + hw, cy - 4), (cx + hw, cy + 3), (cx - hw, cy + 3)]
@@ -317,8 +316,8 @@ def air(cv, obstacle, vortices, seed=1, through=False, phase=0.0):
 
 def angle_arc(cv, cx, cy, ang, R=118):
     """A tilt dial in the corner (cx, cy, R are ignored, kept for the call sites)."""
-    dx, dy, r = W - 46, 404, 26
-    cv.rect(dx - r - 8, dy - r - 8, dx + r + 9, dy + 16, "sky0")
+    dx, dy, r = W - 40, 66, 20                                     # top-right, in the dark HUD band (clear of the button rail)
+    cv.rect(dx - r - 8, dy - r - 6, dx + r + 9, dy + 16, "sky0")
     for deg in range(-60, 61, 6):
         a = math.radians(deg) - math.pi / 2
         cv.px(dx + r * math.cos(a), dy + r * math.sin(a), "grey")
