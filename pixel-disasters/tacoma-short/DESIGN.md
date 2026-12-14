@@ -121,6 +121,31 @@ The peak is shot 9.
   - Music sits about 6 dB under the sound effects (there's no voice to protect).
   - Master: one fixed gain to -14 LUFS, then a limiter at -1.5 dBTP oversampled. No compression and no single-pass loudnorm.
 
+
+### Measured from the reference (and our targets)
+
+| What | Reference | Shot 7 now |
+|---|---|---|
+| Loudness / true peak | -14.1 LUFS / -1.2 dBTP | -14.0 LUFS / -1.7 dBTP |
+| Loudness range | 1.5 LU (very even) | 0.5 LU |
+| Phone speaker (everything under 200 Hz cut) | -16.8 LUFS | -17.4 LUFS |
+| Stereo | near-mono, L/R correlation 0.97 | 0.96 |
+| Spectrum, 20 Hz-16 kHz in 10 bands | - | every band within ~2 dB of the reference |
+
+What the reference does, from its spectrogram:
+- a chiptune loop never stops, with its main tone around 600 Hz;
+- **an effect for almost every visual event, about 3 a second**: an upward chirp per cell or label, a sub thump per impact, a noise rush for rubble and rewind.
+
+Our rules:
+- **Every sound is triggered by the animation's own event list**, so it lands on the frame that causes it.
+- Groans fall on the beat (the swing's extremes) and vortex whooshes on the off-beat (where the deck passes level). Letters type on 32nd notes, pitched to the chord.
+- Bass is a clean sub plus saturated harmonics, so it still reads on a phone. The music ducks under impacts.
+- Checks before delivery:
+  - spectrum compared band by band against the reference;
+  - phone-speaker loudness;
+  - a click scan;
+  - zero clipped samples.
+
 ---
 
 ## 6. Upload package

@@ -233,8 +233,8 @@ def rot_pts(pts, cx, cy, a):
     return [(cx + (x - cx) * ca - (y - cy) * sa, cy + (x - cx) * sa + (y - cy) * ca) for x, y in pts]
 
 
-def solid_section(cv, cx, cy, ang):
-    hw, gd = 92, 38
+def solid_section(cv, cx, cy, ang, hw=92):
+    gd = 38
     def R(p): return rot_pts(p, cx, cy, ang)
     # hangers rising out of the band
     for gx in (cx - hw - 3, cx + hw + 3):
