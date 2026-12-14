@@ -224,3 +224,13 @@ Left out on purpose:
 5. Assemble the timeline.
 6. Make the sound.
 7. Run the quality gates and deliver the mp4 plus the upload package.
+
+### Fact checks added while building shots 8-9 (Dec 2026)
+
+| Claim on screen | Status | Source |
+|---|---|---|
+| `11 AM` collapse | Confirmed: 11:02 a.m. | WSDOT collapse history; APS News |
+| `HANGERS SNAP` | Confirmed: suspender cables "snapped with a sound like gun shots" | WSDOT collapse history |
+| `600 FT FALLS` | Confirmed: a section about 600 ft long, in the eastern half of the centre span, fell first. Animated off-centre at 21% of the span, as it was. | WSDOT; Irvine (vibrationdata) |
+| `10 YEARS LATER`, `OPEN TRUSS` | Confirmed: the new bridge opened 14 Oct 1950, with a 33 ft deep open Warren truss | WSDOT "Tale of three bridges"; ASCE |
+| Drop height | **Not shown.** Sources say 190 or 195 ft. | WSDOT (195); endaq (190) |

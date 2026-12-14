@@ -237,6 +237,12 @@ class Mix:
         self.bus = {k: np.zeros((self.n, 2)) for k in ("music", "sfx", "amb")}
         self.send = np.zeros(self.n)          # reverb send (mono)
         self.key = np.zeros(self.n)           # sidechain key: impacts duck the music
+        self.mutes = []                       # (t0, t1): music, ambience and reverb drop out
+
+    def mute(self, t0, t1):
+        """Silence between t0 and t1: the bed (music, ambience, reverb) cuts in 15 ms, effects already
+        ringing fade over 60 ms so a tail decays into the gap instead of being chopped."""
+        self.mutes.append((t0, t1))
 
     def add(self, bus, t, x, gain_db=0.0, pan=0.0, verb=0.0, duck=0.0):
         i = secs(t)
@@ -262,7 +268,20 @@ class Mix:
         g = 10 ** (-duck_db * np.clip(k * 1.6, 0, 1) / 20)
         music = self.bus["music"] * g[:, None]
         wet = reverb(self.send, size=verb_size)
-        mix = music + self.bus["sfx"] + self.bus["amb"] + wet
+        bed = music + self.bus["amb"] + wet
+        for t0, t1 in self.mutes:                                          # hard 15 ms out, 30 ms back in
+            g = np.ones(self.n)
+            a, b = secs(t0), secs(t1)
+            fo, fi = secs(0.015), secs(0.03)
+            g[a:a + fo] = np.linspace(1, 0, fo) ** 2
+            g[a + fo:b] = 0
+            g[b:b + fi] = np.linspace(0, 1, fi) ** 2
+            bed *= g[:, None]
+            gs = np.ones(self.n); so = secs(0.06)
+            gs[a:a + so] = np.linspace(1, 0, so) ** 2
+            gs[a + so:b] = 0                                                # effects return instantly: the crash hits hard
+            self.bus["sfx"] *= gs[:, None]
+        mix = bed + self.bus["sfx"]
         mix = hp(mix, 28, order=4)                                         # nothing useful below 28 Hz
         mix = glue(mix)
         return mix
@@ -472,8 +491,107 @@ def wind_bed(dur, strength, seed=21):
         w = rng.standard_normal(n)
         pink = signal.lfilter([0.049922, -0.095993, 0.050612, -0.004408], [1, -2.494956, 2.017265, -0.522189], w)
         fc = 350 + 1300 * s * g
-        x = svf_sweep(pink * 6, fc, 0.6, "bp") + 0.35 * lp(pink * 6, 300)
+        x = svf_sweep(pink * 6, fc, 0.25, "bp") + 0.35 * lp(pink * 6, 300)   # wide band: air, not a whistle
         out.append(x)
     st = np.stack(out, 1)
     st = (st[:, :1] * 0.7 + st * 0.3)                                          # mostly mono, a little air
     return st * (0.25 + 0.75 * s)[:, None] * g[:, None] * 0.35
+
+
+
+# ------------------------------------------------------------------ disaster effects
+def riser(dur=1.0, seed=31):
+    """Tension into a cut: noise whose bandpass climbs, plus a pulse sweeping up an octave and a half."""
+    n = secs(dur); u = np.linspace(0, 1, n)
+    nz = svf_sweep(noise(n, seed), 400 * (8000 / 400) ** u, 0.8, "bp")
+    tone = lp(pulse(midi_hz(57 + 18 * u ** 1.5), n, 0.25), 6000) * 0.25
+    e = u ** 2
+    e[-secs(0.01):] *= np.linspace(1, 0, secs(0.01))
+    return (nz * 0.8 + tone) * e
+
+
+def snap(k=0, seed=0):
+    """A hanger (suspender cable) parting - 'like gun shots': a crushed crack, a steel twang that whips
+    down in pitch, and a short low knock. k raises the twang a whole tone per snap."""
+    n = secs(0.7); t = np.arange(n) / SR
+    crack_n = secs(0.03)
+    crack = crush(bp(noise(crack_n, 40 + k), 700, 7000), 5, 2) * env_perc(crack_n, 0.0003, 0.008) * 1.6
+    f = (1800 * 2 ** (2 * k / 12)) * np.exp(-t / 0.08) + 260
+    twang = lp(pulse(f, n, 0.25), 7000) * env_perc(n, 0.001, 0.09) * 0.5
+    ring = sum(sine(f0 * 2 ** (2 * k / 12), n) * w for f0, w in ((1320, 0.3), (2170, 0.22), (3010, 0.12))) * env_perc(n, 0.001, 0.25) * 0.35
+    knock = thump(0.18, 140, 55, grit=False) * 0.6
+    out = twang + ring
+    out[:crack_n] += crack
+    out[:len(knock)] += knock
+    return sat(out * 1.2, 1.3)
+
+
+def tear(dur=1.6, seed=41):
+    """Steel and concrete tearing, heard in slow motion: resonant noise bands sweeping down, broken
+    into crackle by random grains, over a pitched-down metal groan."""
+    n = secs(dur); u = np.linspace(0, 1, n); rng = np.random.default_rng(seed)
+    grains = np.zeros(n)
+    for _ in range(int(dur * 55)):
+        i = rng.integers(0, n - secs(0.03)); L = secs(rng.uniform(0.004, 0.025))
+        grains[i:i + L] += rng.uniform(0.3, 1.0) * np.hanning(L)
+    grains = lp(grains, 60) * 4 + 0.25
+    bands = 0
+    for f0, f1, w in ((1900, 500, 0.6), (3100, 900, 0.35), (900, 220, 0.6)):
+        bands = bands + svf_sweep(noise(n, seed + int(f0)), f0 * (f1 / f0) ** u, 0.85, "bp") * w
+    shriek = bands * grains
+    groan_ = groan(dur, 28, -3.0, 1.0, seed) * 0.8
+    e = env_adsr(n, 0.01, 0.3, 0.6, dur * 0.5)
+    return sat((shriek * 0.9 + groan_) * e * 1.3, 1.6) * 0.8
+
+
+def boom(size=1.0, dur=2.0):
+    """A body hitting water from 190 ft, slowed: a sub drop with a long tail, saturated so the
+    impact also exists for phone speakers, plus a lowpassed noise slam."""
+    n = secs(dur); t = np.arange(n) / SR
+    f = 30 + 45 * np.exp(-t / 0.12)
+    sub = sine(f, n) * env_perc(n, 0.002, 0.55 * size)
+    harm = lp(sat(sub * 3, 3.0), 700) * 0.35
+    slam = lp(noise(n, int(size * 100)), 500) * env_perc(n, 0.001, 0.25) * 0.8
+    crk = crush(lp(noise(secs(0.05), 7), 2500), 4, 4) * env_perc(secs(0.05), 0.0005, 0.02)
+    out = sub * 0.9 + harm + slam
+    out[:len(crk)] += crk * 0.5
+    return sat(out * 1.1, 1.3) * (0.7 + 0.3 * size)
+
+
+def splash(size=1.0, dur=1.8, seed=70):
+    """The water thrown up: noise with a falling lowpass, a low 'whump' band, and a spatter tail."""
+    n = secs(dur); u = np.linspace(0, 1, n)
+    body = svf_sweep(noise(n, seed), 6000 * (500 / 6000) ** (u ** 0.6), 0.6, "lp")
+    whump = bp(noise(n, seed + 1), 150, 700) * env_perc(n, 0.004, 0.18)
+    e = env_adsr(n, 0.008, 0.25, 0.45, dur * 0.6)
+    spatter = np.zeros(n); rng = np.random.default_rng(seed)
+    for _ in range(int(60 * size)):
+        i = int(rng.uniform(0.2, 0.95) * n); L = secs(0.006)
+        if i + L < n:
+            spatter[i:i + L] += hp(rng.standard_normal(L), 2500) * np.hanning(L) * rng.uniform(0.2, 0.7)
+    return (body * e * 0.9 + whump * 1.2 + spatter * 0.5) * (0.6 + 0.4 * size)
+
+
+def bubbles(dur=1.5, seed=80):
+    """8-bit bubbles: short sine blips that chirp upward, thinning out."""
+    n = secs(dur); out = np.zeros(n); rng = np.random.default_rng(seed)
+    for k in range(26):
+        t0 = (rng.uniform(0, 1) ** 1.8) * (dur - 0.1)
+        L = secs(rng.uniform(0.03, 0.07))
+        f0 = rng.uniform(350, 1200)
+        tt = np.arange(L) / SR
+        b = sine(f0 * (1 + 2.5 * tt / tt[-1]), L) * env_perc(L, 0.002, L / SR * 0.4)
+        i = secs(t0)
+        if i + L < n:
+            out[i:i + L] += b * rng.uniform(0.3, 1.0)
+    return out * 0.6
+
+
+def rumble(dur=3.0, seed=90):
+    """The aftermath under everything: low noise with harmonics, slowly dying."""
+    n = secs(dur)
+    x = lp(noise(n, seed), 140, 4)
+    x = x / (np.abs(x).max() + 1e-9)
+    x = sat(x * 2.5, 2.5) * 0.6 + lp(x, 80) * 0.6
+    e = env_adsr(n, 0.3, 0.5, 0.6, dur * 0.6)
+    return x * e * 0.8
