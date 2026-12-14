@@ -14,6 +14,16 @@ _PAL = [
     ("sea_light", 0x63A6BE), ("foam", 0xE2F1F0), ("sky_dark", 0x4A5266), ("sky", 0x7D879B),
     ("sky_light", 0xB4BCCB), ("steel_dark", 0x383C48), ("steel", 0x6B707E), ("green", 0x3F7A4E),
     ("green_light", 0x79B06F), ("land", 0x263D2C), ("red", 0xD83B3B), ("yellow", 0xF2C14E),
+    # v2 ramps (dark -> light) for the 270x480 look
+    ("sky0", 0x0E0F1A), ("sky1", 0x262B3D), ("sky2", 0x3D4458), ("sky3", 0x5C6478), ("sky4", 0x8C94A6),
+    ("sea0", 0x0F2238), ("sea1", 0x18385A), ("sea2", 0x245A7E), ("sea3", 0x3B84A3), ("sea4", 0x7CBDD0),
+    ("st0", 0x1C1E26), ("st1", 0x33363F), ("st2", 0x545864), ("st3", 0x7E8391), ("st4", 0xB9BDC8),
+    ("gr0", 0x1C3324), ("gr1", 0x2F5A3A), ("gr2", 0x4A8552), ("gr3", 0x7FB874),
+    ("rd0", 0x3A3A42), ("rd1", 0x5F5F69), ("rd2", 0x8D8E98),
+    ("ld0", 0x141F18), ("ld1", 0x22362A), ("ld2", 0x33503B),
+    ("air0", 0x5E95A8), ("air1", 0xA8DBE4), ("air2", 0xEEFBFF),
+    ("vx0", 0xA8331F), ("vx1", 0xE0632C), ("vx2", 0xF7A644),
+    ("grey", 0x9AA0AD), ("white", 0xF4F4EC), ("spark", 0xF9E27A),
 ]
 C = {n: i for i, (n, _) in enumerate(_PAL)}
 RGB = np.array([[(v >> 16) & 255, (v >> 8) & 255, v & 255] for _, v in _PAL], np.uint8)
