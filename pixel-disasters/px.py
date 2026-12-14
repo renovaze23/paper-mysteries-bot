@@ -1,0 +1,202 @@
+"""px.py - a tiny 8-bit renderer: a 180x320 indexed canvas, a fixed 16-colour palette, hard-edged
+primitives, ordered dithering and a 5x7 pixel font. Frames are upscaled x6 with nearest-neighbour to
+1080x1920, so every pixel stays square and sharp.
+"""
+import math
+import numpy as np
+from PIL import Image
+
+W, H, SCALE = 180, 320, 6
+
+# The channel palette. Index -> name -> RGB.
+_PAL = [
+    ("ink", 0x15121E), ("navy", 0x1D2B4F), ("sea_dark", 0x1F4466), ("sea", 0x2E6C8C),
+    ("sea_light", 0x63A6BE), ("foam", 0xE2F1F0), ("sky_dark", 0x4A5266), ("sky", 0x7D879B),
+    ("sky_light", 0xB4BCCB), ("steel_dark", 0x383C48), ("steel", 0x6B707E), ("green", 0x3F7A4E),
+    ("green_light", 0x79B06F), ("land", 0x263D2C), ("red", 0xD83B3B), ("yellow", 0xF2C14E),
+]
+C = {n: i for i, (n, _) in enumerate(_PAL)}
+RGB = np.array([[(v >> 16) & 255, (v >> 8) & 255, v & 255] for _, v in _PAL], np.uint8)
+
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
+
+# ------------------------------------------------------------------ font
+_G = {
+ 'A': "01110 10001 10001 11111 10001 10001 10001", 'B': "11110 10001 10001 11110 10001 10001 11110",
+ 'C': "01110 10001 10000 10000 10000 10001 01110", 'D': "11110 10001 10001 10001 10001 10001 11110",
+ 'E': "11111 10000 10000 11110 10000 10000 11111", 'F': "11111 10000 10000 11110 10000 10000 10000",
+ 'G': "01110 10001 10000 10111 10001 10001 01111", 'H': "10001 10001 10001 11111 10001 10001 10001",
+ 'I': "01110 00100 00100 00100 00100 00100 01110", 'J': "00111 00010 00010 00010 00010 10010 01100",
+ 'K': "10001 10010 10100 11000 10100 10010 10001", 'L': "10000 10000 10000 10000 10000 10000 11111",
+ 'M': "10001 11011 10101 10101 10001 10001 10001", 'N': "10001 10001 11001 10101 10011 10001 10001",
+ 'O': "01110 10001 10001 10001 10001 10001 01110", 'P': "11110 10001 10001 11110 10000 10000 10000",
+ 'Q': "01110 10001 10001 10001 10101 10010 01101", 'R': "11110 10001 10001 11110 10100 10010 10001",
+ 'S': "01111 10000 10000 01110 00001 00001 11110", 'T': "11111 00100 00100 00100 00100 00100 00100",
+ 'U': "10001 10001 10001 10001 10001 10001 01110", 'V': "10001 10001 10001 10001 10001 01010 00100",
+ 'W': "10001 10001 10001 10101 10101 10101 01010", 'X': "10001 10001 01010 00100 01010 10001 10001",
+ 'Y': "10001 10001 01010 00100 00100 00100 00100", 'Z': "11111 00001 00010 00100 01000 10000 11111",
+ '0': "01110 10001 10011 10101 11001 10001 01110", '1': "00100 01100 00100 00100 00100 00100 01110",
+ '2': "01110 10001 00001 00010 00100 01000 11111", '3': "11111 00010 00100 00010 00001 10001 01110",
+ '4': "00010 00110 01010 10010 11111 00010 00010", '5': "11111 10000 11110 00001 00001 10001 01110",
+ '6': "00110 01000 10000 11110 10001 10001 01110", '7': "11111 00001 00010 00100 01000 01000 01000",
+ '8': "01110 10001 10001 01110 10001 10001 01110", '9': "01110 10001 10001 01111 00001 00010 01100",
+ ' ': "00000 00000 00000 00000 00000 00000 00000", '.': "00000 00000 00000 00000 00000 01100 01100",
+ ',': "00000 00000 00000 00000 01100 00100 01000", '!': "00100 00100 00100 00100 00100 00000 00100",
+ '?': "01110 10001 00001 00010 00100 00000 00100", "'": "00100 00100 01000 00000 00000 00000 00000",
+ '-': "00000 00000 00000 11111 00000 00000 00000", ':': "00000 01100 01100 00000 01100 01100 00000",
+ '/': "00001 00010 00010 00100 01000 01000 10000", '%': "11000 11001 00010 00100 01000 10011 00011",
+ '=': "00000 00000 11111 00000 11111 00000 00000", '>': "01000 00100 00010 00001 00010 00100 01000",
+}
+FONT = {k: [[c == '1' for c in row] for row in v.split()] for k, v in _G.items()}
+
+
+def text_width(s, scale=1):
+    return max(0, len(s) * 6 * scale - scale)
+
+
+class Canvas:
+    def __init__(self, w=W, h=H, fill="ink"):
+        self.w, self.h = w, h
+        self.a = np.full((h, w), C[fill] if isinstance(fill, str) else fill, np.uint8)
+
+    @staticmethod
+    def _c(c):
+        return C[c] if isinstance(c, str) else c
+
+    def px(self, x, y, c):
+        x, y = int(math.floor(x)), int(math.floor(y))
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.a[y, x] = self._c(c)
+
+    def rect(self, x0, y0, x1, y1, c):
+        x0, x1 = max(0, int(x0)), min(self.w, int(x1))
+        y0, y1 = max(0, int(y0)), min(self.h, int(y1))
+        if x1 > x0 and y1 > y0:
+            self.a[y0:y1, x0:x1] = self._c(c)
+
+    def line(self, x0, y0, x1, y1, c):
+        x0, y0, x1, y1 = (int(round(v)) for v in (x0, y0, x1, y1))
+        dx, dy = abs(x1 - x0), -abs(y1 - y0)
+        sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
+        err = dx + dy
+        for _ in range(4000):
+            self.px(x0, y0, c)
+            if x0 == x1 and y0 == y1:
+                break
+            e2 = 2 * err
+            if e2 >= dy:
+                err += dy; x0 += sx
+            if e2 <= dx:
+                err += dx; y0 += sy
+
+    def poly(self, pts, c, pattern=None):
+        """Scanline fill, sampling pixel centres: hard edges, no anti-aliasing.
+        pattern=(c2, level 0..16) mixes a second colour with the Bayer matrix."""
+        if len(pts) < 3:
+            return
+        ys = [p[1] for p in pts]
+        y0, y1 = max(0, int(math.floor(min(ys)))), min(self.h - 1, int(math.ceil(max(ys))))
+        n = len(pts)
+        cc = self._c(c)
+        for y in range(y0, y1 + 1):
+            yc = y + 0.5
+            xs = []
+            for i in range(n):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+                if (ay <= yc < by) or (by <= yc < ay):
+                    xs.append(ax + (yc - ay) * (bx - ax) / (by - ay))
+            xs.sort()
+            for k in range(0, len(xs) - 1, 2):
+                xa, xb = max(0, int(math.ceil(xs[k] - 0.5))), min(self.w - 1, int(math.floor(xs[k + 1] - 0.5)))
+                if xb >= xa:
+                    if pattern is None:
+                        self.a[y, xa:xb + 1] = cc
+                    else:
+                        c2, lvl = pattern
+                        row = BAYER[y % 4][np.arange(xa, xb + 1) % 4] < lvl
+                        self.a[y, xa:xb + 1] = np.where(row, self._c(c2), cc)
+
+    def disc(self, cx, cy, r, c):
+        for y in range(int(cy - r - 1), int(cy + r + 2)):
+            for x in range(int(cx - r - 1), int(cx + r + 2)):
+                if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r:
+                    self.px(x, y, c)
+
+    def vgrad(self, y0, y1, colors, x0=0, x1=None):
+        """Vertical gradient through a list of palette colours, ordered-dithered."""
+        x1 = self.w if x1 is None else x1
+        segs = len(colors) - 1
+        for y in range(max(0, int(y0)), min(self.h, int(y1))):
+            t = (y - y0) / max(1, (y1 - y0 - 1)) * segs
+            i = min(segs - 1, int(t)); f = t - i
+            ca, cb = self._c(colors[i]), self._c(colors[i + 1])
+            xs = np.arange(x0, x1)
+            self.a[y, x0:x1] = np.where(BAYER[y % 4][xs % 4] < f * 16, cb, ca)
+
+    def text(self, x, y, s, c, scale=1, outline=None):
+        def draw(ox, oy, col):
+            cx = x
+            for ch in s.upper():
+                g = FONT.get(ch, FONT['?'])
+                for r, row in enumerate(g):
+                    for q, on in enumerate(row):
+                        if on:
+                            self.rect(cx + q * scale + ox, y + r * scale + oy,
+                                      cx + (q + 1) * scale + ox, y + (r + 1) * scale + oy, col)
+                cx += 6 * scale
+        if outline is not None:
+            for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+                draw(ox, oy, outline)
+            draw(0, 1 + scale // 2, outline)  # a drop shadow below, the 8-bit way
+        draw(0, 0, c)
+
+    def caption(self, words, hot=None, cy=0.74):
+        """Captions centred on 74% of the height (the channel rule), 1-3 words, the spoken word in yellow."""
+        scale, maxw = 2, self.w - 30
+        lines = [list(range(len(words)))]
+        if text_width(" ".join(words), scale) > maxw and len(words) > 1:   # wrap into two balanced lines
+            best = min(range(1, len(words)), key=lambda k: max(text_width(" ".join(words[:k]), scale),
+                                                               text_width(" ".join(words[k:]), scale)))
+            lines = [list(range(best)), list(range(best, len(words)))]
+        lh = 7 * scale + 4
+        y = int(self.h * cy) - (len(lines) * lh - 4) // 2
+        for ln in lines:
+            s = " ".join(words[i] for i in ln)
+            x = (self.w - text_width(s, scale)) // 2
+            for i in ln:
+                self.text(x, y, words[i], "yellow" if i == hot else "foam", scale, outline="ink")
+                x += text_width(words[i] + " ", scale) + scale
+            y += lh
+
+    def stamp(self, x, y, s, c):
+        w, h = text_width(s) + 10, 15
+        self.rect(x, y, x + w, y + h, "ink")
+        self.rect(x, y, x + w, y + 2, c); self.rect(x, y + h - 2, x + w, y + h, c)
+        self.rect(x, y, x + 2, y + h, c); self.rect(x + w - 2, y, x + w, y + h, c)
+        self.text(x + 5, y + 4, s, c)
+
+    def save(self, path):
+        img = Image.fromarray(RGB[self.a]).resize((self.w * SCALE, self.h * SCALE), Image.NEAREST)
+        img.save(path)
+        return img
+
+
+def rot(pts, cx, cy, ang):
+    ca, sa = math.cos(ang), math.sin(ang)
+    return [(cx + (x - cx) * ca - (y - cy) * sa, cy + (x - cx) * sa + (y - cy) * ca) for x, y in pts]
+
+
+def arrow(cv, x0, y0, x1, y1, c, head=3):
+    cv.line(x0, y0, x1, y1, c)
+    a = math.atan2(y1 - y0, x1 - x0)
+    for s in (2.5, -2.5):
+        cv.line(x1, y1, x1 - head * math.cos(a + s * 0.3), y1 - head * math.sin(a + s * 0.3), c)
+
+
+def spiral(cv, cx, cy, r, turns, c, cw=True):
+    steps = int(40 * turns)
+    for i in range(steps):
+        t = i / steps
+        ang = t * turns * 2 * math.pi * (1 if cw else -1)
+        rr = r * (1 - t * 0.85)
+        cv.px(cx + rr * math.cos(ang), cy + rr * math.sin(ang), c)
