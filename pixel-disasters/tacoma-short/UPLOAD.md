@@ -23,7 +23,19 @@ The 1950 replacement was tested in a wind tunnel first and is still in use. The 
 
 Animated in 8-bit pixel art. Sound made in code.
 
-#engineering #physics #pixelart #history
+#TacomaNarrows #BridgeCollapse #Engineering #Shorts
+
+## Tags (paste into YouTube Studio → Tags; 431 of 500 characters)
+Picked from vidIQ keyword data (Dec 2026): high monthly searches, then low competition. Ordered most important first.
+```
+tacoma narrows bridge collapse, tacoma narrows bridge, tacoma bridge, tacoma bridge collapse, tacoma narrows, galloping gertie, bridge collapse, engineering disaster, bridge failure, tacoma narrows bridge disaster, how resonance destroyed the tacoma narrows bridge, resonance, aeroelastic flutter, suspension bridge, engineering explained, civil engineering, structural engineering, engineering disasters, pixel art, history shorts
+```
+Why these: "tacoma narrows bridge collapse" (~77k searches/month, competition 33) and "tacoma bridge" (~169k, 36) are the best search/competition balance;
+"bridge failure" (+65%) and "tacoma narrows bridge disaster" (+57%) are growing; "resonance" and "how resonance destroyed the tacoma narrows bridge"
+catch people searching the myth the video busts. Unrelated trending collapses (Baltimore, FIU) are left out on purpose: misleading tags break YouTube's rules.
+
+## Hashtags (the first three show above the title)
+`#TacomaNarrows #BridgeCollapse #Engineering #Shorts`
 
 ## Pinned comment
 Most textbooks said resonance. Engineers say flutter. Which one did you learn?
