@@ -2,8 +2,8 @@
 
     python3 branding.py     # profile.png (800x800) and banner.png (2560x1440)
 
-Profile: 200x200 drawing x4. The icon is a broken suspension bridge with a spark burst, kept inside the centre
-circle so it survives YouTube's round crop and still reads at 48 px.
+Profile: 100x100 drawing x8. The logo is a pixel warning sign crumbling into falling pixels - not tied to any one
+video - kept inside the centre circle so it survives YouTube's round crop and still reads at 48 px.
 Banner: 640x360 drawing x4. Title and tagline sit inside the 1546x423 area that every device shows
 (at 1/4 scale: x 127-513, y 127-233); the scene runs out to the TV-size edges.
 """
@@ -113,25 +113,80 @@ def splash(cv, x, y, w):
     cv.rect(x - w * 0.9, y - 1, x + w * 0.9, y + 2, "se5")
 
 
-# ------------------------------------------------------------------ profile picture
+# ------------------------------------------------------------------ profile picture: the logo
+def _in_tri(x, y, ax, ay, bx, by, cx, cy):
+    d1 = (x - bx) * (ay - by) - (ax - bx) * (y - by)
+    d2 = (x - cx) * (by - cy) - (bx - cx) * (y - cy)
+    d3 = (x - ax) * (cy - ay) - (cx - ax) * (y - ay)
+    return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
+
+
 def profile():
-    cv = Canvas(200, 200)
-    sky_sea(cv, 128, seed=5, clouds=3, cw=(50, 80))
-    gap, deck_y = bridge_elev(cv, 34, 166, 104, 46, broken=True, twist=3.0)
-    gx = (gap[0] + gap[1]) / 2
-    falling_slab(cv, gx - 4, 128, 30, 0.5)
-    splash(cv, gx + 4, 136, 18)
-    spark_burst(cv, gap[0] + 1, deck_y(gap[0]) + 1, 14, seed=2)
-    spark_burst(cv, gap[1] - 1, deck_y(gap[1]) + 1, 11, seed=7)
-    # circular frame: everything outside the circle goes to the dark brand colour, with a lit ring
-    cx = cy = 100
-    for y in range(200):
-        for x in range(200):
-            d = math.hypot(x - cx + 0.5, y - cy + 0.5)
-            if d > 99:
+    """A pixel warning sign crumbling into falling pixels: a 'pixel disaster', for any topic.
+    Drawn at 100x100 and scaled 8x, so the pixels stay big enough to read at 48 px."""
+    N = 100
+    cv = Canvas(N, N)
+    cv.rect(0, 0, N, N, "sk0")
+    for r, c in ((48, "sk1"), (40, "sk2"), (30, "cl2")):            # a soft glow behind the sign, in steps
+        cv.disc(49.5, 49.5, r, c)
+    for y in range(0, N, 6):                                        # faint scanlines
+        for x in range(N):
+            if cv.a[y, x] == cv._c("sk1"):
                 cv.a[y, x] = cv._c("sk0")
-            elif d > 95:
-                cv.a[y, x] = cv._c("ln" if (x + y) % 2 == 0 and d > 97 else "vo3")
+    A_, B_, C_ = (48, 15), (81, 73), (15, 73)                       # the triangle
+    # broken-off region: the lower-right corner, cut along a jagged crack
+    crack = [(66, 46), (64, 52), (69, 56), (67, 62), (73, 66), (71, 73)]
+
+    def gone(x, y):
+        if y < 46 or x < 62:
+            return False
+        for (x0, y0), (x1, y1) in zip(crack, crack[1:]):
+            if y0 <= y <= y1:
+                xc = x0 + (x1 - x0) * (y - y0) / max(1, y1 - y0)
+                return x > xc
+        return False
+
+    for y in range(N):
+        for x in range(N):
+            inside = _in_tri(x + 0.5, y + 0.5, *A_, *B_, *C_)
+            if not inside or gone(x, y):
+                continue
+            # outline 3 px: dark rim; then a lit left face and a shaded right face (light from the upper left)
+            edge = not all(_in_tri(x + 0.5 + dx, y + 0.5 + dy, *A_, *B_, *C_) for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
+            if edge:
+                cv.a[y, x] = cv._c("bs0")
+            else:
+                cv.a[y, x] = cv._c("vo4" if x < 40 else "vo3" if x < 58 else "vo2")
+    # a bright inner rim on the upper-left edge
+    for t in range(60):
+        u = t / 60
+        if 0.12 < u < 0.92:
+            cv.px(A_[0] + (C_[0] - A_[0]) * u + 4, A_[1] + (C_[1] - A_[1]) * u, "bs5")
+    # the crack line itself, dark, with a lit lip
+    for (x0, y0), (x1, y1) in zip(crack, crack[1:]):
+        cv.line(x0, y0, x1, y1, "bs0"); cv.line(x0 - 1, y0, x1 - 1, y1, "vo1")
+    cv.line(57, 39, 66, 46, "bs0"); cv.line(56, 37, 57, 39, "bs0")     # the crack runs up toward the mark
+    # the exclamation mark, chunky
+    cv.rect(44, 31, 53, 56, "sk0"); cv.rect(45, 32, 47, 55, "sk1")
+    cv.rect(44, 60, 53, 68, "sk0"); cv.rect(45, 61, 47, 67, "sk1")
+    # the broken piece: falling apart into square pixels of the sign's colours, tumbling down-right
+    rnd = random.Random(7)
+    chunks = [(72, 74, 5), (79, 63, 4), (77, 79, 4), (85, 70, 3), (69, 83, 3), (85, 56, 2), (83, 79, 2)]
+    for x, y, s_ in chunks:
+        col = rnd.choice(("vo3", "vo2", "vo4"))
+        cv.rect(x - 1, y - 1, x + s_ + 1, y + s_ + 1, "bs0")
+        cv.rect(x, y, x + s_, y + s_, col)
+        cv.px(x, y, "bs5" if s_ > 2 else col)
+    for x, y in ((78, 72), (84, 61), (88, 68)):                     # motion ticks
+        cv.line(x - 3, y - 3, x - 1, y - 1, "cl2")
+    # round crop guide: keep a dark ring so the logo sits cleanly in YouTube's circle
+    for y in range(N):
+        for x in range(N):
+            d = math.hypot(x - 49.5, y - 49.5)
+            if d > 49.5:
+                cv.a[y, x] = cv._c("sk0")
+            elif d > 47.5:
+                cv.a[y, x] = cv._c("vo3")
     return cv
 
 
@@ -194,6 +249,6 @@ def save(cv, path, scale):
 
 
 if __name__ == "__main__":
-    save(profile(), os.path.join(HERE, "profile.png"), 4)
+    save(profile(), os.path.join(HERE, "profile.png"), 8)
     save(banner(), os.path.join(HERE, "banner.png"), 4)
     print("wrote profile.png (800x800) and banner.png (2560x1440)")
