@@ -41,6 +41,9 @@ _PAL = [
     # blueprint and sepia film (extended cut)
     ("bp0", 0x14305E), ("bp1", 0x1E4583), ("bp2", 0x3565A8), ("bp3", 0xD8E6F7),
     ("sp0", 0x2B1D14), ("sp1", 0x5A3E28), ("sp2", 0x8D6A45), ("sp3", 0xC49E6E), ("sp4", 0xEAD3A8),
+    # rust and funnel buff (Titanic)
+    ("ru0", 0x3B1A12), ("ru1", 0x6E2F1A), ("ru2", 0xA4522A), ("ru3", 0xD98A4A),
+    ("bf0", 0x7A5426), ("bf1", 0xC98F3E), ("bf2", 0xF0BE62),
 ]
 C = {n: i for i, (n, _) in enumerate(_PAL)}
 RGB = np.array([[(v >> 16) & 255, (v >> 8) & 255, v & 255] for _, v in _PAL], np.uint8)
