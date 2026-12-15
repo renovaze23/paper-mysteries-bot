@@ -57,7 +57,7 @@ _PAL = [
     # realistic people and rooms (Pixel Inside): muted skin, beige walls, a red for sore noses
     ("pk0", 0x3E2622), ("pk1", 0x7A4B3E), ("pk2", 0xB07A62), ("pk3", 0xD8A385), ("pk4", 0xF0CBAE), ("pk5", 0xFFE6D2),
     ("wl0", 0x8F8572), ("wl1", 0xB5AA94), ("wl2", 0xD2C8B2), ("wl3", 0xE6DECB), ("hd4", 0xA9D2BF),
-    ("rd0", 0x7A2E2E), ("rd1", 0xB5493F), ("rd2", 0xD9725F), ("rd3", 0xEFA08A),
+    ("sr0", 0x7A2E2E), ("sr1", 0xB5493F), ("sr2", 0xD9725F), ("sr3", 0xEFA08A),
 ]
 C = {n: i for i, (n, _) in enumerate(_PAL)}
 RGB = np.array([[(v >> 16) & 255, (v >> 8) & 255, v & 255] for _, v in _PAL], np.uint8)

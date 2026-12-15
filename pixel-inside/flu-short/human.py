@@ -77,8 +77,8 @@ RAMPS = {
     G_SOFA: ["sp1", "sp2", "sp3", "sp4"], G_MUG: ["bs2", "bs3", "bs4", "bs5"],
     G_FLOOR: ["sp0", "sp1", "ru1", "sp2"], G_WALL: ["wl0", "wl1", "wl2", "wl3"],
 }
-RED = ["rd0", "rd1", "rd2", "rd3", "pk4"]
-FLUSH = ["pk1", "rd1", "rd2", "rd3", "pk4"]
+RED = ["sr0", "sr1", "sr2", "sr3", "pk4"]
+FLUSH = ["pk1", "sr1", "sr2", "sr3", "pk4"]
 
 
 class Man:
@@ -233,7 +233,7 @@ def colourise(man, p, n, grp, lum, depth):
         lvl = np.clip(np.floor(L * (len(r) - 1) + 0.5 + DITH * 0.85), 0, len(r) - 1).astype(int)
         cv.a[m] = idx[lvl[m]]
     band = mug & (np.abs(P[..., 1] - 302) < 3)
-    cv.a[band] = np.where(L[band] > 0.2, C["rd1"], C["rd0"])
+    cv.a[band] = np.where(L[band] > 0.2, C["sr1"], C["sr0"])
     # sick colouring of the face: red sore nose, flushed cheekbones
     sk = grp == G_SKIN
     dn = np.linalg.norm(Q - np.array([0, 7, 21]), axis=2)
@@ -308,14 +308,14 @@ def face(cv, man, state, t):
         cv.px(ix, ey, "sk0"); cv.px(ix - 1, ey - 1, "gn1")
         cv.line(ex - w - 1, ey - 2, ex + w + 1, ey - 2, "pk0")                # heavy upper lid
         cv.line(ex - w, ey - 1, ex + w, ey - 1, "pk1")
-        cv.line(ex - w, ey + 2, ex + w, ey + 2, "rd2")                        # red, watery lower rim
+        cv.line(ex - w, ey + 2, ex + w, ey + 2, "sr2")                        # red, watery lower rim
         cv.line(ex - w + 1, ey + 4, ex + w - 1, ey + 4, "pk1")                # dark rings
     mx, my = M([0, 14.4, 18.5])
     mx, my = int(round(mx)), int(round(my))
     if state == "sneeze":
-        cv.rect(mx - 3, my - 2, mx + 3, my + 3, "rd0")
+        cv.rect(mx - 3, my - 2, mx + 3, my + 3, "sr0")
     else:
-        cv.line(mx - 4, my, mx + 3, my, "rd0"); cv.line(mx - 3, my + 1, mx + 2, my + 1, "rd2")
+        cv.line(mx - 4, my, mx + 3, my, "sr0"); cv.line(mx - 3, my + 1, mx + 2, my + 1, "sr2")
     if state == "sick":                                                       # the thermometer
         x1, y1 = mx + 24, my + 10
         cv.line(mx + 1, my - 1, x1, y1 - 1, "bs5"); cv.line(mx + 1, my, x1, y1, "ai1"); cv.line(mx + 1, my + 1, x1, y1 + 1, "bs2")
