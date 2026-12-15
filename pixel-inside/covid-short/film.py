@@ -2,7 +2,7 @@
 
 Same build as the flu Short: the animation explains, labels are one or two words, a time tag carries the clock.
 
-  0.0   hook     DAY 3: he coughs - DROPLETS
+  0.0   hook     DAY 3: opens mid-cough - DROPLETS, TINY PARTICLES
   3.6   dive     into his nose
   4.8   inA      the smell lining (olf.py), << 3 DAYS EARLIER -> DAY 3:
                  VIRUS, SPIKES, ACE2, NEW VIRUSES, SMELL NERVE, NO SMELL, IMMUNE CELLS
@@ -62,7 +62,8 @@ ease, lerp, dissolve, time_tag, label, letters = FL.ease, FL.lerp, FL.dissolve, 
 zlevel, lens, shiver = FL.zlevel, FL.lens, FL.shiver
 
 LABELS = [  # shot, start, end, text, align, y, target key
-    ("hook", 1.95, 3.2, "DROPLETS", "C", 120, "spray"),
+    ("hook", 0.5, 1.9, "DROPLETS", "C", 120, "spray"),
+    ("hook", 2.0, 3.6, "TINY PARTICLES", "C", 120, "particles"),
     ("inA", 0.45, 12, "VIRUS", "C", 112, "virus"),
     ("inA", 1.45, 12, "SPIKES", "C", 112, "spike"),
     ("inA", 2.45, 12, "ACE2", "C", 112, "ace2"),
@@ -128,7 +129,8 @@ def boy(state, t, z, F, Z, drip=False):
     return Fc.render_zoom(job[0], t, job[1], job[2], job[3], drip=drip)
 
 
-COUGH_AT = (1.8, 2.12)                          # the hook: two hard coughs
+COUGH_AT = (0.02, 0.32)                         # the hook opens mid-cough (frame 0 is the most dramatic moment)
+PRE = 0.15                                      # the droplet cloud is already this many seconds out at frame 0
 
 
 def mouth_spray(cv, u, seed, n=160, reach=170):
@@ -142,38 +144,34 @@ def mouth_spray(cv, u, seed, n=160, reach=170):
 
 
 def f_hook(t, boxes):
-    """He breathes in, coughs twice, a cloud of droplets and tiny particles hangs in the air, he sags."""
+    """Frame 0: he is mid-cough, a cloud of droplets bursting out. A second cough, then he sags;
+    the finest particles keep floating in the air."""
     c1, c2 = COUGH_AT
-    if t < 0.9 or t >= 3.0:
-        state = BOY
-    elif t < c1:
-        state = "cpre"
-    elif c1 + 0.25 <= t < c2:
+    if t < c1 + 0.22 or c2 <= t < c2 + 0.3:
+        state = "ccough"
+    elif t < c2:
         state = "cpre"
     else:
-        state = "ccough"
+        state = BOY
     cv, prj, prjw, head, gr = boy(state, t, 1.0, None, 1.0)
-    pts = {"spray": (190, 300)}
-    if state == BOY:
+    pts = {}
+    if state == BOY and t > 1.2:
         shiver(cv, gr, t)
-    if state == "cpre" and t < c1:
-        cv.a[:] = np.roll(cv.a, -int((t - 0.9) / 0.3), axis=0)
-    for k, c in enumerate(COUGH_AT):
-        u = t - c
-        if 0 <= u < 0.1:
-            cv.a[:] = np.roll(cv.a, 3, axis=0)
-    u = t - c1
-    if u >= 0:
-        sx, sy = mouth_spray(cv, u, 11, 140)
-        if t >= c2:
-            mouth_spray(cv, t - c2, 12, 120, 150)
-        pts["spray"] = (sx, sy)
-        if t >= 2.9:                                                # the finest particles keep floating
-            rnd = random.Random(3)
-            for k in range(40):
-                x = 150 + rnd.uniform(0, 110) + 6 * math.sin(t * 1.3 + k)
-                y = 260 + rnd.uniform(-40, 60) + 4 * math.cos(t * 1.1 + k * 2)
-                cv.px(x, y, "ai2")
+    if 0 < t - c2 < 0.1:
+        cv.a[:] = np.roll(cv.a, 3, axis=0)
+    u = t + PRE
+    sx, sy = mouth_spray(cv, u, 11, 150)
+    if t >= c2:
+        mouth_spray(cv, t - c2, 12, 120, 150)
+    pts["spray"] = (sx, sy)
+    rnd = random.Random(3)                                       # the finest particles hang in the air
+    k_on = int(min(1.0, max(0.0, (t - 0.9) / 0.8)) * 46)
+    for k in range(k_on):
+        x = 150 + rnd.uniform(0, 110) + 6 * math.sin(t * 1.3 + k)
+        y = 250 + rnd.uniform(-50, 70) + 4 * math.cos(t * 1.1 + k * 2)
+        cv.px(x, y, "ai2"); cv.px(x + 1, y, "ai1")
+        if k == 7:
+            pts["particles"] = (x, y)
     return cv, pts
 
 
@@ -388,8 +386,8 @@ def score(mix):
     for b in range(3):
         mix.add("music", b * BEAT, S.bass(33, BEAT * 0.8, 0.7), gain_db=-9)
     note_seq(mix, 0.0, [(76, 1), (72, 1), (71, 2)], S.arp, gain_db=-13, verb=0.5)
-    mix.add("music", COUGH_AT[0], S.kick(), gain_db=-6)
-    bar_groove(mix, COUGH_AT[0], [Am, Am, F_], kick_every=2, gain=-2, bright=3200)
+    mix.add("music", 0.0, S.kick(), gain_db=-6)
+    bar_groove(mix, 1.8, [Am, Am, F_], kick_every=2, gain=-2, bright=3200)
     mix.add("music", START["dive"] - 0.1, S.riser(1.2, seed=701), gain_db=-9)
     T0 = START["inA"]
     bar_groove(mix, T0, [Am, Am, F_, F_, Cm_], kick_every=2, gain=-4, bright=2400)
@@ -431,14 +429,14 @@ def score(mix):
 def sfx(mix, ev):
     def hit(name, t, x, **kw):
         ev.append((name, t)); mix.add("sfx", t, x, **kw)
-    # the boy: a weak sigh, a sharp breath in, two dry coughs, then a tired groan as he sags
-    mix.add("sfx", 0.05, voice("sigh"), gain_db=-9)
-    mix.add("sfx", COUGH_AT[0] - 0.62, voice("inhale_cough"), gain_db=-6)
-    mix.add("sfx", COUGH_AT[0] - 0.02, voice("cough_dry"), gain_db=-1, duck=1.0)
+    # the boy: frame 0 is a dry cough (two), then a groan and a sigh as he sags
+    mix.add("sfx", 0.0, voice("cough_dry"), gain_db=-1, duck=1.0)
     for c in COUGH_AT:
         ev.append(("cough", c))
-    mix.add("sfx", COUGH_AT[0] + 0.1, hiss(1.2, 761), gain_db=-15)
-    mix.add("sfx", 2.95, voice("groan"), gain_db=-6)
+    mix.add("sfx", 0.1, hiss(1.2, 761), gain_db=-15)
+    mix.add("sfx", 1.25, voice("groan"), gain_db=-6)
+    mix.add("sfx", 2.3, voice("sigh"), gain_db=-9)
+    mix.add("sfx", DUR - 0.62, voice("inhale_cough"), gain_db=-5)            # the loop: he breathes in... and coughs at frame 0
     for nm in ("dive",):
         mix.add("sfx", START[nm], S.zoom_whoosh(1.0, True, 703), gain_db=-8)
         hit("gulp", START[nm] + 0.95, S.thump(0.35, 90, 38), gain_db=-6, duck=0.6)
