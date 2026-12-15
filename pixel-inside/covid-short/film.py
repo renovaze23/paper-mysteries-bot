@@ -51,7 +51,6 @@ for _n, _d in _ORDER:
 DUR = round(_t, 4)
 START = {n: s for n, s, d in SHOTS}
 SHOT_DUR = {n: d for n, s, d in SHOTS}
-LETTER = BEAT / 12
 LOOP_FRAMES = 10
 TH = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]
 
@@ -60,41 +59,57 @@ NOSTRIL = dict(q=[-0.05, 0.31, 0.80])
 CHEST = (dict(p=[0.22, 1.62, 0.0]), 2.6)
 DIVE_Z, DIVE_N, TOUR_N, CHEST_N = 6.0, 15, 9, 11
 
-ease, lerp, dissolve, letters = FL.ease, FL.lerp, FL.dissolve, FL.letters
+ease, lerp, dissolve = FL.ease, FL.lerp, FL.dissolve
 zlevel, lens, shiver = FL.zlevel, FL.lens, FL.shiver
 
-LABELS = [  # shot, start, end, text, align, y, target key   (drawn at 2x: big and clear on a phone)
-    ("hook", 0.5, 1.9, "DROPLETS", "C", 104, "spray"),
-    ("hook", 2.0, 3.6, "TINY PARTICLES", "C", 104, "particles"),
-    ("inA", 0.45, 12, "VIRUS", "C", 104, "virus"),
-    ("inA", 1.45, 12, "SPIKES", "C", 104, "spike"),
-    ("inA", 2.45, 12, "ACE2", "C", 104, "ace2"),
-    ("inA", 5.2, 12, "NEW VIRUSES", "C", 104, "copies"),
-    ("inA", 6.5, 12, "SMELL NERVE", "C", 104, "nervecell"),
-    ("inA", 8.6, 12, "NO SMELL", "C", 104, "nosmell"),
-    ("inA", 10.2, 12, "IMMUNE CELLS", "C", 104, "wbc"),
-    ("ache", 0.7, 2.4, "ACHES", "L", 104, "shoulder"),
-    ("inB", 0.4, 9, "AIR SAC", "C", 104, "sac"),
-    ("inB", 1.4, 9, "OXYGEN", "C", 104, "oxygen"),
-    ("inB", 3.9, 9, "IMMUNE CELLS", "C", 104, "imm"),
-    ("inB", 5.2, 9, "FLUID", "C", 104, "fluid"),
-    ("inB", 6.4, 9, "LESS OXYGEN", "C", 104, "rbc"),
-    ("pill", 0.8, 1.7, "IBUPROFEN", "C", 104, "pill"),
-    ("inC", 0.3, 9, "ENZYME", "C", 104, "enzyme"),
-    ("inC", 1.2, 9, "PAIN SIGNALS", "C", 104, "signal"),
-    ("inC", 2.2, 9, "MEDICINE", "C", 104, "med"),
-    ("inC", 3.3, 9, "BLOCKED", "C", 104, "block"),
-    ("inC", 4.4, 9, "LESS PAIN", "C", 104, "nerve"),
-    ("inB2", 0.2, 9, "ANTIBODIES", "C", 104, "ab"),
-    ("inB2", 1.5, 9, "VIRUS GONE", "C", 104, "sac"),
-    ("well", 0.5, 9, "HEALTHY AGAIN", "C", 104, "face"),
+LABELS = [  # shot, start, end, text (*word* = highlighted), align, y, target key
+    ("hook", 0.5, 1.9, "*DROPLETS* FLY OUT", "C", 104, "spray"),
+    ("hook", 2.0, 3.6, "*TINY BITS* HANG IN AIR", "C", 104, "particles"),
+    ("inA", 0.45, 12, "A *VIRUS* LANDS", "C", 104, "virus"),
+    ("inA", 1.45, 12, "ITS *SPIKES* = KEYS", "C", 104, "spike"),
+    ("inA", 2.45, 12, "*ACE2* = THE LOCK", "C", 104, "ace2"),
+    ("inA", 3.5, 12, "IT BREAKS *IN*!", "C", 104, "ace2"),
+    ("inA", 5.2, 12, "CELL MAKES *COPIES*", "C", 104, "copies"),
+    ("inA", 6.5, 12, "*SMELL* NERVE CELL", "C", 104, "nervecell"),
+    ("inA", 7.6, 12, "ITS HELPERS DIE...", "C", 104, "nervecell"),
+    ("inA", 8.6, 12, "...SO *NO SMELL*", "C", 104, "nosmell"),
+    ("inA", 10.2, 12, "*IMMUNE CELLS* ATTACK", "C", 104, "wbc"),
+    ("ache", 0.3, 3, "*BODY ACHES*", "C", 104, "shoulder"),
+    ("ache", 1.2, 3, "IMMUNE FIGHT = *SORE*", "C", 104, "muscle"),
+    ("ache", 2.1, 3, "+ *HEADACHE*", "C", 104, "head"),
+    ("inB", 0.4, 9, "*AIR SACS* IN LUNGS", "C", 104, "sac"),
+    ("inB", 1.4, 9, "*OXYGEN* TO BLOOD", "C", 104, "oxygen"),
+    ("inB", 3.9, 9, "*IMMUNE CELLS* FIGHT", "C", 104, "imm"),
+    ("inB", 5.2, 9, "*FLUID* LEAKS IN", "C", 104, "fluid"),
+    ("inB", 6.4, 9, "*LESS OXYGEN* GETS IN", "C", 104, "rbc"),
+    ("pill", 0.8, 1.7, "*IBUPROFEN* PILL", "C", 104, "pill"),
+    ("inC", 0.3, 9, "*ENZYME* = PAIN MAKER", "C", 104, "enzyme"),
+    ("inC", 1.2, 9, "SENDS *PAIN SIGNALS*", "C", 104, "signal"),
+    ("inC", 2.2, 9, "*MEDICINE* ARRIVES", "C", 104, "med"),
+    ("inC", 3.3, 9, "IT *JAMS* THE ENZYME", "C", 104, "block"),
+    ("inC", 4.4, 9, "*LESS PAIN* + FEVER", "C", 104, "nerve"),
+    ("inB2", 0.2, 9, "*ANTIBODIES* GRAB IT", "C", 104, "ab"),
+    ("inB2", 1.5, 9, "YOUR BODY *WINS*", "C", 104, "sac"),
+    ("well", 0.5, 9, "*HEALTHY AGAIN!*", "C", 104, "face"),
 ]
 TAGS = {"dive": [(0, "DAY 3")],
         "inA": [(0, "<< 3 DAYS EARLIER"), (3.0, ">> HOURS"), (6.0, ">> DAY 2"), (9.0, ">> DAY 3")],
         "back": [(0, "DAY 3")], "ache": [(0, "DAY 3")], "dive2": [(0, "DAY 3")],
         "inB": [(0, "LUNGS"), (2.4, ">> IF IT SPREADS")], "pill": [(0, "DAY 3")],
-        "inC": [(0, "SHOULDER"), (2.0, ">> MINUTES")], "inB2": [(0, ">> DAYS")], "well": [(0, ">> 1-2 WEEKS")]}
-TS = 2                                           # text scale
+        "inC": [(0, "ACHING MUSCLE"), (2.0, ">> MINUTES")], "inB2": [(0, ">> DAYS")], "well": [(0, ">> 1-2 WEEKS")]}
+TS = 1.5                                         # text scale: drawn at full output resolution, 6 output px per font pixel
+LETTER = 0.035                                   # typing speed (s per letter)
+HI = "ln"                                        # highlight colour (warm yellow)
+TEXTQ = []                                       # text queued for the 1080p pass: (x, y, s, col)
+
+
+def plain(s):
+    return s.replace("*", "")
+
+
+def letters(t0, s):
+    s = plain(s)
+    return [(t0 + 0.06 + i * LETTER, i) for i, ch in enumerate(s) if ch != " "]
 
 
 TITLE, TITLE_END = "COVID-19", 2.0              # big title on the opening cough (readable with the sound off)
@@ -115,25 +130,46 @@ def big_text(cv, s, y, scale=2, fg="white", bg="sky0"):
     return (x0 - 4, y - 4, x0 + big.shape[1] + 4, y + big.shape[0] + 2)
 
 
-def stext(cv, x, y, s, col="white", scale=TS):
-    """Text at scale x the pixel font."""
-    if not s:
-        return
-    tmp = Canvas(text_width(s) + 2, 9)
-    tmp.a[:] = 255
-    tmp.text(0, 0, s, col)
-    big = tmp.a.repeat(scale, 0).repeat(scale, 1)
-    h, w = big.shape
-    x, y = int(x), int(y)
-    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, W), min(y + h, H)
-    if x1 <= x0 or y1 <= y0:
-        return
-    sub = cv.a[y0:y1, x0:x1]; b = big[y0 - y:y1 - y, x0 - x:x1 - x]
-    sub[b != 255] = b[b != 255]
+def stext(cv, x, y, s, col="white", n=None):
+    """Queue text for the hi-res pass (1.5x the pixel font, crisp at 1080p). *word* is highlighted; n = letters shown."""
+    if n is None:
+        n = len(plain(s))
+    TEXTQ.append((x, y, s, col, n))
 
 
-def swidth(s, scale=TS):
-    return text_width(s) * scale
+def swidth(s):
+    return text_width(plain(s)) * TS
+
+
+def draw_textq(img, q):
+    """Stamp the queued text onto the 4x-upscaled RGB frame."""
+    k = int(4 * TS)
+    for x, y, s, col, n in q:
+        p = plain(s)[:n]
+        if not p:
+            continue
+        tmp = Canvas(text_width(p) + 2, 8)
+        tmp.a[:] = 255
+        cx, on, i = 0, False, 0
+        for ch in s:
+            if ch == "*":
+                on = not on; continue
+            if i >= n:
+                break
+            if ch != " ":
+                tmp.text(cx, 0, ch, HI if on else col)
+            cx += 6; i += 1
+        big = tmp.a.repeat(k, 0).repeat(k, 1)
+        X, Y = int(round(x * 4)), int(round(y * 4))
+        h, w = big.shape
+        x0, y0, x1, y1 = max(X, 0), max(Y, 0), min(X + w, img.shape[1]), min(Y + h, img.shape[0])
+        if x1 <= x0 or y1 <= y0:
+            continue
+        b = big[y0 - Y:y1 - Y, x0 - X:x1 - X]
+        sub = img[y0:y1, x0:x1]
+        m = b != 255
+        sub[m] = RGB[b[m]]
+    return img
 
 
 def time_tag(cv, s):
@@ -141,37 +177,38 @@ def time_tag(cv, s):
     if not s:
         return None
     def tri(x0, d):
-        cv.poly([(x0, y), (x0 + 7 * d, y + 6.5), (x0, y + 13)], "white")
+        cv.poly([(x0, y + 1), (x0 + 5 * d, y + 5.5), (x0, y + 10)], "white")
     if s[:2] in (">>", "<<"):
         txt = s[2:].strip()
-        box = (x - 3, y - 3, x + 22 + swidth(txt) + 2, y + 16)
+        box = (x - 3, y - 3, x + 17 + swidth(txt) + 2, y + 13)
         cv.rect(*box, "sky0")
         if s.startswith(">>"):
-            tri(x, 1); tri(x + 7, 1)
+            tri(x, 1); tri(x + 5, 1)
         else:
-            tri(x + 7, -1); tri(x + 14, -1)
-        stext(cv, x + 21, y, txt, "white" if s.startswith(">>") else "spark")
+            tri(x + 5, -1); tri(x + 10, -1)
+        stext(cv, x + 16, y, txt, "white" if s.startswith(">>") else "spark")
     else:
-        box = (x - 3, y - 3, x + swidth(s) + 2, y + 16)
+        box = (x - 3, y - 3, x + swidth(s) + 2, y + 13)
         cv.rect(*box, "sky0")
         stext(cv, x, y, s)
     return box
 
 
 def label(cv, x, y, s, tx, ty, typed=None):
-    s_vis = s if typed is None else s[:typed]
     w = swidth(s)
-    cv.rect(x - 3, y - 3, x + w + 2, y + 16, "sky0")
-    stext(cv, x, y, s_vis)
-    if typed is not None and typed < len(s):
-        cx = x + swidth(s_vis) + 1
-        cv.rect(cx, y, cx + 8, y + 14, "white")
+    n = len(plain(s)) if typed is None else typed
+    cv.rect(x - 4, y - 4, x + w + 3, y + 14, "sky0")
+    cv.rect(x - 4, y + 14, x + w + 3, y + 15, "ln")                       # a warm underline
+    stext(cv, x, y, s, "white", n)
+    if typed is not None and typed < len(plain(s)):
+        cx = x + typed * 6 * TS + 1
+        cv.rect(cx, y, cx + 6, y + 11, "white")
     ax = min(max(tx, x), x + w)
-    ay = y + 16 if ty > y else y - 3
+    ay = y + 15 if ty > y else y - 4
     for o in (1, 2):
         cv.line(ax + o, ay + 1, tx + o, ty + 1, "sky0")
-    cv.line(ax, ay, tx, ty, "white"); cv.line(ax + 1, ay, tx + 1, ty, "white")
-    cv.rect(tx - 2, ty - 2, tx + 3, ty + 3, "sky0"); cv.rect(tx - 1, ty - 1, tx + 2, ty + 2, "white")
+    cv.line(ax, ay, tx, ty, "white")
+    cv.rect(tx - 2, ty - 2, tx + 3, ty + 3, "sky0"); cv.rect(tx - 1, ty - 1, tx + 2, ty + 2, "ln")
 
 
 def tag_for(shot, t):
@@ -195,9 +232,10 @@ def draw_labels(cv, shot, t, boxes, pts):
         tx, ty = pts[key]
         w = swidth(s)
         x = 16 if al == "L" else W - 16 - w if al == "R" else int(min(max(tx - w / 2, 16), W - 16 - w))
-        n = min(len(s), int((t - t0 - 0.06) / LETTER) + 1) if t - t0 >= 0.06 else 0
-        label(cv, x, y, s, int(tx), int(ty), typed=n if n < len(s) else None)
-        boxes.append((x - 3, y - 3, x + w + 2, y + 16))
+        L_ = len(plain(s))
+        n = min(L_, int((t - t0 - 0.06) / LETTER) + 1) if t - t0 >= 0.06 else 0
+        label(cv, int(x), y, s, int(tx), int(ty), typed=n if n < L_ else None)
+        boxes.append((int(x) - 4, y - 4, int(x) + w + 3, y + 15))
 
 
 # ------------------------------------------------------------------ the boy
@@ -316,24 +354,49 @@ def appear(name, t, delay=0.05):
     return ease((t - ZIN - delay) / 0.25) * ease((d - ZIN - t) / 0.15)
 
 
+ACHE_SPOTS = [  # (world point, when it starts to throb): aches spread over his body, then his head
+    ([-0.62, 1.34, 0.05], 0.2), ([0.62, 1.34, 0.05], 0.55), ([0.0, 1.15, -0.25], 0.9),
+    ([-0.30, 1.75, 0.38], 1.25), ([0.40, 1.80, 0.36], 1.5)]
+HEAD_SPOT = dict(q=[0.22, -0.42, 0.80])
+
+
+def throb(cv, x, y, t, a, big=1.0):
+    """Red pain rings pulsing on the beat."""
+    for k in range(2):
+        ph = ((t + k * BEAT / 2) % BEAT) / BEAT
+        r = (6 + ph * 30) * big
+        for j in range(40):
+            an = 2 * math.pi * j / 40
+            if (j + int(t * 15)) % 4 and a > 0:
+                px_, py_ = x + math.cos(an) * r, y + math.sin(an) * r * 0.6
+                cv.rect(px_ - 1, py_ - 1, px_ + 2, py_ + 2, "sky0")
+                cv.rect(px_, py_, px_ + 2, py_ + 2, "fr1" if ph < 0.5 else "fr0")
+    p = 1 + 0.25 * math.sin(t * 2 * math.pi / BEAT)
+    cv.disc(x, y, 5 * big * p, "sky0"); cv.disc(x, y, 4 * big * p, "sr2"); cv.disc(x, y, 2 * big * p, "fr1")
+
+
 def f_tour(name, t):
-    z, F, Z = tour_zoom(name, t)
-    cv, prj, prjw, head, gr = boy(BOY, t, z, F, Z)
-    a = appear(name, t)
+    """BODY ACHES: he slumps and shivers; pain throbs in both shoulders, his back, his chest, then his head.
+    A magnifier shows the sore, inflamed muscle."""
+    cv, prj, prjw, head, gr = boy(BOY, t, 1.0, None, 1.0)
+    shiver(cv, gr, t)
     pts = {}
-    if name == "ache":
-        sp = prjw([-0.62, 1.34, 0.05])
-        if a > 0:
-            for k in range(3):
-                ph = ((t + k * BEAT / 3) % BEAT) / BEAT
-                r = 8 + ph * 40
-                for j in range(40):
-                    an = 2 * math.pi * j / 40
-                    if (j + int(t * 15)) % 3:
-                        px_, py_ = sp[0] + math.cos(an) * r, sp[1] + math.sin(an) * r * 0.6
-                        cv.rect(px_, py_, px_ + 2, py_ + 2, "fr0" if ph < 0.5 else "sr2")
-            lens(cv, 190, 214, int(46 * a) + 1, FL.muscle_inside(t), 135, 240, link=sp if a > 0.9 else None)
-        pts = {"shoulder": sp}
+    for k, (pw, t0) in enumerate(ACHE_SPOTS):
+        if t >= t0:
+            x, y = prjw(pw)
+            if 0 <= x < W and 0 <= y < H:
+                throb(cv, x, y, t - t0, 1, 1.0)
+            if k == 0:
+                pts["shoulder"] = (x, y)
+    hx, hy = Fc.screen_point(BOY, **HEAD_SPOT)
+    if t >= 2.0:
+        throb(cv, hx, hy, t - 2.0, 1, 0.8)
+    pts["head"] = (hx, hy)
+    a = ease((t - 1.0) / 0.3)
+    if a > 0:
+        sp = pts.get("shoulder", (60, 400))
+        lens(cv, 205, 380, int(44 * a) + 1, FL.muscle_inside(t), 135, 240, link=(sp[0] + 4, sp[1]) if a > 0.9 else None)
+        pts["muscle"] = (205, 380 - 30)
     return cv, pts
 
 
@@ -491,11 +554,15 @@ def film_frame(T, boxes):
             td = TRANS.get(name, 0)
             if td and t < td and i > 0:
                 pn, ps, pd = SHOTS[i - 1]
+                k = len(TEXTQ)
                 a = dissolve(shot_frame(pn, pd - 1 / DRAW_FPS, []), a, ease(t / td))
+                del TEXTQ[k:]
             if i == len(SHOTS) - 1:
                 end = d - LOOP_FRAMES / FPS
                 if t >= end:
+                    k = len(TEXTQ)
                     a = dissolve(a, shot_frame("hook", 0.0, []), (t - end) / (LOOP_FRAMES / FPS))
+                    del TEXTQ[k:]
             return a, name
 
 
@@ -664,13 +731,12 @@ def sfx(mix, ev):
     for k, (x0, t0, ci) in enumerate(Sx.IMM):
         mix.add("sfx", T0 + t0, S.blip(60 + k * 2, 0.06, 0.5), gain_db=-15, pan=(x0 - 135) / 200)
     # the tour
-    for n_ in TOUR:
-        mix.add("sfx", START[n_], S.zoom_whoosh(ZIN, True, 711 + len(n_)), gain_db=-11)
-        mix.add("sfx", START[n_] + SHOT_DUR[n_] - ZIN, S.zoom_whoosh(ZIN, False, 721 + len(n_)), gain_db=-13)
+    for k, (pw, t0) in enumerate(ACHE_SPOTS + [(None, 2.0)]):          # a dull thud as each ache lights up
+        mix.add("sfx", START["ache"] + t0, S.thump(0.3, 70 - k * 3, 36), gain_db=-11, pan=(-0.4, 0.4, 0, -0.2, 0.2, 0)[k])
     mix.add("sfx", START["back"] + 0.1, voice("sniff_puzzled"), gain_db=-5)       # he can't smell a thing
-    for b in range(3):
-        mix.add("sfx", START["ache"] + ZIN + b * BEAT, heartbeat(), gain_db=-14)
-    mix.add("sfx", START["ache"] + ZIN + 0.2, voice("wince"), gain_db=-11, duck=0.3)   # a sore muscle: a short wince
+    for b in range(5):
+        mix.add("sfx", START["ache"] + b * BEAT, heartbeat(), gain_db=-15)
+    mix.add("sfx", START["ache"] + 0.35, voice("wince"), gain_db=-11, duck=0.3)   # a sore muscle: a short wince
     # inB: breathing, then wet bubbling as fluid rises, antibodies clicking on
     T0 = START["inB"]
     for k in range(int(SHOT_DUR["inB"] / Lg.BREATH)):
@@ -785,15 +851,18 @@ def render():
         if T >= DUR - LOOP_FRAMES / FPS:
             Td = T
         if Td != last:
+            TEXTQ.clear()
             a, name = film_frame(Td, boxes)
             assert a.max() < len(RGB)
-            img = RGB[a].repeat(4, 0).repeat(4, 1)
+            img = draw_textq(RGB[a].repeat(4, 0).repeat(4, 1), TEXTQ)
             last = Td
         ff.stdin.write(img.tobytes())
         if f == 0:
             Image.fromarray(img).save(os.path.join(OUT, "frame0.png"))
     ff.stdin.close(); ff.wait()
-    Image.fromarray(RGB[shot_frame("inA", 2.8, [])].repeat(4, 0).repeat(4, 1)).save(os.path.join(OUT, "cover.png"))
+    TEXTQ.clear()
+    a = shot_frame("inA", 2.8, [])
+    Image.fromarray(draw_textq(RGB[a].repeat(4, 0).repeat(4, 1), TEXTQ)).save(os.path.join(OUT, "cover.png"))
     json.dump({"fps": FPS, "dur": DUR, "boxes": boxes, "events": ev, "palette_ok": True,
                "shots": [(n_, s, d) for n_, s, d in SHOTS]}, open(os.path.join(OUT, NAME + ".json"), "w"))
     print("wrote", mp4)
@@ -802,7 +871,11 @@ def render():
 def contact(path, times):
     from PIL import Image
     prerender()
-    ims = [RGB[film_frame(T, [])[0]] for T in times]
+    ims = []
+    for T in times:
+        TEXTQ.clear()
+        a = film_frame(T, [])[0]
+        ims.append(draw_textq(RGB[a].repeat(4, 0).repeat(4, 1), TEXTQ)[::2, ::2])
     rows = [np.hstack(ims[i:i + 6]) for i in range(0, len(ims), 6)]
     w = max(r.shape[1] for r in rows)
     rows = [np.pad(r, ((0, 0), (0, w - r.shape[1]), (0, 0))) for r in rows]
@@ -811,7 +884,7 @@ def contact(path, times):
 
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "sheet":
-        contact(sys.argv[2], [1.0, 2.0, 3.3, 4.4, START["dive2"] + 0.9]
+        contact(sys.argv[2], [1.0, 2.5, 3.3, 4.4, START["dive2"] + 0.9]
                 + [START["inA"] + x for x in (0.5, 1.6, 2.7, 5.4, 6.8, 9.0, 10.8)]
                 + [START[n] + 1.5 for n in TOUR] + [START["inB"] + x for x in (0.8, 1.7, 4.3, 5.6, 6.8)]
                 + [START["pill"] + x for x in (0.3, 1.0, 1.5, 1.9, 3.0, 3.4)] + [START["inC"] + x for x in (0.6, 1.6, 2.6, 3.6, 4.8, 5.8)]

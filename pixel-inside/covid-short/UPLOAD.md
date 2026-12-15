@@ -5,7 +5,8 @@ Frame 0 is the boy mid-cough under a big "COVID-19" title; it passes the sound-o
 The last frames dissolve back into frame 0, so it loops cleanly.
 Story: cough -> inside the nose (spike, ACE2, no smell) -> aches -> lungs (fluid, less oxygen) -> he takes an
 ibuprofen pill -> inside his shoulder the medicine blocks the pain enzyme -> antibodies clear the virus -> healthy again.
-All labels and time tags are drawn at 2x the pixel font (the title at 3x), so they read easily on a phone.
+Labels are short phrases with one highlighted key word ("ITS SPIKES = KEYS", "ACE2 = THE LOCK", "IT JAMS THE ENZYME"),
+drawn at 1.5x the pixel font straight onto the 1080p frame, so they are crisp and readable without crowding the picture.
 
 ## Title (pick one; hashtags in the title gave about +5% in the Shorts study, see ../LEARNINGS.md)
 1. What COVID-19 Does Inside Your Body #shorts #science #covid
@@ -43,7 +44,7 @@ how does ibuprofen work, how painkillers work, covid recovery
 Category: Education
 
 ## Facts on screen and where they come from
-The labels are one or two words; the animation carries the explanation.
+Each label is a short phrase with one highlighted word; the animation carries the explanation.
 
 | On screen | Source |
 |---|---|
@@ -53,7 +54,7 @@ The labels are one or two words; the animation carries the explanation.
 | Symptoms a few days after infection ("<< 3 days earlier" -> "day 3") | CDC: symptoms 2-14 days after exposure; median about 3-4 days with Omicron |
 | In the smell lining, ACE2 is on the support cells, not the smell nerve cells; damage to support cells stops smell working for a while | Harvard Medical School / Science Advances 2020 |
 | Immune cells arrive; the lining becomes inflamed | standard immunology |
-| Cough, muscle or body aches | CDC "Symptoms of COVID-19" |
+| BODY ACHES (both shoulders, back, chest), + HEADACHE: muscle or body aches and headache are common COVID symptoms; the soreness comes from the immune response | CDC "Symptoms of COVID-19"; ZOE (headache a top symptom) |
 | "If it spreads": in the lungs' air sacs, inflammation and fluid can build up, so less oxygen gets into the blood | NIH NHLBI; NIH (ARDS in severe cases) |
 | IBUPROFEN: over-the-counter pain and fever relievers (acetaminophen or ibuprofen) can ease symptoms | CDC "Treatment Options for COVID-19" |
 | ENZYME, PAIN SIGNALS, BLOCKED, LESS PAIN: NSAIDs such as ibuprofen block the COX enzyme, so fewer prostaglandins are made, the messengers behind pain, fever and swelling | Merck Manual (NSAIDs) |
