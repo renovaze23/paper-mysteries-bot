@@ -183,8 +183,7 @@ def blood(cv, T, pts, sw):
             b = ox * ph
             dark, body, hi = (("ti0", "vo0", "sr0") if b < 0.3 else ("vo0", "sr0", "sr1") if b < 0.6 else ("vo0", "sr2", "sr3"))
             cv.disc(x, y, 4.2, dark); cv.disc(x - 0.4, y - 0.4, 3.4, body); cv.disc(x - 1, y - 1, 1.2, hi)
-            if i == 0 and 0.75 < ph < 0.83:
-                pts["rbc"] = (x, y)
+    pts["rbc"] = ring_pt(0, math.pi * 0.5 + 0.8 * 2 * math.pi * 0.95, T, 12.5 + 3 * sw)   # a fixed spot on the capillary
 
 
 INF = [(0, 3.6, 2.9), (0, 4.4, 0.6), (1, 3.9, 2.4), (1, 4.8, 0.2), (2, 4.1, 3.9), (2, 3.8, 5.3), (3, 4.6, 5.8), (4, 4.6, 3.5)]

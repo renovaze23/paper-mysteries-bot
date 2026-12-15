@@ -87,6 +87,24 @@ TAGS = {"hook": [(0, "DAY 3")], "dive": [(0, "DAY 3")],
         "inB": [(0, "LUNGS"), (2.4, ">> IF IT SPREADS"), (7.6, ">> DAYS TO WEEKS")]}
 
 
+TITLE, TITLE_END = "COVID-19", 2.0              # big title on the opening cough (readable with the sound off)
+
+
+def big_text(cv, s, y, scale=2, fg="white", bg="sky0"):
+    """Text drawn at scale x the font size, centred, on a dark box."""
+    w = text_width(s)
+    tmp = Canvas(w + 2, 10)
+    tmp.a[:] = 255
+    tmp.text(1, 1, s, fg)
+    big = tmp.a.repeat(scale, 0).repeat(scale, 1)
+    x0 = int((W - big.shape[1]) / 2)
+    cv.rect(x0 - 4, y - 4, x0 + big.shape[1] + 4, y + big.shape[0] + 2, bg)
+    sub = cv.a[y:y + big.shape[0], x0:x0 + big.shape[1]]
+    m = big != 255
+    sub[m] = big[m]
+    return (x0 - 4, y - 4, x0 + big.shape[1] + 4, y + big.shape[0] + 2)
+
+
 def tag_for(shot, t):
     s = ""
     for t0, v in TAGS.get(shot, []):
@@ -129,7 +147,7 @@ def boy(state, t, z, F, Z, drip=False):
     return Fc.render_zoom(job[0], t, job[1], job[2], job[3], drip=drip)
 
 
-COUGH_AT = (0.02, 0.32)                         # the hook opens mid-cough (frame 0 is the most dramatic moment)
+COUGH_AT = (0.013, 0.32)                        # the hook opens mid-cough (frame 0 is the most dramatic moment)
 PRE = 0.15                                      # the droplet cloud is already this many seconds out at frame 0
 
 
@@ -229,7 +247,7 @@ def appear(name, t, delay=0.05):
     return ease((t - ZIN - delay) / 0.25) * ease((d - ZIN - t) / 0.15)
 
 
-TOUR_COUGH = (1.0, 1.44, 1.88)
+TOUR_COUGH = (1.0, 1.465, 1.922, 2.397)          # measured onsets of cough_fit.mp3
 
 
 def f_tour(name, t):
@@ -298,6 +316,8 @@ def shot_frame(name, t, boxes):
     elif name == "inB":
         cv, pts = Lg.section(t)
     time_tag(cv, tag_for(name, t))
+    if name == "hook" and t < TITLE_END:
+        boxes.append(big_text(cv, TITLE, 47))
     draw_labels(cv, name, t, boxes, pts)
     return cv.a
 
@@ -420,10 +440,10 @@ def score(mix):
     mix.add("music", T0 + 2.4, S.pad([62, 65, 69], 5.2, bright=700), gain_db=-15, verb=0.4)
     A_, D_, E_ = [45, 49, 52], [50, 54, 57], [40, 44, 47]
     T1 = T0 + 7.8
-    bar_groove(mix, T1, [A_, A_, D_, E_, A_], kick_every=1, hats=True, gain=0, bright=5000, snare=True)
+    bar_groove(mix, T1, [A_, A_, D_, E_], kick_every=1, hats=True, gain=0, bright=5000, snare=True)
     mix.add("music", T1, S.pad([69, 73, 76], 3.0), gain_db=-12, verb=0.4)
     note_seq(mix, T1 + 0.3, [(76, 1), (81, 1), (85, 2), (83, 1), (81, 1), (81, 2)], S.lead, gain_db=-9, verb=0.35)
-    mix.add("music", DUR - 0.75, S.riser(0.75, seed=37), gain_db=-8)
+    mix.add("music", DUR - 0.75, S.riser(0.75, seed=37), gain_db=-2)
 
 
 def sfx(mix, ev):
@@ -436,7 +456,7 @@ def sfx(mix, ev):
     mix.add("sfx", 0.1, hiss(1.2, 761), gain_db=-15)
     mix.add("sfx", 1.25, voice("groan"), gain_db=-6)
     mix.add("sfx", 2.3, voice("sigh"), gain_db=-9)
-    mix.add("sfx", DUR - 0.62, voice("inhale_cough"), gain_db=-5)            # the loop: he breathes in... and coughs at frame 0
+    mix.add("sfx", DUR - 0.22, voice("inhale_cough"), gain_db=4)            # the loop: he breathes in... and coughs at frame 0
     for nm in ("dive",):
         mix.add("sfx", START[nm], S.zoom_whoosh(1.0, True, 703), gain_db=-8)
         hit("gulp", START[nm] + 0.95, S.thump(0.35, 90, 38), gain_db=-6, duck=0.6)
@@ -476,7 +496,7 @@ def sfx(mix, ev):
         mix.add("sfx", START[n_], S.zoom_whoosh(ZIN, True, 711 + len(n_)), gain_db=-11)
         mix.add("sfx", START[n_] + SHOT_DUR[n_] - ZIN, S.zoom_whoosh(ZIN, False, 721 + len(n_)), gain_db=-13)
     mix.add("sfx", START["back"] + 0.1, voice("sniff_puzzled"), gain_db=-5)       # he can't smell a thing
-    mix.add("sfx", START["cough"] + TOUR_COUGH[0] - 0.08, voice("cough_fit"), gain_db=-2, duck=0.6)
+    mix.add("sfx", START["cough"] + TOUR_COUGH[0] - 0.094, voice("cough_fit"), gain_db=-2, duck=0.6)
     for tc in TOUR_COUGH:
         ev.append(("cough", START["cough"] + tc))
     for b in range(3):
@@ -488,6 +508,8 @@ def sfx(mix, ev):
     for k in range(int(SHOT_DUR["inB"] / Lg.BREATH) + 1):
         tb = T0 + k * Lg.BREATH
         wet = 4.6 < k * Lg.BREATH < 8.6
+        if tb + 1.1 > DUR - 0.5:
+            break                                       # leave the last moment to his breath in, for the loop
         mix.add("sfx", tb, breath_snd(1.1, True, 780 + k), gain_db=-12)
         mix.add("sfx", tb + 1.2, breath_snd(1.1, False, 790 + k), gain_db=-13)
         if wet:
@@ -499,7 +521,7 @@ def sfx(mix, ev):
         mix.add("sfx", T0 + 7.8 + k * 0.08, S.blip(84 + (k % 5) * 2, 0.025), gain_db=-17, pan=0.4 - 0.06 * k)
     for k in range(8):
         mix.add("sfx", T0 + 9.0 + k * 0.12, S.blip(72 + k * 2, 0.05, 0.5), gain_db=-17, verb=0.3)
-    mix.add("sfx", DUR - 0.5, S.zoom_whoosh(0.5, True, 238), gain_db=-10)
+    mix.add("sfx", DUR - 0.5, S.zoom_whoosh(0.5, True, 238), gain_db=-18)
     prev = ""
     for name, s, d in SHOTS:
         for t0, v in TAGS.get(name, []):
@@ -540,6 +562,8 @@ def soundtrack(path):
     x = S.peak_eq(x, 200, 3.6, 0.8)
     F = S.secs(0.03)
     x[:F] *= np.linspace(0, 1, F)[:, None]
+    E = S.secs(0.35)                                        # swell into the loop: the end builds into the cough at frame 0
+    x[-E:] *= np.linspace(0.4, 1.0, E)[:, None] ** 1.5
     I, tp, lra = S.master(x, path, ceiling=-2.2)
     return ev, (I, tp, lra)
 
