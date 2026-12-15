@@ -128,7 +128,7 @@ def boy(state, t, z, F, Z, drip=False):
     return Fc.render_zoom(job[0], t, job[1], job[2], job[3], drip=drip)
 
 
-COUGH_AT = (1.8, 2.35)                          # the hook: two hard coughs
+COUGH_AT = (1.8, 2.12)                          # the hook: two hard coughs
 
 
 def mouth_spray(cv, u, seed, n=160, reach=170):
@@ -231,7 +231,7 @@ def appear(name, t, delay=0.05):
     return ease((t - ZIN - delay) / 0.25) * ease((d - ZIN - t) / 0.15)
 
 
-TOUR_COUGH = (1.0, 1.5, 2.0)
+TOUR_COUGH = (1.0, 1.44, 1.88)
 
 
 def f_tour(name, t):
@@ -353,6 +353,23 @@ stereo, cough, sniff, heartbeat, beep, hiss, note_seq, bar_groove, inhale = (
 Am, F_, Cm_, G, Em, Dm, E, D = FL.Am, FL.F_, FL.Cm_, FL.G, FL.Em, FL.Dm, FL.E, FL.D
 
 
+VOICE = os.path.join(HERE, "voice")      # the boy's own sounds (generated sound effects, see voice/README.md)
+_VC = {}
+
+
+def voice(name, peak_db=-1.0):
+    """One of the boy's sounds, decoded to the mix rate, stereo, peak-normalised."""
+    if name not in _VC:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(VOICE, name + ".mp3"), "-f", "f32le", "-ac", "2",
+                              "-ar", str(S.SR), "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
+        x = x - x.mean(0)
+        n = min(len(x), S.secs(0.01))
+        x[:n] *= np.linspace(0, 1, n)[:, None]; x[-n:] *= np.linspace(1, 0, n)[:, None]
+        _VC[name] = x / (np.abs(x).max() + 1e-9) * 10 ** (peak_db / 20)
+    return _VC[name]
+
+
 def breath_snd(dur, up, seed):
     """A breath in (up) or out: soft noise through a moving bandpass."""
     n = S.secs(dur); u = np.linspace(0, 1, n)
@@ -414,11 +431,14 @@ def score(mix):
 def sfx(mix, ev):
     def hit(name, t, x, **kw):
         ev.append((name, t)); mix.add("sfx", t, x, **kw)
-    mix.add("sfx", 0.15, sniff(731), gain_db=-10)
-    mix.add("sfx", 0.95, inhale(0.8), gain_db=-7)
-    for k, c in enumerate(COUGH_AT):
-        hit("cough", c, cough(760 + k), gain_db=-2, duck=1.0)
-    mix.add("sfx", COUGH_AT[0] + 0.1, hiss(1.2, 761), gain_db=-13)
+    # the boy: a weak sigh, a sharp breath in, two dry coughs, then a tired groan as he sags
+    mix.add("sfx", 0.05, voice("sigh"), gain_db=-9)
+    mix.add("sfx", COUGH_AT[0] - 0.62, voice("inhale_cough"), gain_db=-6)
+    mix.add("sfx", COUGH_AT[0] - 0.02, voice("cough_dry"), gain_db=-1, duck=1.0)
+    for c in COUGH_AT:
+        ev.append(("cough", c))
+    mix.add("sfx", COUGH_AT[0] + 0.1, hiss(1.2, 761), gain_db=-15)
+    mix.add("sfx", 2.95, voice("groan"), gain_db=-6)
     for nm in ("dive",):
         mix.add("sfx", START[nm], S.zoom_whoosh(1.0, True, 703), gain_db=-8)
         hit("gulp", START[nm] + 0.95, S.thump(0.35, 90, 38), gain_db=-6, duck=0.6)
@@ -457,10 +477,14 @@ def sfx(mix, ev):
     for n_ in TOUR:
         mix.add("sfx", START[n_], S.zoom_whoosh(ZIN, True, 711 + len(n_)), gain_db=-11)
         mix.add("sfx", START[n_] + SHOT_DUR[n_] - ZIN, S.zoom_whoosh(ZIN, False, 721 + len(n_)), gain_db=-13)
-    for k, tc in enumerate(TOUR_COUGH):
-        hit("cough", START["cough"] + tc, cough(750 + k), gain_db=-5, duck=0.5)
+    mix.add("sfx", START["back"] + 0.1, voice("sniff_puzzled"), gain_db=-5)       # he can't smell a thing
+    mix.add("sfx", START["cough"] + TOUR_COUGH[0] - 0.08, voice("cough_fit"), gain_db=-2, duck=0.6)
+    for tc in TOUR_COUGH:
+        ev.append(("cough", START["cough"] + tc))
     for b in range(3):
-        mix.add("sfx", START["ache"] + ZIN + b * BEAT, heartbeat(), gain_db=-12)
+        mix.add("sfx", START["ache"] + ZIN + b * BEAT, heartbeat(), gain_db=-14)
+    mix.add("sfx", START["ache"] + ZIN + 0.15, voice("groan"), gain_db=-4, duck=0.4)
+    mix.add("sfx", START["ache"] + 2.3, voice("sigh"), gain_db=-8)
     # inB: breathing, then wet bubbling as fluid rises, antibodies clicking on
     T0 = START["inB"]
     for k in range(int(SHOT_DUR["inB"] / Lg.BREATH) + 1):
@@ -469,7 +493,8 @@ def sfx(mix, ev):
         mix.add("sfx", tb, breath_snd(1.1, True, 780 + k), gain_db=-12)
         mix.add("sfx", tb + 1.2, breath_snd(1.1, False, 790 + k), gain_db=-13)
         if wet:
-            mix.add("sfx", tb + 0.3, S.bubbles(1.6, seed=800 + k), gain_db=-13)
+            mix.add("sfx", tb + 0.3, S.bubbles(1.6, seed=800 + k), gain_db=-15)
+    mix.add("sfx", T0 + 4.5, voice("breath_labored"), gain_db=-7)               # short of breath while the sacs flood
     for k in range(len(Lg.VIR)):
         mix.add("sfx", T0 + Lg.VIR[k][0] + 1.4, S.pop(60 + k, 50, 0.06), gain_db=-15)
     for k in range(14):
