@@ -25,20 +25,26 @@ def face_png(path, n=1024):
     im.alpha_composite(soft.filter(ImageFilter.GaussianBlur(14)))
     d = ImageDraw.Draw(im)
     for sx in (-1, 1):
-        cx, cy = P(0.19 * sx, 0.05)
-        w, h = 74, 34
-        d.chord([cx - w, cy - h, cx + w, cy + h], 180, 360, fill=(246, 240, 234, 255))   # sclera (upper half)
+        cx, cy = P(0.205 * sx, 0.04)
+        k = 1.45                                                                           # feature scale
+        w, h = 74 * k, 34 * k
+        d.chord([cx - w, cy - h, cx + w, cy + h], 180, 360, fill=(246, 240, 234, 255))   # sclera
         d.chord([cx - w, cy - h * 0.5, cx + w, cy + h * 0.6], 0, 180, fill=(246, 240, 234, 255))
-        d.ellipse([cx - 30, cy - 32, cx + 30, cy + 28], fill=(70, 110, 70, 255))           # green iris
-        d.ellipse([cx - 15, cy - 17, cx + 15, cy + 13], fill=(18, 18, 20, 255))
-        d.ellipse([cx + 4, cy - 20, cx + 16, cy - 8], fill=(255, 255, 255, 235))
-        d.arc([cx - w - 4, cy - h - 6, cx + w + 4, cy + h + 4], 195, 345, fill=(45, 28, 22, 255), width=13)
-        d.arc([cx - w, cy - h * 0.5, cx + w, cy + h * 0.7], 30, 150, fill=(170, 110, 90, 180), width=5)
-        bx, by = P(0.19 * sx, 0.185)                                                       # brows
-        d.polygon([(bx - 82 * sx, by + 6), (bx + 74 * sx, by - 14 * 1), (bx + 70 * sx, by + 8),
-                   (bx - 80 * sx, by + 24)], fill=(150, 66, 30, 255))
-    x0, y0 = P(-0.11, -0.20); x1, _ = P(0.12, -0.20)                                       # mouth
-    d.line([(x0, y0 + 4), ((x0 + x1) / 2, y0 + 8), (x1, y0 - 6)], fill=(120, 55, 50, 255), width=12, joint="curve")
+        d.ellipse([cx - 30 * k, cy - 32 * k, cx + 30 * k, cy + 28 * k], fill=(70, 110, 70, 255))   # green iris
+        d.ellipse([cx - 22 * k, cy - 24 * k, cx + 22 * k, cy + 20 * k], outline=(50, 85, 50, 255), width=6)
+        d.ellipse([cx - 15 * k, cy - 17 * k, cx + 15 * k, cy + 13 * k], fill=(18, 18, 20, 255))
+        d.ellipse([cx + 4 * k, cy - 20 * k, cx + 16 * k, cy - 8 * k], fill=(255, 255, 255, 235))
+        d.arc([cx - w - 6, cy - h - 8, cx + w + 6, cy + h + 6], 195, 345, fill=(45, 28, 22, 255), width=17)
+        d.arc([cx - w, cy - h * 0.5, cx + w, cy + h * 0.7], 30, 150, fill=(170, 110, 90, 180), width=7)
+        bx, by = P(0.205 * sx, 0.215)                                                      # brows
+        d.polygon([(bx - 112 * sx, by + 8), (bx + 100 * sx, by - 20), (bx + 96 * sx, by + 12),
+                   (bx - 110 * sx, by + 34)], fill=(150, 66, 30, 255))
+    nx, ny = P(0.0, -0.10)                                                                  # nose hint
+    d.arc([nx - 40, ny - 30, nx + 40, ny + 22], 20, 160, fill=(170, 100, 80, 160), width=8)
+    x0, y0 = P(-0.16, -0.25); x1, _ = P(0.17, -0.25)                                       # mouth
+    d.line([(x0, y0 + 4), ((x0 + x1) / 2, y0 + 12), (x1, y0 - 10)], fill=(120, 55, 50, 255), width=16, joint="curve")
+    lx, ly = P(0.0, -0.31)
+    d.arc([lx - 70, ly - 20, lx + 70, ly + 14], 20, 160, fill=(190, 120, 100, 120), width=8)
     random.seed(3)
     for _ in range(18):                                                                    # faint freckles
         fx = random.uniform(-0.16, 0.16); fz = random.uniform(-0.08, 0.0)
@@ -187,18 +193,16 @@ def build_kid(pose):
 
     for sx, key in ((-1, "arm_l"), (1, "arm_r")):
         sh = empty(f"shoulder{sx}", (0.262 * sx, 0, 1.40)); attach(sh, root)
-        box(f"upper{sx}", (0.262 * sx, 0, 1.26), (0.125, 0.135, 0.29), hood, 0.03, parent=sh)
+        box(f"sleeve{sx}", (0.262 * sx, 0, 1.135), (0.125, 0.135, 0.54), hood, 0.03, parent=sh)
         el = empty(f"elbow{sx}", (0.262 * sx, 0, 1.11)); attach(el, sh)
-        box(f"fore{sx}", (0.262 * sx, 0, 0.99), (0.118, 0.128, 0.24), hood, 0.028, parent=el)
-        box(f"cuff{sx}", (0.262 * sx, 0, 0.865), (0.122, 0.132, 0.04), rib, 0.012, parent=el)
+        box(f"cuff{sx}", (0.262 * sx, 0, 0.865), (0.13, 0.14, 0.04), rib, 0.012, parent=el)
         box(f"hand{sx}", (0.262 * sx, 0, 0.79), (0.085, 0.10, 0.11), skin, 0.022, parent=el)
         sh.rotation_euler = (pose.get(key, 0), pose.get(key + "_out", 0) * -sx, 0)
         el.rotation_euler = (pose.get(key + "_elbow", 0), 0, 0)
     for sx, key in ((-1, "leg_l"), (1, "leg_r")):
         hp = empty(f"hip{sx}", (0.095 * sx, 0, 0.88)); attach(hp, root)
-        box(f"thigh{sx}", (0.095 * sx, 0, 0.69), (0.165, 0.185, 0.38), jean, 0.025, parent=hp)
+        box(f"jleg{sx}", (0.095 * sx, 0, 0.50), (0.165, 0.185, 0.78), jean, 0.025, parent=hp)
         kn = empty(f"knee{sx}", (0.095 * sx, 0, 0.50)); attach(kn, hp)
-        box(f"shin{sx}", (0.095 * sx, 0, 0.30), (0.158, 0.178, 0.40), jean, 0.025, parent=kn)
         box(f"shoe{sx}", (0.095 * sx, -0.035, 0.065), (0.13, 0.29, 0.085), leather, 0.03, parent=kn)
         box(f"sole{sx}", (0.095 * sx, -0.035, 0.016), (0.136, 0.30, 0.032), rubber, 0.012, parent=kn)
         box(f"stripe{sx}", (0.095 * sx + 0.066 * sx, -0.02, 0.07), (0.004, 0.14, 0.03), accent, 0.0, parent=kn)
@@ -429,7 +433,7 @@ def camera(loc, target, lens=40, fstop=2.8):
     return co
 
 POSE = dict(yaw=0.18, nod=0.04, arm_l=0.12, arm_r=-0.10, arm_l_out=0.06, arm_r_out=0.06,
-            arm_l_elbow=0.15, arm_r_elbow=0.1, leg_l=-0.08, leg_r=0.10, leg_l_knee=0.05, turn=0.12)
+            leg_l=-0.08, leg_r=0.10, turn=0.12)
 
 if __name__ == "__main__":
     pct = int(sys.argv[1]) if len(sys.argv) > 1 else 100
