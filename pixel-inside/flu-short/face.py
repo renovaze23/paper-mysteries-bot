@@ -89,7 +89,7 @@ def rot(yaw, pitch, roll):
 # ------------------------------------------------------------------ the head
 SKIN, LIP, EYE, HAIR, BEARD, BROW, SWEAT, GLASS, SWEATER, BLANKET, BACK = range(11)
 EYES = [np.array([s * 0.27, -0.10, 0.50]) for s in (-1, 1)]
-ER = 0.15
+ER = 0.185
 
 
 class Head:
@@ -121,9 +121,9 @@ class Head:
         d = smin(d, ell(q, [0, -0.55, 0.36], [0.50, 0.30, 0.33]), 0.12)            # forehead
         d = ssub(d, ell(m, [0.40, 0.30, 0.47], [0.11, 0.09, 0.05]), 0.06)          # gaunt hollows under the cheekbones
         d = ssub(d, ell(m, [0.62, -0.26, 0.30], [0.08, 0.10, 0.04]), 0.06)         # temples
-        d = smin(d, ell(m, [0.27, 0.035, 0.585], [0.11, 0.035, 0.05]), 0.03)       # puffy bags under the eyes
+        d = smin(d, ell(m, [0.27, 0.065, 0.60], [0.12, 0.032, 0.05]), 0.03)       # puffy bags under the eyes
         # eye sockets
-        d = ssub(d, ell(m, [0.27, -0.10, 0.63], [0.15, 0.095, 0.10]), 0.05)
+        d = ssub(d, ell(m, [0.27, -0.10, 0.64], [0.185, 0.135, 0.115]), 0.05)
         # nose
         d = smin(d, cone(q, [0, -0.24, 0.62], [0, 0.18, 0.86], 0.055, 0.085), 0.06)
         d = smin(d, sph(q, [0, 0.21, 0.85], 0.085), 0.05)
@@ -158,8 +158,8 @@ class Head:
             rr = np.linalg.norm(q - c, axis=1)
             shell = np.abs(rr - ER - 0.012) - 0.016
             dx = x - c[0]
-            top = c[1] - 0.020 + 1.5 * dx * dx + self.lid * 0.11              # heavy, drooping upper lid
-            low = c[1] + 0.068 - 1.4 * dx * dx
+            top = c[1] - 0.080 + 1.2 * dx * dx + self.lid * 0.17              # heavy, drooping upper lid
+            low = c[1] + 0.092 - 1.15 * dx * dx
             front = c[2] + 0.02 - z
             upper = np.maximum(np.maximum(shell, y - top), front)
             lower = np.maximum(np.maximum(shell, low - y), front)
@@ -314,12 +314,12 @@ def shade_frame(head, t):
         flat[fl] = redish[lvl5[fl]]
     for c in EYES:                                                               # sore red eyelid rims, dark rings
         rr = np.linalg.norm(q - c, axis=1)
-        rim = sk & (rr < ER + 0.05) & (np.abs(y - (c[1] + 0.07)) < 0.025) & (z > c[2])
+        rim = sk & (rr < ER + 0.05) & (np.abs(y - (c[1] + 0.092)) < 0.022) & (z > c[2])
         flat[rim] = red[np.minimum(lvl5[rim] + 1, 4)]
         dr = np.linalg.norm((q - (c + [0, 0.12, 0.08])) * [1, 2.2, 1], axis=1)
         ring = sk & (dr < 0.15) & (dith < 0.1 - dr * 2.5)
         flat[ring] = np.array([C["pk1"], C["pk2"], C["pk2"], C["pk3"], C["pk3"]], np.uint8)[lvl5[ring]]
-        crease = sk & (np.abs(rr - ER - 0.045) < 0.008) & (y < c[1] - 0.03) & (z > c[2] + 0.02) & (np.abs(x - c[0]) < 0.13)
+        crease = sk & (np.abs(rr - ER - 0.045) < 0.008) & (y < c[1] - 0.03) & (z > c[2] + 0.02) & (np.abs(x - c[0]) < 0.15)
         flat[crease] = np.array([C["pk0"], C["pk1"], C["pk1"], C["pk2"], C["pk3"]], np.uint8)[lvl5[crease]]
     # two-day stubble on the jaw, chin and upper lip
     stub_zone = sk & (((y > 0.30) & (np.abs(x) > 0.16)) | (y > 0.62) | ((y > 0.40) & (y < 0.47) & (np.abs(x) < 0.16))) & (y < 1.0) & (z > -0.3)
@@ -363,9 +363,10 @@ def shade_frame(head, t):
     for c in EYES:
         mm = em & (np.linalg.norm(q - c, axis=1) < ER + 0.01)
         dirn = (q[mm] - c) / ER
-        ang = np.arccos(np.clip(dirn @ head.gaze, -1, 1))
+        g = 0.55 * head.gaze + 0.45 * np.array([-np.sign(c[0]) * 0.05, 0.06, 1.0])   # half to camera, half ahead, slight convergence
+        g = g / np.linalg.norm(g)
+        ang = np.arccos(np.clip(dirn @ g, -1, 1))
         col = flat[mm].copy()
-        g = head.gaze
         u1 = np.cross(g, [0, 1.0, 0]); u1 /= np.linalg.norm(u1); u2 = np.cross(g, u1)
         around = np.arctan2(dirn @ u2, dirn @ u1)                                # angle round the iris
         below = (dirn @ u2) > 0.0                                                # lower half of the iris (y down)
@@ -391,13 +392,13 @@ def shade_frame(head, t):
         hl[idx_[np.arccos(np.clip(dirn @ hl_dir, -1, 1)) < 0.16]] = True        # catch-light from the lamp
         flat[hl] = C["bs5"]
     # closed eyes: a dark lash seam, and squeezed wrinkles at the outer corners for the sneeze
-    if head.lid > 0.3:
+    if head.lid > 0.8:
         for c in EYES:
             dx = x - c[0]
-            seam = c[1] + 0.062 - 1.1 * dx * dx
-            lm = sk & (np.abs(dx) < 0.14) & (np.abs(y - seam) < 0.011) & (z > c[2] + 0.04)
+            seam = c[1] + 0.082 - 1.0 * dx * dx
+            lm = sk & (np.abs(dx) < 0.16) & (np.abs(y - seam) < 0.011) & (z > c[2] + 0.04)
             flat[lm] = C["sk0"]
-            lm2 = sk & (np.abs(dx) < 0.12) & (np.abs(y - seam + 0.02) < 0.008) & (z > c[2] + 0.04)
+            lm2 = sk & (np.abs(dx) < 0.14) & (np.abs(y - seam + 0.02) < 0.008) & (z > c[2] + 0.04)
             flat[lm2] = np.array([C["pk1"], C["pk1"], C["pk2"], C["pk2"], C["pk3"]], np.uint8)[lvl5[lm2]]
             if head.sneeze:
                 side = np.sign(c[0])
