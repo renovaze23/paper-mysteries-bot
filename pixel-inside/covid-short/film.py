@@ -123,7 +123,7 @@ def zoom_job(state, z, F, Z):
     return (state, round(z, 4), F, Z)
 
 
-def boy(state, t, z, F, Z, drip=True):
+def boy(state, t, z, F, Z, drip=False):
     job = zoom_job(state, z, F, Z)
     return Fc.render_zoom(job[0], t, job[1], job[2], job[3], drip=drip)
 
@@ -133,7 +133,7 @@ COUGH_AT = (1.8, 2.35)                          # the hook: two hard coughs
 
 def mouth_spray(cv, u, seed, n=160, reach=170):
     rnd = random.Random(seed)
-    ox, oy = Fc.screen_point("sneeze", q=[0.1, 0.55, 0.85])
+    ox, oy = Fc.screen_point("ccough", q=[0.1, 0.55, 0.85])
     for k in range(n):
         an = rnd.uniform(-0.7, 0.9); vv = rnd.uniform(15, reach) * (1 - math.exp(-u * 3.5))
         x, y = ox + math.cos(an) * vv + 12 * u, oy + math.sin(an) * vv * 0.8 + 20 * u * u * (k % 3)
@@ -147,16 +147,16 @@ def f_hook(t, boxes):
     if t < 0.9 or t >= 3.0:
         state = BOY
     elif t < c1:
-        state = "pre"
+        state = "cpre"
     elif c1 + 0.25 <= t < c2:
-        state = "pre"
+        state = "cpre"
     else:
-        state = "sneeze"
+        state = "ccough"
     cv, prj, prjw, head, gr = boy(state, t, 1.0, None, 1.0)
     pts = {"spray": (190, 300)}
     if state == BOY:
         shiver(cv, gr, t)
-    if state == "pre" and t < c1:
+    if state == "cpre" and t < c1:
         cv.a[:] = np.roll(cv.a, -int((t - 0.9) / 0.3), axis=0)
     for k, c in enumerate(COUGH_AT):
         u = t - c
@@ -324,7 +324,7 @@ def film_frame(T, boxes):
 
 
 def zoom_jobs():
-    jobs = {zoom_job(s, 1.0, None, 1.0) for s in (BOY, "pre", "sneeze")}
+    jobs = {zoom_job(s, 1.0, None, 1.0) for s in (BOY, "cpre", "ccough")}
     F = focus(NOSTRIL)
     for i in range(DIVE_N):
         jobs.add(zoom_job(BOY, DIVE_Z ** (i / (DIVE_N - 1)), F, DIVE_Z))

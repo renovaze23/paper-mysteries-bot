@@ -87,13 +87,14 @@ def rot(yaw, pitch, roll):
 
 
 # ------------------------------------------------------------------ the head
-SKIN, LIP, EYE, HAIR, BEARD, BROW, SWEAT, GLASS, SWEATER, BLANKET, BACK = range(11)
+SKIN, LIP, EYE, HAIR, BEARD, BROW, SWEAT, GLASS, SWEATER, BLANKET, BACK, MASK = range(12)
 EYES = [np.array([s * 0.27, -0.10, 0.50]) for s in (-1, 1)]
 ER = 0.185
 
 
 class Head:
-    def __init__(self, yaw=0.32, pitch=0.10, roll=0.06, lid=0.0, sneeze=False, mouth=0.0, thermo=True):
+    def __init__(self, yaw=0.32, pitch=0.10, roll=0.06, lid=0.0, sneeze=False, mouth=0.0, thermo=True, look="flu"):
+        self.look = look
         self.R = rot(yaw, pitch, roll)
         self.lid, self.sneeze, self.mouth, self.thermo = lid, sneeze, mouth, thermo
         self.gaze = self.local(np.array([[0.0, 0.10, 1.0]]))[0]; self.gaze /= np.linalg.norm(self.gaze)
@@ -203,7 +204,14 @@ class Head:
         blanket -= 0.018 * np.sin(p[:, 0] * 11 + p[:, 1] * 3) + 0.010 * np.sin(p[:, 1] * 17 - p[:, 0] * 5)
         blanket = np.full(len(p), 1e3)                                                  # (no blanket: just the sweater)
         back = p[:, 2] + 1.6                                                              # a far plane
-        return [skin, lips, eyes, hair, beard, brow, sw, glass, sweater, blanket, back], q
+        mask = np.full(len(q), 1e3)
+        if self.look == "covid":                   # a blue surgical mask, pulled down under his chin
+            sh_ = np.abs(ell(q, [0, 0.70, 0.14], [0.52, 0.40, 0.55])) - 0.010
+            sh_ -= 0.003 * np.sin(y * 95)                                                 # the pleats
+            mask = np.maximum(np.maximum(sh_, 0.79 - y), np.maximum(y - 0.99, -z + 0.10))
+            loop = cap(m, [0.47, 0.82, 0.22], [0.76, 0.02, -0.04], 0.011)                 # ear loops
+            mask = np.minimum(mask, np.maximum(loop, -d - 0.005))
+        return [skin, lips, eyes, hair, beard, brow, sw, glass, sweater, blanket, back, mask], q
 
     def sdf(self, p, skip=None):
         g, _ = self.parts(p)
@@ -252,7 +260,9 @@ RAMP = {
     BROW: ["ru0", "ru1", "ru2", "ru3"], EYE: ["pk1", "wl0", "wl1", "wl2", "wl3"],
     SWEAT: ["pk2", "pk3", "ai1", "bs5"], GLASS: ["bs3", "ai1", "bs4", "bs5"],
     SWEATER: ["hd0", "hd1", "hd2", "hd3", "hd4"], BLANKET: ["sp1", "og0", "og1", "og2"], BACK: ["sk1"],
+    MASK: ["vg2", "vg3", "vg3", "vg4", "bp3"],
 }
+RAMP_PALE = ["pk0", "pk1", "ph07", "ph12", "ph15", "pk4"]                        # COVID: washed-out, greyish skin
 
 
 def shade_frame(head, t):
@@ -282,6 +292,8 @@ def shade_frame(head, t):
     L[sw] += 0.9 * spec[sw] ** 8
     gl = grp == GLASS
     L[gl] += 0.6 * spec[gl] ** 10
+    mk = grp == MASK
+    L[mk] += 0.05 * np.sin(y[mk] * 95 + 0.8) + 0.12                                 # pleats catching the light
     sweater = grp == SWEATER
     L[sweater] += 0.06 * np.sin(p[sweater, 0] * 60) + 0.04 * rnd[sweater]           # knit ribs
     bl = grp == BLANKET
@@ -291,7 +303,10 @@ def shade_frame(head, t):
     cv = Canvas(W, H)
     flat = cv.a.reshape(-1)
     dith = DITH.reshape(-1)
+    covid = head.look == "covid"
     for g, ramp in RAMP.items():
+        if covid and g == SKIN:
+            ramp = RAMP_PALE
         m = grp == g
         idx = np.array([C[c] for c in ramp], np.uint8)
         lvl = np.clip(np.floor(L * (len(ramp) - 1) + 0.5 + dith * (0.38 if g == SKIN else 0.55)), 0, len(ramp) - 1).astype(int)
@@ -306,19 +321,20 @@ def shade_frame(head, t):
     red = np.array([C[c] for c in ("sr0", "sr1", "sr2", "sr3", "pk5")], np.uint8)
     redish = np.array([C[c] for c in ("pk1", "sr1", "sr2", "sr3", "pk4")], np.uint8)
     dn = np.minimum(np.linalg.norm(q - [0, 0.21, 0.85], axis=1), np.linalg.norm(mirror(q) - [0.09, 0.27, 0.76], axis=1))
-    nose = sk & (dn < 0.11) & (dith < 0.40 - dn * 4.2)
+    nose = sk & (dn < 0.11) & (dith < (0.40 if not covid else 0.05) - dn * 4.2)
     flat[nose] = red[lvl5[nose]]
     for c in ([-0.36, 0.20, 0.5], [0.36, 0.20, 0.5]):
         dc = np.linalg.norm((q - c) * [1, 1.3, 1], axis=1)
-        fl = sk & (dc < 0.24) & (dith < 0.3 - dc * 2.2)
+        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.12) - dc * 2.2)
         flat[fl] = redish[lvl5[fl]]
     for c in EYES:                                                               # sore red eyelid rims, dark rings
         rr = np.linalg.norm(q - c, axis=1)
         rim = sk & (rr < ER + 0.05) & (np.abs(y - (c[1] + 0.092)) < 0.022) & (z > c[2])
         flat[rim] = red[np.minimum(lvl5[rim] + 1, 4)]
         dr = np.linalg.norm((q - (c + [0, 0.12, 0.08])) * [1, 2.2, 1], axis=1)
-        ring = sk & (dr < 0.15) & (dith < 0.1 - dr * 2.5)
-        flat[ring] = np.array([C["pk1"], C["pk2"], C["pk2"], C["pk3"], C["pk3"]], np.uint8)[lvl5[ring]]
+        ring = sk & (dr < 0.15) & (dith < (0.1 if not covid else 0.45) - dr * 2.5)
+        flat[ring] = np.array([C["pk1"], C["pk2"], C["pk2"], C["pk3"], C["pk3"]] if not covid else
+                              [C["cs0"], C["cs1"], C["cs1"], C["cs2"], C["ph09"]], np.uint8)[lvl5[ring]]
         crease = sk & (np.abs(rr - ER - 0.045) < 0.008) & (y < c[1] - 0.03) & (z > c[2] + 0.02) & (np.abs(x - c[0]) < 0.15)
         flat[crease] = np.array([C["pk0"], C["pk1"], C["pk1"], C["pk2"], C["pk3"]], np.uint8)[lvl5[crease]]
     # two-day stubble on the jaw, chin and upper lip
@@ -471,7 +487,9 @@ def background(cv, gr, t, tf=None):
 
 
 _CACHE = {}
-POSES = {"sick": dict(lid=0.0), "covid": dict(lid=0.0, thermo=False), "pre": dict(lid=0.45, pitch=-0.05, mouth=0.5, thermo=False),
+POSES = {"sick": dict(lid=0.0), "covid": dict(lid=0.38, thermo=False, look="covid"),
+         "cpre": dict(lid=0.5, pitch=-0.05, mouth=0.5, thermo=False, look="covid"),
+         "ccough": dict(lid=1.0, pitch=0.22, mouth=1.0, thermo=False, sneeze=True, look="covid"), "pre": dict(lid=0.45, pitch=-0.05, mouth=0.5, thermo=False),
          "sneeze": dict(lid=1.0, pitch=0.22, mouth=1.0, thermo=False, sneeze=True)}
 
 
