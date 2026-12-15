@@ -57,6 +57,23 @@ def ssub(base, cut, k):
     return base * (1 - h) - cut * h + k * h * (1 - h)
 
 
+def vnoise(p, seed=0):
+    """Smooth 3D value noise in [-1, 1]."""
+    i = np.floor(p).astype(np.int64); f = p - i
+    f = f * f * (3 - 2 * f)
+    def h(ix, iy, iz):
+        n = (ix * 73856093) ^ (iy * 19349663) ^ (iz * 83492791) ^ (seed * 2654435761)
+        n = (n ^ (n >> 13)) * 1274126177
+        return ((n ^ (n >> 16)) & 0xFFFF) / 32767.5 - 1.0
+    x0, y0, z0 = i[:, 0], i[:, 1], i[:, 2]
+    fx, fy, fz = f[:, 0], f[:, 1], f[:, 2]
+    def lerp(a, b, t):
+        return a + (b - a) * t
+    c00 = lerp(h(x0, y0, z0), h(x0 + 1, y0, z0), fx); c10 = lerp(h(x0, y0 + 1, z0), h(x0 + 1, y0 + 1, z0), fx)
+    c01 = lerp(h(x0, y0, z0 + 1), h(x0 + 1, y0, z0 + 1), fx); c11 = lerp(h(x0, y0 + 1, z0 + 1), h(x0 + 1, y0 + 1, z0 + 1), fx)
+    return lerp(lerp(c00, c10, fy), lerp(c01, c11, fy), fz)
+
+
 def mirror(p):
     q = p.copy(); q[:, 0] = np.abs(q[:, 0]); return q
 
@@ -94,13 +111,16 @@ class Head:
         ax = np.abs(x)
         # skull + face mass + jaw
         d = ell(q, [0, -0.15, -0.08], [0.75, 0.90, 0.88])
-        d = smin(d, ell(q, [0, 0.24, 0.16], [0.60, 0.66, 0.66]), 0.16)
-        d = smin(d, cap(m, [0.57, 0.26, -0.20], [0.0, 0.82, 0.40], 0.09), 0.14)   # jaw line
-        d = smin(d, ell(q, [0, 0.80, 0.44], [0.22, 0.15, 0.17]), 0.12)             # chin
+        d = smin(d, ell(q, [0, 0.24, 0.16], [0.57, 0.66, 0.66]), 0.16)
+        d = smin(d, cap(m, [0.54, 0.24, -0.20], [0.0, 0.83, 0.40], 0.08), 0.14)   # jaw line
+        d = smin(d, ell(q, [0, 0.80, 0.45], [0.19, 0.14, 0.17]), 0.09)             # chin
         d = smin(d, ell(m, [0.42, 0.05, 0.40], [0.21, 0.13, 0.17]), 0.08)          # cheekbones
         d = smin(d, ell(m, [0.25, -0.30, 0.56], [0.25, 0.09, 0.13]), 0.08)         # brow ridge
         d = smin(d, ell(m, [0.28, 0.32, 0.44], [0.21, 0.18, 0.17]), 0.10)          # cheeks
         d = smin(d, ell(q, [0, -0.55, 0.36], [0.50, 0.30, 0.33]), 0.12)            # forehead
+        d = ssub(d, ell(m, [0.40, 0.30, 0.47], [0.11, 0.09, 0.05]), 0.06)          # gaunt hollows under the cheekbones
+        d = ssub(d, ell(m, [0.62, -0.26, 0.30], [0.08, 0.10, 0.04]), 0.06)         # temples
+        d = smin(d, ell(m, [0.27, 0.035, 0.585], [0.11, 0.035, 0.05]), 0.03)       # puffy bags under the eyes
         # eye sockets
         d = ssub(d, ell(m, [0.27, -0.10, 0.63], [0.15, 0.095, 0.10]), 0.05)
         # nose
@@ -109,6 +129,8 @@ class Head:
         d = smin(d, ell(m, [0.09, 0.27, 0.76], [0.062, 0.055, 0.065]), 0.04)       # alae
         d = ssub(d, ell(m, [0.048, 0.315, 0.79], [0.028, 0.016, 0.05]), 0.015)      # nostrils
         d = ssub(d, ell(m, [0.17, 0.30, 0.74], [0.035, 0.07, 0.04]), 0.03)          # crease beside the nose
+        d = ssub(d, cap(m, [0.145, 0.30, 0.75], [0.22, 0.54, 0.63], 0.016), 0.03)  # nose-to-mouth folds
+        d = smin(d, cap(m, [0.026, 0.36, 0.80], [0.032, 0.465, 0.755], 0.011), 0.02)   # philtrum ridges
         # mouth: lips are their own material
         lips = smin(ell(q, [0, 0.495, 0.685], [0.18, 0.038, 0.07]), ell(q, [0, 0.562, 0.675], [0.155, 0.045, 0.07]), 0.02)
         lips = ssub(lips, ell(q, [0, 0.530, 0.76], [0.20, 0.010 + 0.05 * self.mouth, 0.12]), 0.008)
@@ -119,6 +141,7 @@ class Head:
         d = smin(d, ear, 0.04)
         # neck
         skin = smin(d, cap(p, [0, 0.50, -0.26], [0, 1.12, -0.36], 0.32), 0.14)          # the neck stays with the body
+        skin = smin(skin, ell(p, [0.0, 0.93, -0.03], [0.045, 0.06, 0.04]), 0.04)        # Adam's apple
         # eyeballs and lids
         eyes = np.minimum(sph(q, EYES[0], ER), sph(q, EYES[1], ER))
         for c in EYES:
@@ -143,7 +166,11 @@ class Head:
         hair = smin(hair, ell(q, [-0.10, -0.66, 0.36], [0.44, 0.12, 0.26]), 0.10)      # the quiff swept back
         hair = np.maximum(hair, y - lim - 0.03)
         hair += 0.045 * np.clip(1 - (lim - y) / 0.16, 0, 1)                         # thins out to the hairline
-        hair -= 0.009 * np.sin(x * 19 + z * 9 + 0.5) * np.sin(z * 11 + y * 5) + 0.004 * np.sin(x * 53 + z * 13)
+        near = hair < 0.12
+        if near.any():
+            qq = q[near]
+            clumps = vnoise(qq * [18, 7, 3], 1) * 0.026 + vnoise(qq * [45, 16, 6], 2) * 0.008
+            hair[near] -= clumps + 0.012
         # beard: trimmed close over the jaw and chin, sideburns up to the hair, a moustache
         beard = np.full(len(q), 1e3)
         # sweat beads on the forehead and temple
@@ -160,7 +187,8 @@ class Head:
         tq = np.stack([np.hypot(p[:, 0] + 0.08, (p[:, 2] + 0.30) * 1.0) - 0.42, (p[:, 1] - 1.28) * 1.5], 1)
         sweater = smin(sweater, np.linalg.norm(tq, axis=1) - 0.075, 0.05)                 # ribbed crew neck
         blanket = np.maximum(sweater - 0.075, 0.40 + 0.30 * np.clip(p[:, 1] - 1.4, 0, 2) - np.abs(p[:, 0]))
-        blanket = np.maximum(blanket, 1.34 - p[:, 1])
+        blanket = np.maximum(blanket, 1.34 - p[:, 1] - 0.06 * np.sin(p[:, 0] * 7))
+        blanket -= 0.018 * np.sin(p[:, 0] * 11 + p[:, 1] * 3) + 0.010 * np.sin(p[:, 1] * 17 - p[:, 0] * 5)
         back = p[:, 2] + 1.6                                                              # a far plane
         return [skin, lips, eyes, hair, beard, brow, sw, glass, sweater, blanket, back], q
 
@@ -220,6 +248,8 @@ def shade_frame(head, t):
     fill = np.clip(n @ FILL, 0, 1)
     spec = np.clip(n @ HALF, 0, 1)
     L = 0.04 + 0.86 * key + 0.14 * fill
+    rim = np.clip(1 - np.abs(n[:, 2]), 0, 1) ** 3 * np.clip(n[:, 0] * 0.8 - n[:, 1] * 0.3, 0, 1) * sh
+    L += 0.45 * rim
     L *= 0.45 + 0.55 * ao
     rnd = np.random.default_rng(3).random(H * W) - 0.5
     x, y, z = q[:, 0], q[:, 1], q[:, 2]
@@ -234,7 +264,7 @@ def shade_frame(head, t):
     L[br] += 0.15 * np.sin(x[br] * 140 + y[br] * 80)
     sk = grp == SKIN
     L[sk] += 0.16 * spec[sk] ** 34 * sh[sk]                                     # a sweaty sheen
-    L[sk] += 0.025 * rnd[sk]
+    L[sk] += 0.025 * rnd[sk] + 0.03 * vnoise(q[sk] * 60, 5)                    # skin texture
     sw = grp == SWEAT
     L[sw] += 0.9 * spec[sw] ** 8
     gl = grp == GLASS
@@ -251,14 +281,19 @@ def shade_frame(head, t):
     for g, ramp in RAMP.items():
         m = grp == g
         idx = np.array([C[c] for c in ramp], np.uint8)
-        lvl = np.clip(np.floor(L * (len(ramp) - 1) + 0.5 + dith * (0.45 if g == SKIN else 0.6)), 0, len(ramp) - 1).astype(int)
+        lvl = np.clip(np.floor(L * (len(ramp) - 1) + 0.5 + dith * (0.38 if g == SKIN else 0.55)), 0, len(ramp) - 1).astype(int)
         flat[m] = idx[lvl[m]]
+    # cool, mauve shadows on the window side of the skin
+    cool = sk & (key < 0.10) & (fill > 0.35) & (L < 0.30) & (ao > 0.6)
+    cramp = np.array([C[c] for c in ("cs0", "cs1", "cs1", "cs2")], np.uint8)
+    cl = np.clip(np.floor(L * 7 + 0.5 + dith * 0.6), 0, 3).astype(int)
+    # (cool shadows left off: on this palette they read as bruises)
     # ---- sick colouring
     lvl5 = np.clip(np.floor(L * 4 + 0.5 + dith * 0.6), 0, 4).astype(int)
     red = np.array([C[c] for c in ("sr0", "sr1", "sr2", "sr3", "pk5")], np.uint8)
     redish = np.array([C[c] for c in ("pk1", "sr1", "sr2", "sr3", "pk4")], np.uint8)
     dn = np.minimum(np.linalg.norm(q - [0, 0.21, 0.85], axis=1), np.linalg.norm(mirror(q) - [0.09, 0.27, 0.76], axis=1))
-    nose = sk & (dn < 0.12) & (dith < 0.45 - dn * 3.8)
+    nose = sk & (dn < 0.11) & (dith < 0.40 - dn * 4.2)
     flat[nose] = red[lvl5[nose]]
     for c in ([-0.36, 0.20, 0.5], [0.36, 0.20, 0.5]):
         dc = np.linalg.norm((q - c) * [1, 1.3, 1], axis=1)
@@ -273,6 +308,17 @@ def shade_frame(head, t):
         flat[ring] = np.array([C["pk1"], C["pk2"], C["pk2"], C["pk3"], C["pk3"]], np.uint8)[lvl5[ring]]
         crease = sk & (np.abs(rr - ER - 0.045) < 0.008) & (y < c[1] - 0.03) & (z > c[2] + 0.02) & (np.abs(x - c[0]) < 0.13)
         flat[crease] = np.array([C["pk0"], C["pk1"], C["pk1"], C["pk2"], C["pk3"]], np.uint8)[lvl5[crease]]
+    # two-day stubble on the jaw, chin and upper lip
+    stub_zone = sk & (((y > 0.30) & (np.abs(x) > 0.16)) | (y > 0.62) | ((y > 0.40) & (y < 0.47) & (np.abs(x) < 0.16))) & (y < 1.0) & (z > -0.3)
+    stub_zone &= ~((np.abs(x) < 0.2) & (y > 0.47) & (y < 0.6))
+    grain = (vnoise(q * 260, 9) > 0.55) & (dith < 0.2)
+    st = stub_zone & grain
+    flat[st] = np.array([C[c] for c in ("pk0", "pk1", "pk2", "pk2", "pk3")], np.uint8)[lvl5[st]]
+    # worry lines across the forehead
+    for k, yl in enumerate((-0.44, -0.495)):
+        span = 0.13 - k * 0.03
+        wl = sk & (np.abs(x) < span) & (np.abs(y - yl + 0.9 * x * x - 0.015 * np.sin(x * 30)) < 0.005) & (z > 0.4) & (dith < 0.3 - 2 * np.abs(x))
+        flat[wl] = np.array([C[c] for c in ("pk1", "pk2", "pk2", "pk3", "pk4")], np.uint8)[lvl5[wl]]
     # ---- eyebrows: ginger, thick at the inner end which is raised (miserable)
     axq = np.abs(x)
     u = np.clip((axq - 0.06) / 0.38, 0, 1)
@@ -323,7 +369,7 @@ def shade_frame(head, t):
     f2[lash] = C["sk0"]; f2[lash2 & (g2 == SKIN) & (DITH < 0.2)] = C["pk0"]
     below = np.zeros_like(e2); below[1:] = e2[:-1]
     f2[below & (g2 == SKIN)] = C["sr2"]
-    tl = bl & (((((p[:, 0] * 3.2) % 1.0) > 0.62) & (((p[:, 0] * 3.2) % 1.0) < 0.67)) | ((((p[:, 1] * 3.2 + 0.3) % 1.0) > 0.62) & (((p[:, 1] * 3.2 + 0.3) % 1.0) < 0.67)))
+    tl = bl & (((((p[:, 0] * 3.2) % 1.0) > 0.63) & (((p[:, 0] * 3.2) % 1.0) < 0.655)) | ((((p[:, 1] * 3.2 + 0.3) % 1.0) > 0.63) & (((p[:, 1] * 3.2 + 0.3) % 1.0) < 0.655)))
     flat[tl] = C["vo1"]                                                          # thin red tartan lines
     # thermometer mercury
     if head.thermo:
