@@ -364,8 +364,14 @@ def animate():
                 e.rotation_euler = (rot0.x + ax[0] * sp * tau, rot0.y + ax[1] * sp * tau, rot0.z + ax[2] * sp * tau)
             e.keyframe_insert("location", frame=f); e.keyframe_insert("rotation_euler", frame=f)
 
+_LAST = {"flat": None}
+
 def ground_handler(scene, depsgraph=None):
     f = scene.frame_current + scene.frame_subframe
+    flat = f < TL - 1                     # nothing moves before the landing: write once, then skip
+    if flat and _LAST["flat"]:
+        return
+    _LAST["flat"] = flat
     for d in DEFORM:
         co = d["co"]; wx = co[:, 0] + d["loc"][0]; wy = co[:, 1] + d["loc"][1]
         new = co.copy(); new[:, 2] = co[:, 2] + wz_np(wx, wy, f)
