@@ -28,7 +28,7 @@ FACE_DIR = os.path.join(OUT, "face")
 KID_Y = 0.35
 TL = 366            # landing frame
 TR = 446            # rebound / launch frame
-G2 = 4.2            # floaty gravity for the airborne part (m/s^2)
+G2 = 1.6            # floaty slow-motion gravity for the airborne part (m/s^2)
 random.seed(21)
 
 # ------------------------------------------------------------------ curves
@@ -150,7 +150,7 @@ def build_world():
     y = -6.0; k = 0
     while y < 6.0:
         s = S.box(f"slab{k}", (0, y + 0.75, 0.04), (1.5, 1.48, 0.1), cc, 0.006)
-        group([s], f"g_slab{k}", spin=2.0)
+        group([s], f"g_slab{k}", spin=2.0, v=3.2)
         y += 1.5; k += 1
     curb = R.concrete("curb", (0.42, 0.41, 0.39))
     asph = S.mat("asphalt", (0.035, 0.035, 0.038), rough=0.85, noise=0.35, bump=0.7, scale=40)
@@ -255,8 +255,8 @@ def kid_pose(f):
     # --- G/H: launched
     if f > TR:
         tau = (f - TR) / FPS
-        p["z"] += 9.0 * tau - 0.5 * G2 * tau * tau
-        p["lean"] += -0.35 * tau
+        p["z"] += 6.5 * tau - 0.5 * G2 * tau * tau
+        p["lean"] += -0.12 * tau
         p["roll"] += 0.12 * math.sin(tau * 2.1)
         fl = ss(TR, TR + 6, f)
         p["arm_l_out"] = 0.06 + fl * (2.4 + 0.45 * math.sin(t * 14)); p["arm_r_out"] = 0.06 + fl * (2.4 + 0.45 * math.sin(t * 14 + 1.7))
@@ -398,12 +398,12 @@ def cameras():
     shots = [
         ("camA", 1, 108, 36, 2.4), ("camB", 109, 168, 45, 2.0), ("camC", 169, 252, 50, 2.0),
         ("camD", 253, 312, 42, 2.2), ("camE", 313, 384, 26, 4.0), ("camF", 385, 444, 28, 4.0),
-        ("camG", 445, 516, 22, 8.0), ("camH", 517, N, 20, 11.0)]
+        ("camG", 445, 516, 24, 8.0), ("camH", 517, N, 26, 4.0)]
     cams = {}
     for name, f0, f1, lens, fs in shots:
         co = make_cam(name, lens, fs); cams[name] = co
         m = sc.timeline_markers.new(name, frame=f0); m.camera = co
-        if name in ("camA", "camB", "camC", "camD", "camF"):
+        if name in ("camA", "camC", "camD", "camF"):
             co.data.dof.focus_object = head
         for f in range(f0 - 1, f1 + 2):
             u = (f - f0) / max(1, f1 - f0)
@@ -411,7 +411,7 @@ def cameras():
             if name == "camA":
                 loc = Vector((0.62 - 0.1 * u, -3.4 + 0.35 * u, 1.45)); tgt = Vector((0.05, 0.5, 1.42))
             elif name == "camB":
-                loc = Vector((-0.50 + 0.18 * u, 1.30 - 0.30 * u, 1.74)); tgt = Vector((1.0, -0.6, 2.02))
+                loc = Vector((0.25 + 0.1 * u, 1.45 - 0.3 * u, 2.05)); tgt = Vector((1.0, -0.6, 2.0))
             elif name == "camC":
                 loc = Vector((0.80 - 0.08 * u, -0.78 + 0.12 * u, 1.68)); tgt = Vector((0.03, KID_Y, 1.70))
             elif name == "camD":
@@ -422,13 +422,16 @@ def cameras():
                 loc = Vector((1.7 - 0.2 * u, -3.3 + 0.3 * u, 1.05)); tgt = Vector((0.0, 1.2, 0.85))
             elif name == "camG":
                 kz = kid_pose(f)["z"]
-                loc = Vector((3.2, -10.5, 0.9)); tgt = Vector((0.2, 3.0, 2.0 + 0.55 * kz))
+                loc = Vector((2.6, -7.0, 0.9 + 0.35 * kz)); tgt = Vector((0.1, 1.5, 1.6 + 0.85 * kz))
             else:
                 kz = kid_pose(f)["z"]
-                loc = Vector((3.6, -12.5 - 1.0 * u, 1.0)); tgt = Vector((0.3, 4.0, 2.4 + 0.5 * kz))
+                loc = Vector((1.3 + 0.2 * u, -3.0 - 0.3 * u, kz + 0.5)); tgt = Vector((0.0, KID_Y + 1.5, kz + 1.6))
             aim(co, loc + Vector((jx, jy, jz)), tgt + Vector((jx, jy, jz)) * 0.5)
             co.keyframe_insert("location", frame=f); co.keyframe_insert("rotation_euler", frame=f)
+            if name == "camB":
+                co.data.dof.focus_distance = (Vector(loc) - Vector((1.0, -0.6, 2.05))).length
             if name in ("camE", "camG", "camH"):
+                loc = Vector(loc)
                 co.data.dof.focus_distance = (Vector(loc) - Vector((0, KID_Y, 1.4 + kid_pose(f)["z"]))).length
                 co.data.dof.keyframe_insert("focus_distance", frame=f)
     sc.camera = cams["camA"]
