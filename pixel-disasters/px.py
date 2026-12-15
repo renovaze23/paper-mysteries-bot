@@ -44,6 +44,20 @@ _PAL = [
     # rust and funnel buff (Titanic)
     ("ru0", 0x3B1A12), ("ru1", 0x6E2F1A), ("ru2", 0xA4522A), ("ru3", 0xD98A4A),
     ("bf0", 0x7A5426), ("bf1", 0xC98F3E), ("bf2", 0xF0BE62),
+    # body tissue and mucus (Pixel Inside)
+    ("ti0", 0x3A0F2A), ("ti1", 0x6E1F3F), ("ti2", 0xA8345A), ("ti3", 0xE06A7F), ("ti4", 0xFFB3B8),
+    ("mu0", 0x7E8A3A), ("mu1", 0xC2CC6C), ("mu2", 0xE8EDA6),
+    # warm skin and a hoodie (Pixel Inside's people)
+    ("sn0", 0x3A1C1A), ("sn1", 0x77392C), ("sn2", 0xB0654A), ("sn3", 0xDE9670), ("sn4", 0xF6BE96), ("sn5", 0xFFE0C4),
+    ("hd0", 0x1B3236), ("hd1", 0x2C5452), ("hd2", 0x437E72), ("hd3", 0x6FB096),
+    # post-impressionist brush colours: cobalt/prussian blues, ochres, viridian greens
+    ("vg0", 0x0F1E3D), ("vg1", 0x1F3F86), ("vg2", 0x3466B0), ("vg3", 0x6E9AD0), ("vg4", 0xA9C8E8),
+    ("og0", 0x9C6A1E), ("og1", 0xD4A23A), ("og2", 0xF0D070),
+    ("gn0", 0x3E6B4E), ("gn1", 0x79A37A), ("gn2", 0xB8D09A),
+    # realistic people and rooms (Pixel Inside): muted skin, beige walls, a red for sore noses
+    ("pk0", 0x3E2622), ("pk1", 0x7A4B3E), ("pk2", 0xB07A62), ("pk3", 0xD8A385), ("pk4", 0xF0CBAE),
+    ("wl0", 0x8F8572), ("wl1", 0xB5AA94), ("wl2", 0xD2C8B2), ("wl3", 0xE6DECB), ("hd4", 0xA9D2BF),
+    ("rd0", 0x7A2E2E), ("rd1", 0xB5493F), ("rd2", 0xD9725F), ("rd3", 0xEFA08A),
 ]
 C = {n: i for i, (n, _) in enumerate(_PAL)}
 RGB = np.array([[(v >> 16) & 255, (v >> 8) & 255, v & 255] for _, v in _PAL], np.uint8)
