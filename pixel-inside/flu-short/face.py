@@ -7,7 +7,7 @@ occlusion and a sweaty specular sheen, then put into colour ramps with a light o
 
 render(state, t) -> (canvas, pts).  state: "sick" | "pre" | "sneeze".
 """
-import math, random
+import math, os, random
 import numpy as np
 from px import Canvas, C, BAYER
 
@@ -440,10 +440,14 @@ def shade_frame(head, t):
     return cv, gr
 
 
-def background(cv, gr, t):
-    """An out-of-focus bedroom at night: cool window light on the left, a warm lamp glow on the right."""
+def background(cv, gr, t, tf=None):
+    """An out-of-focus bedroom at night: cool window light on the left, a warm lamp glow on the right.
+    tf = (z, c0x, c0y, fx, fy): the zoom transform, so the room zooms with him."""
     bg = gr == BACK
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    if tf is not None:
+        z, c0x, c0y, fx, fy = tf
+        xx = fx + (xx - c0x) / z; yy = fy + (yy - c0y) / z
     warm = np.clip((xx - 60) / 210 + 0.2 * np.sin(yy / 90), 0, 1)
     lvl = warm * 3 + DITH * 1.2
     cols = np.array([C[c] for c in ("sk2", "sk3", "gl0", "gl1")], np.uint8)
@@ -453,7 +457,7 @@ def background(cv, gr, t):
     win = bg & (xx > 6) & (xx < 70) & (yy > 40) & (yy < 190)
     cv.a[win & (DITH < 0.3)] = C["sk1"]; cv.a[win & (DITH >= 0.3)] = C["vg1"]
     rnd = random.Random(4)
-    for k in range(30):
+    for k in range(30 if tf is None or tf[0] < 1.02 else 0):
         rx_, ry_ = rnd.uniform(8, 68), (rnd.uniform(40, 190) + t * 70) % 150 + 40
         for j in range(5):
             yi, xi = int(ry_ + j), int(rx_)
@@ -504,6 +508,81 @@ def render(state="sick", t=0.0):
     pts = {"face": proj(head, [-0.3, -0.9, 0.3]), "thermo": proj(head, [0.62, 0.76, 1.05]),
            "nose": proj(head, [0, 0.24, 0.92])}
     return cv, pts
+
+
+# ------------------------------------------------------------------ the zooming camera
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "cache")
+TARGET = (135.0, 292.0)                      # where the focus point ends up on screen at full zoom
+
+
+def cam(z, F, Z):
+    """Camera for zoom z (1..Z) towards focus F (screen point at zoom 1): returns (S, CX, CY, c0x, c0y)."""
+    k = 0.0 if Z <= 1 else (z - 1) / (Z - 1)
+    c0x = F[0] + (TARGET[0] - F[0]) * k; c0y = F[1] + (TARGET[1] - F[1]) * k
+    return S0 * z, c0x + (CX0 - F[0]) * z, c0y + (CY0 - F[1]) * z, c0x, c0y
+
+
+S0, CX0, CY0 = S, CX, CY
+
+
+def zoom_key(state, z, F, Z):
+    return f"{state}_{z:.4f}_{F[0]:.1f}_{F[1]:.1f}_{Z:.3f}"
+
+
+def zoom_base(args):
+    """Ray-march one zoomed frame (cached on disk). args = (state, z, F, Z)."""
+    global S, CX, CY
+    state, z, F, Z = args
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    path = os.path.join(CACHE_DIR, zoom_key(state, z, F, Z) + ".npz")
+    if os.path.exists(path):
+        d = np.load(path); return d["a"], d["g"]
+    S, CX, CY = cam(z, F, Z)[:3]
+    try:
+        head = Head(**POSES[state])
+        cv, gr = shade_frame(head, 0.3)
+    finally:
+        S, CX, CY = S0, CX0, CY0
+    np.savez_compressed(path, a=cv.a, g=gr)
+    return cv.a, gr
+
+
+_HEADS = {}
+
+
+def render_zoom(state, t, z, F, Z, drip=True):
+    """A frame of him at zoom z towards F, with the room and the runny nose. Returns (canvas, prj):
+    prj(q) maps a point on his head (head coordinates) to the screen; prjw(p) does the same for body points."""
+    a, gr = zoom_base((state, z, F, Z))
+    if state not in _HEADS:
+        _HEADS[state] = Head(**POSES[state])
+    head = _HEADS[state]
+    Sz, cx, cy, c0x, c0y = cam(z, F, Z)
+    cv = Canvas(W, H); cv.a[:] = a
+    background(cv, gr, t, (z, c0x, c0y, F[0], F[1]))
+
+    def prj(q):
+        w = head.world(q); return cx + w[0] * Sz, cy + w[1] * Sz
+
+    def prjw(p):
+        return cx + p[0] * Sz, cy + p[1] * Sz
+    if drip and state != "sneeze":
+        nx, ny = prj([-0.055, 0.35, 0.82])
+        L = (2 + 7 * ((t * 0.55) % 1.0)) * z
+        r = max(1.0, z * 0.7)
+        for k in range(int(L)):
+            cv.disc(nx + 0.5 * z, ny + k, r * 0.8, "mu1")
+        cv.disc(nx + 0.5 * z, ny + L, 2 * z, "mu1"); cv.disc(nx - 0.3 * z, ny + L - z, 0.8 * z, "mu2")
+    return cv, prj, prjw, head, gr
+
+
+def screen_point(state, q=None, p=None):
+    """Where a head point (q) or body point (p) is on screen at zoom 1."""
+    if state not in _HEADS:
+        _HEADS[state] = Head(**POSES[state])
+    head = _HEADS[state]
+    w = head.world(q) if q is not None else np.asarray(p, float)
+    return (CX0 + w[0] * S0, CY0 + w[1] * S0)
 
 
 if __name__ == "__main__":

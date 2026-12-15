@@ -106,7 +106,7 @@ def lining(cv, y0, t, cw=26, ch=74, x_off=0.0, infected=None, mucus=True, cilia=
         top = y0 - (4 * inf if inf > 0.6 else 0)
         cv.rect(x, top, x + cw, y0 + ch, "ti0")
         cv.rect(x + 1, top + 1, x + cw - 1, y0 + ch, "ti2" if inf < 0.5 else "ti1")
-        cv.rect(x + 1, top + 1, x + 3, y0 + ch, "ti3")
+        cv.rect(x + 1, top + 1, x + 4, y0 + ch, "ti3"); cv.rect(x + 1, top + 1, x + 2, y0 + ch, "ti4")
         cv.disc(x + cw / 2, y0 + ch * 0.68, cw * 0.27, "ti0"); cv.disc(x + cw / 2, y0 + ch * 0.68, cw * 0.2, "ti1")
         cv.px(x + cw / 2 - 2, y0 + ch * 0.68 - 2, "ti3")
         if inf > 0:
@@ -132,10 +132,13 @@ def lining(cv, y0, t, cw=26, ch=74, x_off=0.0, infected=None, mucus=True, cilia=
 def tissue_bg(cv, y0=0, y1=H, seed=2):
     A.bands(cv, y0, y1, ["ti1", "ti0", "ti0", "ti1"], seam=4)
     rnd = random.Random(seed)
-    for _ in range(26):                                         # far cells, out of focus
-        x, y, r = rnd.uniform(0, W), rnd.uniform(y0, y1), rnd.uniform(6, 16)
-        cv.disc(x, y, r, "ti1")
-        cv.disc(x - r * 0.3, y - r * 0.3, r * 0.4, "vo0")
+    for _ in range(34):                                         # far cells, out of focus, lit from above-left
+        x, y, r = rnd.uniform(0, W), rnd.uniform(y0, y1), rnd.uniform(7, 18)
+        cv.disc(x + 1, y + 2, r, "sk0")
+        cv.disc(x, y, r, "ti2")
+        cv.disc(x + r * 0.15, y + r * 0.15, r * 0.8, "ti1")
+        cv.disc(x - r * 0.3, y - r * 0.3, r * 0.45, "ti3")
+        cv.disc(x - r * 0.4, y - r * 0.4, max(1, r * 0.18), "ti4")
 
 
 # ------------------------------------------------------------------ inside his nose: one cell, turned into a factory
@@ -360,7 +363,7 @@ def dock(t):
         dent = 70 * pull * math.exp(-((x - 135) / 34) ** 2)
         top = SURF + dent * 0.0
         cv.rect(x, top, x + 1, H, "ti2")
-        cv.px(x, top, "ti0"); cv.px(x, top + 1, "ti3")
+        cv.px(x, top, "ti0"); cv.rect(x, top + 1, x + 1, top + 4, "ti4"); cv.rect(x, top + 4, x + 1, top + 9, "ti3")
     for x in range(14, W, 30):
         if abs(x - 134) < 8:
             continue
@@ -393,6 +396,11 @@ def factory(t):
     cx, cy = 135, 280
     pts = [(cx + math.cos(a) * 120, cy + math.sin(a) * 170) for a in np.linspace(0, 2 * math.pi, 44)[:-1]]
     A.outline_poly(cv, pts, "ti2", "ti0")
+    Y, X_ = np.mgrid[0:H, 0:W]
+    inside = ((X_ - cx) / 117) ** 2 + ((Y - cy) / 167) ** 2 < 1
+    cres = inside & (((X_ - cx - 14) / 117) ** 2 + ((Y - cy - 18) / 167) ** 2 > 1)        # light from the upper left
+    cv.a[cres] = C["ti3"]
+    cv.a[cres & (((X_ - cx - 5) / 117) ** 2 + ((Y - cy - 6) / 167) ** 2 > 1)] = C["ti4"]
     for k in range(18):                                          # cell machinery: little organelles
         a = k * 2.1; r = 60 + (k * 13) % 50
         x, y = cx + math.cos(a) * r * 0.8, cy + math.sin(a) * r * 1.1
@@ -441,9 +449,9 @@ def myth(t):
         cv.text(38, 108, "MYTH:", "bs5", 2)
     s = "ANTIBIOTICS CURE FLU"
     n = len(s) if t >= 1.0 else max(0, int((t - 0.2) / 0.04) + 1) if t >= 0.2 else 0
-    cv.text(28, 130, s[:n], "bs4", 2, outline="sk0")
+    cv.text(16, 130, s[:n], "bs4", 2, outline="sk0")
     if t >= 1.2:
-        cv.rect(22, 136, 28 + text_width(s, 2) + 6, 139, "fr0"); cv.rect(22, 136, 28 + text_width(s, 2) + 6, 137, "fr1")
+        cv.rect(12, 136, 18 + text_width(s, 2), 139, "fr0"); cv.rect(12, 136, 18 + text_width(s, 2), 137, "fr1")
     if t >= 1.8:
         cv.text(40, 168, "ANTIBIOTICS ONLY KILL:", "ln", 1, outline="sk0")
         sc = 4 if t < 1.8 + 1 / 15 else 3
