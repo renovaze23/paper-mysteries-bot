@@ -136,9 +136,18 @@ class Head:
         lips = ssub(lips, ell(q, [0, 0.530, 0.76], [0.20, 0.010 + 0.05 * self.mouth, 0.12]), 0.008)
         d = ssub(d, ell(q, [0, 0.530, 0.74], [0.18, 0.012 + 0.05 * self.mouth, 0.1]), 0.02)
         # ears
-        ear = ell(m, [0.74, 0.0, -0.06], [0.07, 0.21, 0.14])
-        ear = ssub(ear, ell(m, [0.79, 0.0, -0.04], [0.04, 0.14, 0.09]), 0.02)
-        d = smin(d, ear, 0.04)
+        # the ear lives in its own frame, flared out ~30 degrees from the head (ears angle forward)
+        ec = np.array([0.80, -0.01, -0.10]); fa = 0.55
+        rel = m - ec
+        ef = np.stack([rel[:, 0] * math.cos(fa) + rel[:, 2] * math.sin(fa), rel[:, 1],
+                       -rel[:, 0] * math.sin(fa) + rel[:, 2] * math.cos(fa)], 1)       # (thickness, height, length)
+        ear = ell(ef, [-0.01, 0, 0], [0.05, 0.22, 0.135])
+        ear = smin(ear, ell(ef, [-0.005, 0.20, 0.02], [0.042, 0.065, 0.055]), 0.03)    # lobe
+        ear = ssub(ear, ell(ef, [0.04, -0.01, 0.01], [0.035, 0.165, 0.10]), 0.015)     # hollow inside the rim
+        ear = smin(ear, cap(ef, [0.015, -0.12, -0.03], [0.015, 0.07, 0.0], 0.020), 0.02)   # inner ridge
+        ear = ssub(ear, ell(ef, [0.035, 0.07, 0.035], [0.03, 0.05, 0.04]), 0.012)      # the bowl by the ear hole
+        ear = smin(ear, cap(m, [0.70, -0.01, -0.12], ec + [-0.02, 0.0, -0.02], 0.08), 0.04)   # joins the head
+        d = smin(d, ear, 0.05)
         # neck
         skin = smin(d, cap(p, [0, 0.50, -0.26], [0, 1.12, -0.36], 0.32), 0.14)          # the neck stays with the body
         skin = smin(skin, ell(p, [0.0, 0.93, -0.03], [0.045, 0.06, 0.04]), 0.04)        # Adam's apple
@@ -161,11 +170,13 @@ class Head:
         lim += 0.55 * np.clip((ax - 0.58) / 0.12, 0, 1) * np.clip((0.35 - z) / 0.35, 0, 1)
         lim -= 0.09 * np.exp(-((ax - 0.42) / 0.09) ** 2) * (z > 0.2)
         lim += (0.008 * np.sin(x * 41 + 1.3) + 0.006 * np.sin(x * 97)) * (z > 0.2)
+        lim = np.minimum(lim, -0.05 + 0.25 * np.clip((-z - 0.25) / 0.4, 0, 1))      # short at the back and sides
         hair = np.maximum(ell(q, [0, -0.17, -0.09], [0.79, 0.94, 0.93]), y - lim)
         hair = smin(hair, ell(q, [0.05, -0.80, -0.10], [0.62, 0.22, 0.72]), 0.14)
         hair = smin(hair, ell(q, [-0.10, -0.66, 0.36], [0.44, 0.12, 0.26]), 0.10)      # the quiff swept back
         hair = np.maximum(hair, y - lim - 0.03)
         hair += 0.045 * np.clip(1 - (lim - y) / 0.16, 0, 1)                         # thins out to the hairline
+        hair = ssub(hair, ell(m, [0.80, 0.0, -0.08], [0.16, 0.27, 0.20]), 0.04)      # hair cut round the ears
         near = hair < 0.12
         if near.any():
             qq = q[near]
@@ -319,6 +330,23 @@ def shade_frame(head, t):
         span = 0.13 - k * 0.03
         wl = sk & (np.abs(x) < span) & (np.abs(y - yl + 0.9 * x * x - 0.015 * np.sin(x * 30)) < 0.005) & (z > 0.4) & (dith < 0.3 - 2 * np.abs(x))
         flat[wl] = np.array([C[c] for c in ("pk1", "pk2", "pk2", "pk3", "pk4")], np.uint8)[lvl5[wl]]
+    for sgn in (-1, 1):
+        de = np.linalg.norm((q - [sgn * 0.80, 0.0, -0.08]) * [1, 0.7, 1], axis=1)
+        ef = sk & (de < 0.17) & (np.abs(x) > 0.72) & (dith < -0.2)
+        flat[ef] = redish[lvl5[ef]]
+        # the rim of the ear: where the surface turns sharply away, draw a soft dark contour
+    # ear detail, painted in the ear's own frame: the inner edge of the rim, the bowl, the ridge
+    mq = mirror(q); ec = np.array([0.80, -0.01, -0.10]); fa = 0.55
+    rel = mq - ec
+    e_y = rel[:, 1]; e_z = -rel[:, 0] * math.sin(fa) + rel[:, 2] * math.cos(fa)
+    earz = sk & (np.abs(x) > 0.70) & (np.abs(e_y) < 0.27) & (np.abs(e_z) < 0.17)
+    er_ = np.hypot((e_y + 0.01) / 0.165, (e_z - 0.01) / 0.10)
+    rimline = earz & (er_ > 0.80) & (er_ < 0.98) & (e_y < 0.12) & (e_z > -0.06)
+    flat[rimline] = np.array([C[c] for c in ("pk0", "pk0", "pk1", "pk1", "pk2")], np.uint8)[lvl5[rimline]]
+    bowl = earz & (np.hypot((e_y - 0.05) / 0.07, (e_z - 0.035) / 0.05) < 1)
+    flat[bowl] = np.array([C[c] for c in ("cs0", "pk0", "pk0", "pk1", "pk1")], np.uint8)[lvl5[bowl]]
+    ridge = earz & (np.abs(e_z + 0.015 - 0.0 * e_y) < 0.012) & (e_y > -0.12) & (e_y < 0.03)
+    flat[ridge] = np.array([C[c] for c in ("pk2", "pk2", "pk3", "pk4", "pk4")], np.uint8)[lvl5[ridge]]
     # ---- eyebrows: ginger, thick at the inner end which is raised (miserable)
     axq = np.abs(x)
     u = np.clip((axq - 0.06) / 0.38, 0, 1)
