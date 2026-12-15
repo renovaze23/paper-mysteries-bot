@@ -1,6 +1,6 @@
 # Upload pack - Pixel Inside #1: the flu
 
-File: `out/flu_short.mp4` (60.6 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`.
+File: `out/flu_short.mp4` (56.4 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`.
 The last frames dissolve back into frame 0, so it loops cleanly.
 
 ## Title (pick one)
@@ -12,8 +12,6 @@ The last frames dissolve back into frame 0, so it loops cleanly.
 How does the flu get in, and why does it make your eyes, throat and muscles ache?
 We zoom inside a sick boy, from his nose down to a single cell, then visit every body part the flu hits.
 
-Myth: antibiotics cure the flu. They don't. Antibiotics kill bacteria, and the flu is a virus.
-
 Educational only, not medical advice. If you're worried about your symptoms, talk to a doctor.
 
 Sources: CDC "Key Facts About Influenza", "How Flu Spreads", "Flu Symptoms & Complications";
@@ -23,7 +21,7 @@ WHO "Influenza (Seasonal)" fact sheet; Mayo Clinic "Influenza (flu): Symptoms an
 
 ## Tags
 flu, influenza, how the flu works, flu virus, what does the flu do to your body, why does the flu make you feel bad,
-flu symptoms explained, immune system, how viruses infect cells, antibiotics flu myth, flu vaccine every year,
+flu symptoms explained, immune system, how viruses infect cells, flu vaccine every year,
 science shorts, biology shorts, pixel art animation, how it works, educational shorts
 
 Category: Education
@@ -38,7 +36,6 @@ Category: Education
 | Most people recover in 1-2 weeks | CDC ("a few days to less than two weeks") |
 | Mucus traps particles; the virus's spike binds a receptor; the cell makes copies | standard textbook virology |
 | Most symptoms come from the immune response; immune signals raise body temperature | standard immunology |
-| Antibiotics don't work on viruses | CDC |
 | The flu vaccine is updated every year because the virus changes | CDC "How Flu Viruses Can Change" |
 
 ## Pinned comment idea

@@ -1,4 +1,4 @@
-"""film.py - Pixel Inside #1, "What the Flu Does Inside You": 60.6 s, 1080x1920, 30 fps (drawn on twos).
+"""film.py - Pixel Inside #1, "What the Flu Does Inside You": 56.4 s, 1080x1920, 30 fps (drawn on twos).
 
 Shots (seconds), on a 100 BPM grid (one beat = 0.6 s):
 
@@ -12,10 +12,9 @@ Shots (seconds), on a 100 BPM grid (one beat = 0.6 s):
   21.6  body tour: zoom in to each part, explain, zoom back out, zoom in to the next:
         fever (forehead), eyes, nose, throat, muscles
   43.2  sneeze   he sneezes: a cloud of droplets; contagious from 1 day before symptoms
-  45.6  myth     MYTH: ANTIBIOTICS CURE FLU -> they only kill bacteria
-  49.8  fight    >> 1-2 WEEKS: antibodies coat the spikes, a coated virus can't get in
-  54.0  memory   memory cells keep a file on it
-  57.0  drift    next year the spikes change: the vaccine is updated every year; loops back to frame 0
+  45.6  fight    >> 1-2 WEEKS: antibodies coat the spikes, a coated virus can't get in
+  49.8  memory   memory cells keep a file on it
+  52.8  drift    next year the spikes change: the vaccine is updated every year; loops back to frame 0
 
 Facts are textbook level and from CDC / WHO / Mayo Clinic pages (see shots.py and UPLOAD.md).
 
@@ -40,7 +39,7 @@ BEAT = 0.6
 ZIN = 0.6                                      # a zoom in or out takes one beat
 _ORDER = [("hook", 3.0), ("dive", 1.2), ("airway", 4.2), ("dock", 3.6), ("factory", 4.2), ("spread", 3.6), ("back", 1.8),
           ("fever", 4.2), ("eyes", 4.2), ("nose", 4.2), ("throat", 4.2), ("muscle", 4.8),
-          ("sneeze", 2.4), ("myth", 4.2), ("fight", 4.2), ("memory", 3.0), ("drift", 3.6)]
+          ("sneeze", 2.4), ("fight", 4.2), ("memory", 3.0), ("drift", 3.6)]
 SHOTS, _t = [], 0.0
 for _n, _d in _ORDER:
     SHOTS.append((_n, round(_t, 4), _d)); _t += _d
@@ -405,7 +404,7 @@ def f_sneeze(t):
 
 
 # ------------------------------------------------------------------ assembling the film
-DRAW = {"airway": X.airway, "dock": X.dock, "factory": X.factory, "spread": X.spread, "myth": X.myth,
+DRAW = {"airway": X.airway, "dock": X.dock, "factory": X.factory, "spread": X.spread,
         "fight": X.fight, "memory": X.memory, "drift": X.drift}
 
 
@@ -424,12 +423,10 @@ def shot_frame(name, t, boxes):
         cv, pts = DRAW[name](t)
     time_tag(cv, tag_for(name, t))
     draw_labels(cv, name, t, boxes, pts)
-    if name == "myth":
-        boxes.append((12, 102, 18 + text_width("ANTIBIOTICS CURE FLU", 2), 232))
     return cv.a
 
 
-TRANS = {"airway": 0.3, "dock": 0.2, "factory": 0.2, "spread": 0.2, "myth": 0.15, "fight": 0.3, "memory": 0.3, "drift": 0.3}
+TRANS = {"airway": 0.3, "dock": 0.2, "factory": 0.2, "spread": 0.2, "fight": 0.3, "memory": 0.3, "drift": 0.3}
 
 
 def film_frame(T, boxes):
@@ -525,13 +522,6 @@ def beep(m=96, dur=0.09):
     return stereo(S.lp(x, 5000), 0.4)
 
 
-def buzzer(dur=0.36):
-    n = S.secs(dur)
-    x = S.saw(98, n) + S.saw(103.5, n)
-    x = S.sat(S.lp(x, 1800), 2.0) * S.env_adsr(n, 0.005, 0.05, 0.85, 0.06)
-    return stereo(x, 0.7)
-
-
 def hiss(dur, seed=740):
     n = S.secs(dur); u = np.linspace(0, 1, n)
     return stereo(S.bp(S.noise(n, seed), 3000, 8000) * np.sin(np.pi * u), 0.3)
@@ -612,15 +602,6 @@ def score(mix):
     mix.add("music", T0, S.pad([57, 60, 64, 69], 0.9, bright=700), gain_db=-15, verb=0.3)
     mix.add("music", T0 + 0.9, S.kick(), gain_db=-6)
     bar_groove(mix, T0 + 1.2, [Am, F_], kick_every=1, gain=0, bright=3600)
-    # myth: tick, stop, then the build
-    T0 = START["myth"]
-    for b in (0, 1):
-        tb = T0 + b * BEAT
-        for e in range(2):
-            mix.add("music", tb + e * q8, S.bass(40, q8 * 0.7, 0.7), gain_db=-9)
-        for s_ in range(4):
-            mix.add("music", tb + s_ * BEAT / 4, S.hat(seed=60 + b * 4 + s_), gain_db=-15 - 3 * (s_ % 2))
-    bar_groove(mix, T0 + 3 * BEAT, [Dm, Dm, E, E], kick_every=1, gain=0, bright=3000)
     # fight + memory: the turn to A major - bright, winning
     A_, D_, E_ = [45, 49, 52], [50, 54, 57], [40, 44, 47]
     T0 = START["fight"]
@@ -683,7 +664,7 @@ def sfx(mix, ev):
     T0 = START["fever"]
     mix.add("sfx", T0 + ZIN + 0.1, hiss(2.6), gain_db=-16)
     for k in range(4):
-        mix.add("sfx", T0 + ZIN + 0.3 + k * 0.4, beep(88 + 2 * k, 0.05), gain_db=-17)
+        mix.add("sfx", T0 + ZIN + 0.35 + k * 0.5, beep(88 + 2 * k, 0.05), gain_db=-17)
     T0 = START["eyes"]
     for k in range(2):
         mix.add("sfx", T0 + ZIN + 0.8 + k * 1.1 + 0.05, S.bubbles(0.3, seed=730 + k), gain_db=-15)
@@ -701,16 +682,6 @@ def sfx(mix, ev):
     mix.add("sfx", T0 + 0.25, inhale(0.65), gain_db=-6)
     hit("choo", T0 + 0.9, choo(), gain_db=-2, duck=1.0)
     mix.add("sfx", T0 + 1.0, hiss(0.9, 760), gain_db=-12)
-    # myth: header, claim, buzzer, the answer, the pill bouncing off
-    T0 = START["myth"]
-    hit("pop", T0 + 0.1, S.pop(64, 83), gain_db=-10, verb=0.2)
-    for i, ch in enumerate("ANTIBIOTICS CURE FLU"):
-        if ch != " ":
-            mix.add("sfx", T0 + 0.2 + i * 0.04, S.blip([64, 67, 71][i % 3] + 24), gain_db=-16, verb=0.1)
-    hit("buzzer", T0 + 1.2, buzzer(), gain_db=-8, duck=1.0)
-    mix.add("sfx", T0 + 1.6, S.spark_ticks(0.3, seed=770), gain_db=-12)
-    hit("answer", T0 + 1.8, S.thump(0.35, 120, 45), gain_db=-6, duck=0.8)
-    mix.add("sfx", T0 + 2.3, S.pop(84, 72, 0.08), gain_db=-12)
     # fight: antibodies clicking on; the bounce
     T0 = START["fight"]
     for k in range(10):
@@ -748,7 +719,7 @@ def bed_curve():
     """The room (rain on the window) while we see him; a wet, low inside-the-body wash otherwise."""
     room = [("hook", 0.5), ("dive", 0.4), ("airway", 0.15), ("dock", 0.15), ("factory", 0.15), ("spread", 0.15),
             ("back", 0.4), ("fever", 0.35), ("eyes", 0.35), ("nose", 0.35), ("throat", 0.35), ("muscle", 0.35),
-            ("sneeze", 0.4), ("myth", 0.05), ("fight", 0.15), ("memory", 0.15), ("drift", 0.15)]
+            ("sneeze", 0.4), ("fight", 0.15), ("memory", 0.15), ("drift", 0.15)]
     keys = []
     for n_, v in room:
         keys += [(START[n_] + 0.01, v), (START[n_] + SHOT_DUR[n_] - 0.01, v)]
@@ -768,7 +739,7 @@ def soundtrack(path):
     x = mix.render(duck_db=4.0)[:n]
     x = S.shelf(x, 3500, 2.0, high=True)
     x = S.peak_eq(x, 1600, 2.0, 0.7)
-    x = S.peak_eq(x, 200, 3.0, 0.8)
+    x = S.peak_eq(x, 200, 3.6, 0.8)
     F = S.secs(0.03)
     x[:F] *= np.linspace(0, 1, F)[:, None]
     I, tp, lra = S.master(x, path, ceiling=-2.2)
