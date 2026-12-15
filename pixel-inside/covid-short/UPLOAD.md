@@ -1,8 +1,11 @@
 # Upload pack - Pixel Inside #2: COVID-19
 
-File: `out/covid_short.mp4` (36.0 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`, the spike locking onto ACE2.
+File: `out/covid_short.mp4` (45.6 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`, the spike locking onto ACE2.
 Frame 0 is the boy mid-cough under a big "COVID-19" title; it passes the sound-off test.
 The last frames dissolve back into frame 0, so it loops cleanly.
+Story: cough -> inside the nose (spike, ACE2, no smell) -> aches -> lungs (fluid, less oxygen) -> he takes an
+ibuprofen pill -> inside his shoulder the medicine blocks the pain enzyme -> antibodies clear the virus -> healthy again.
+All labels and time tags are drawn at 2x the pixel font (the title at 3x), so they read easily on a phone.
 
 ## Title (pick one; hashtags in the title gave about +5% in the Shorts study, see ../LEARNINGS.md)
 1. What COVID-19 Does Inside Your Body #shorts #science #covid
@@ -12,22 +15,29 @@ The last frames dissolve back into frame 0, so it loops cleanly.
 ## Description
 How does COVID-19 get in, why can it steal your sense of smell, and what happens if it reaches the lungs?
 We zoom inside a sick boy: from his nose down to a single cell, then into the tiny air sacs of his lungs.
+Then he takes a pain-and-fever medicine, and we see how it works: it blocks the enzyme that makes the
+"pain messengers". It eases how he feels; his own immune system is what clears the virus.
 
 Most people with COVID-19 have mild to moderate illness and recover. Get medical help right away for trouble
 breathing, chest pain or pressure, new confusion, or pale, grey or blue skin, lips or nail beds.
+
+Medicines that ease symptoms don't kill the virus. Antiviral medicines exist for people at higher risk of
+getting very sick; a doctor decides who needs them. Ask a doctor or pharmacist before taking any medicine.
 
 Educational only, not medical advice. If you're worried about your symptoms, talk to a doctor.
 
 Sources: CDC "Symptoms of COVID-19", "Clinical Presentation", "How COVID-19 Spreads", "Long COVID Basics";
 WHO "Coronavirus disease (COVID-19)" fact sheet; NIH NHLBI "How COVID-19 affects your lungs";
-Harvard Medical School, "How COVID-19 Causes Loss of Smell" (Brann et al., Science Advances, 2020).
+Harvard Medical School, "How COVID-19 Causes Loss of Smell" (Brann et al., Science Advances, 2020);
+CDC "Treatment Options for COVID-19"; Merck Manual "How Nonsteroidal Anti-Inflammatory Drugs (NSAIDs) Work".
 
 #covid19 #covid #science #shorts #pixelart #howitworks #biology #immunesystem
 
 ## Tags
 covid, covid 19, coronavirus, what does covid do to your body, why does covid take away smell, loss of smell covid,
 covid lungs, ace2, spike protein, how viruses infect cells, immune system, science shorts, biology shorts,
-pixel art animation, how it works, educational shorts
+pixel art animation, how it works, educational shorts,
+how does ibuprofen work, how painkillers work, covid recovery
 
 Category: Education
 
@@ -44,13 +54,20 @@ The labels are one or two words; the animation carries the explanation.
 | Immune cells arrive; the lining becomes inflamed | standard immunology |
 | Cough, muscle or body aches | CDC "Symptoms of COVID-19" |
 | "If it spreads": in the lungs' air sacs, inflammation and fluid can build up, so less oxygen gets into the blood | NIH NHLBI; NIH (ARDS in severe cases) |
-| Antibodies; most people recover | WHO fact sheet ("most people recover"); CDC |
+| IBUPROFEN: over-the-counter pain and fever relievers (acetaminophen or ibuprofen) can ease symptoms | CDC "Treatment Options for COVID-19" |
+| ENZYME, PAIN SIGNALS, BLOCKED, LESS PAIN: NSAIDs such as ibuprofen block the COX enzyme, so fewer prostaglandins are made, the messengers behind pain, fever and swelling | Merck Manual (NSAIDs) |
+| ">> MINUTES": the pill works within roughly half an hour to an hour | Merck Manual / product labelling (kept vague on screen on purpose) |
+| ANTIBODIES, VIRUS GONE: the immune system clears the virus, not the pain medicine | CDC; WHO fact sheet ("most people recover") |
+| HEALTHY AGAIN, ">> 1-2 WEEKS": mild cases usually get better within about 1-2 weeks | WHO; CDC |
+
+No doses, brands or "take this" advice anywhere in the video or text. Antivirals (for higher-risk people, prescribed
+by a doctor and started within days of symptoms, per CDC) are only mentioned in the description.
 
 Notes kept off screen: loss of smell and taste is less common since Omicron (CDC Clinical Presentation).
 Long COVID is symptoms that last at least 3 months after infection (CDC Long COVID Basics).
 
 ## The boy's sounds
-Dry coughs, a groan, a sigh, a puzzled sniff and laboured breathing, made with the ElevenLabs sound-effects API (see voice/README.md).
+Dry coughs, a groan, a sigh, a puzzled sniff, laboured breathing, a swallow, a sigh of relief and a happy laugh, made with the ElevenLabs sound-effects API (see voice/README.md).
 
 ## Pinned comment idea
 Did COVID take away your sense of smell? How long did it take to come back? 👃

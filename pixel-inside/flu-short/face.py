@@ -93,8 +93,8 @@ ER = 0.185
 
 
 class Head:
-    def __init__(self, yaw=0.32, pitch=0.10, roll=0.06, lid=0.0, sneeze=False, mouth=0.0, thermo=True, look="flu"):
-        self.look = look
+    def __init__(self, yaw=0.32, pitch=0.10, roll=0.06, lid=0.0, sneeze=False, mouth=0.0, thermo=True, look="flu", smile=0.0):
+        self.look, self.smile = look, smile
         self.R = rot(yaw, pitch, roll)
         self.lid, self.sneeze, self.mouth, self.thermo = lid, sneeze, mouth, thermo
         self.gaze = self.local(np.array([[0.0, 0.10, 1.0]]))[0]; self.gaze /= np.linalg.norm(self.gaze)
@@ -134,9 +134,12 @@ class Head:
         d = ssub(d, cap(m, [0.145, 0.30, 0.75], [0.22, 0.54, 0.63], 0.016), 0.03)  # nose-to-mouth folds
         d = smin(d, cap(m, [0.026, 0.36, 0.80], [0.032, 0.465, 0.755], 0.011), 0.02)   # philtrum ridges
         # mouth: lips are their own material
-        lips = smin(ell(q, [0, 0.495, 0.685], [0.18, 0.038, 0.07]), ell(q, [0, 0.562, 0.675], [0.155, 0.045, 0.07]), 0.02)
-        lips = ssub(lips, ell(q, [0, 0.530, 0.76], [0.20, 0.010 + 0.05 * self.mouth, 0.12]), 0.008)
-        d = ssub(d, ell(q, [0, 0.530, 0.74], [0.18, 0.012 + 0.05 * self.mouth, 0.1]), 0.02)
+        qs = q.copy(); qs[:, 1] += self.smile * 1.8 * x * x                            # a smile lifts the corners
+        lips = smin(ell(qs, [0, 0.495, 0.685], [0.18, 0.038, 0.07]), ell(qs, [0, 0.562, 0.675], [0.155, 0.045, 0.07]), 0.02)
+        lips = ssub(lips, ell(qs, [0, 0.530, 0.76], [0.20, 0.010 + 0.05 * self.mouth, 0.12]), 0.008)
+        d = ssub(d, ell(qs, [0, 0.530, 0.74], [0.18, 0.012 + 0.05 * self.mouth, 0.1]), 0.02)
+        if self.smile > 0:
+            d = smin(d, ell(m, [0.30, 0.30, 0.50], [0.15, 0.11, 0.12]), 0.08 * self.smile)   # cheeks lift
         # ears
         # the ear lives in its own frame, flared out ~30 degrees from the head (ears angle forward)
         ec = np.array([0.79, -0.01, -0.10]); fa = 0.42
@@ -192,6 +195,8 @@ class Head:
             c = np.array(c)
             c[2] = 0.0
             sw = np.minimum(sw, ell(q, c + [0, 0, 0.75 - 0.55 * abs(c[0])], [0.028, 0.035, 0.028]))
+        if self.look == "well":
+            sw = np.full(len(q), 1e3)                                                     # no fever sweat
         # the thermometer, from the corner of his mouth
         glass = cap(q, [0.10, 0.533, 0.70], [0.62, 0.76, 1.05], 0.026) if self.thermo else np.full(len(q), 1e3)
         # sweater, blanket
@@ -304,6 +309,7 @@ def shade_frame(head, t):
     flat = cv.a.reshape(-1)
     dith = DITH.reshape(-1)
     covid = head.look == "covid"
+    well = head.look == "well"
     for g, ramp in RAMP.items():
         if covid and g == SKIN:
             ramp = RAMP_PALE
@@ -321,18 +327,18 @@ def shade_frame(head, t):
     red = np.array([C[c] for c in ("sr0", "sr1", "sr2", "sr3", "pk5")], np.uint8)
     redish = np.array([C[c] for c in ("pk1", "sr1", "sr2", "sr3", "pk4")], np.uint8)
     dn = np.minimum(np.linalg.norm(q - [0, 0.21, 0.85], axis=1), np.linalg.norm(mirror(q) - [0.09, 0.27, 0.76], axis=1))
-    nose = sk & (dn < 0.11) & (dith < (0.40 if not covid else -1.0) - dn * 4.2)
+    nose = sk & (dn < 0.11) & (dith < (0.40 if not (covid or well) else -1.0) - dn * 4.2)
     flat[nose] = red[lvl5[nose]]
     for c in ([-0.36, 0.20, 0.5], [0.36, 0.20, 0.5]):
         dc = np.linalg.norm((q - c) * [1, 1.3, 1], axis=1)
-        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.06) - dc * 2.2)
+        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.06) - dc * 2.2 - (0.12 if well else 0))
         flat[fl] = redish[lvl5[fl]]
     for c in EYES:                                                               # sore red eyelid rims, dark rings
         rr = np.linalg.norm(q - c, axis=1)
-        rim = sk & (rr < ER + 0.05) & (np.abs(y - (c[1] + 0.092)) < 0.022) & (z > c[2])
+        rim = sk & (rr < ER + 0.05) & (np.abs(y - (c[1] + 0.092)) < 0.022) & (z > c[2]) & (not well)
         flat[rim] = red[np.minimum(lvl5[rim] + 1, 4)]
         dr = np.linalg.norm((q - (c + [0, 0.12, 0.08])) * [1, 2.2, 1], axis=1)
-        ring = sk & (dr < 0.15) & (dith < (0.1 if not covid else 0.45) - dr * 2.5)
+        ring = sk & (dr < 0.15) & (dith < (0.1 if not covid else 0.45) - dr * 2.5 - (1.0 if well else 0))
         flat[ring] = np.array([C["pk1"], C["pk2"], C["pk2"], C["pk3"], C["pk3"]] if not covid else
                               [C["cs0"], C["cs1"], C["cs1"], C["cs2"], C["ph09"]], np.uint8)[lvl5[ring]]
         crease = sk & (np.abs(rr - ER - 0.045) < 0.008) & (y < c[1] - 0.03) & (z > c[2] + 0.02) & (np.abs(x - c[0]) < 0.15)
@@ -346,7 +352,7 @@ def shade_frame(head, t):
     # worry lines across the forehead
     for k, yl in enumerate((-0.44, -0.495)):
         span = 0.13 - k * 0.03
-        wl = sk & (np.abs(x) < span) & (np.abs(y - yl + 0.9 * x * x - 0.015 * np.sin(x * 30)) < 0.005) & (z > 0.4) & (dith < 0.3 - 2 * np.abs(x))
+        wl = sk & (np.abs(x) < span) & (np.abs(y - yl + 0.9 * x * x - 0.015 * np.sin(x * 30)) < 0.005) & (z > 0.4) & (dith < 0.3 - 2 * np.abs(x)) & (not well)
         flat[wl] = np.array([C[c] for c in ("pk1", "pk2", "pk2", "pk3", "pk4")], np.uint8)[lvl5[wl]]
     for sgn in (-1, 1):
         de = np.linalg.norm((q - [sgn * 0.80, 0.0, -0.08]) * [1, 0.7, 1], axis=1)
@@ -369,6 +375,8 @@ def shade_frame(head, t):
     axq = np.abs(x)
     u = np.clip((axq - 0.06) / 0.38, 0, 1)
     by = -0.335 - 0.035 * (1 - u) + 0.07 * u * u - (0.03 if head.sneeze else 0)
+    if well:
+        by = -0.37 + 0.06 * u * u                                                  # relaxed, gently arched
     thick = 0.036 * (1 - 0.55 * u)
     bw = sk & (axq > 0.06) & (axq < 0.45) & (np.abs(y - by) < thick) & (z > 0.3)
     bw &= (np.sin(axq[...] * 150 + y * 60) > -0.6) | (np.abs(y - by) < thick * 0.5)
@@ -400,7 +408,7 @@ def shade_frame(head, t):
         col[sclera_top & (dith[mm] < 0.2)] = C["wl0"]                            # shadow of the upper lid on the white
         inner = (~iris) & (np.sign(c[0]) * (dirn @ u1) * -1 > 0.75)
         col[inner & (dith[mm] < 0.2)] = C["sr3"]                                  # pink inner corner
-        bloodshot = (~iris) & (ang > 0.75) & (np.sin(dirn[:, 1] * 60 + dirn[:, 0] * 30) > 0.93)
+        bloodshot = (~iris) & (ang > 0.75) & (np.sin(dirn[:, 1] * 60 + dirn[:, 0] * 30) > 0.93) & (not well)
         col[bloodshot] = C["sr2"]
         flat[mm] = col
         hl_dir = head.local(np.array([[0.45, -0.45, 1.0]]))[0]; hl_dir /= np.linalg.norm(hl_dir)
@@ -489,6 +497,8 @@ def background(cv, gr, t, tf=None):
 _CACHE = {}
 POSES = {"sick": dict(lid=0.0), "covid": dict(lid=0.38, thermo=False, look="covid"),
          "cpre": dict(lid=0.5, pitch=-0.05, mouth=0.5, thermo=False, look="covid"),
+         "cpill": dict(lid=0.3, pitch=-0.02, mouth=0.7, thermo=False, look="covid"),
+         "happy": dict(lid=0.0, pitch=0.04, mouth=0.25, thermo=False, look="well", smile=1.5),
          "ccough": dict(lid=1.0, pitch=0.22, mouth=1.0, thermo=False, sneeze=True, look="covid"), "pre": dict(lid=0.45, pitch=-0.05, mouth=0.5, thermo=False),
          "sneeze": dict(lid=1.0, pitch=0.22, mouth=1.0, thermo=False, sneeze=True)}
 
