@@ -11,43 +11,60 @@ no new viruses, immune cells do the rest) -> back to the boy: he takes the pill 
 Labels are short phrases with one highlighted key word ("ITS SPIKES = KEYS", "ACE2 = THE LOCK", "IT JAMS THE SCISSORS"),
 drawn at 1.5x the pixel font straight onto the 1080p frame, so they are crisp and readable without crowding the picture.
 
-## Title (pick one; hashtags in the title gave about +5% in the Shorts study, see ../LEARNINGS.md)
-1. What COVID-19 Does Inside Your Body #shorts #science #covid
-2. Why COVID Takes Away Your Sense of Smell #shorts #covid19
-3. How COVID-19 Gets Into Your Cells (and Your Lungs) #shorts #biology
+## Title (pick one; under 60 characters so phones don't cut it, hashtags in the title gave about +5% in the Shorts study)
+1. **What COVID Does Inside Your Body 🦠 #shorts #science #covid**   <- recommended: the most-searched phrasing, and it fits the whole video
+2. How the COVID Pill Stops the Virus 💊 #shorts #science #covid19
+3. Why COVID Takes Away Your Smell 👃 #shorts #covid #biology
 
-## Description
-How does COVID-19 get in, why can it steal your sense of smell, and what happens if it reaches the lungs?
-We zoom inside a sick boy: from his nose down to a single cell, then into the tiny air sacs of his lungs.
-Then the cure: an antiviral pill (Paxlovid). Inside an infected cell the virus builds one long protein chain and
-uses its own "scissors" enzyme to cut it into the parts of a copy machine. The medicine jams those scissors, so
-no new viruses get made, and the immune system clears the rest.
+The word "cure" is left out of titles and tags on purpose. Paxlovid treats COVID and stops the virus copying, but
+calling it a "cure" could trip YouTube's medical-misinformation rules and hold the video back.
 
-Most people with COVID-19 have mild to moderate illness and recover. Get medical help right away for trouble
-breathing, chest pain or pressure, new confusion, or pale, grey or blue skin, lips or nail beds.
+## Description (paste as is)
+```
+What really happens inside your body when you catch COVID-19? 🦠
 
-Antivirals like Paxlovid are for people at higher risk of getting very sick, prescribed by a doctor and started
-within days of the first symptoms. Most people recover with rest and fluids. Ask a doctor or pharmacist before
-taking any medicine.
+We zoom from a coughing boy down to a single cell:
+👃 how the virus's spikes unlock your cells (ACE2)
+😶 why you can lose your sense of smell
+💪 why your whole body aches
+🫁 what happens if it reaches your lungs
+💊 how the antiviral pill (Paxlovid) jams the virus's "scissors" so it can't copy itself
 
-Educational only, not medical advice. If you're worried about your symptoms, talk to a doctor.
+Most people with COVID-19 recover with rest and fluids. Antivirals like Paxlovid are for people at higher risk,
+prescribed by a doctor and started within a few days of symptoms. Get help right away for trouble breathing, chest
+pain or pressure, confusion, or grey or blue lips or skin.
 
-Sources: CDC "Symptoms of COVID-19"; UKHSA Omicron vs Delta symptom study (Vihta et al. 2022); ZOE Health Study;
-CDC "Clinical Presentation", "How COVID-19 Spreads", "Long COVID Basics";
-WHO "Coronavirus disease (COVID-19)" fact sheet; NIH NHLBI "How COVID-19 affects your lungs";
-Harvard Medical School, "How COVID-19 Causes Loss of Smell" (Brann et al., Science Advances, 2020);
-CDC "Treatment Options for COVID-19"; FDA, "FDA Authorizes First Oral Antiviral for Treatment of COVID-19"
-and the Paxlovid prescribing information and approval review (2023).
+⚠️ Educational only, not medical advice. Talk to a doctor about your own health.
 
-#covid19 #covid #science #shorts #pixelart #howitworks #biology #immunesystem
+Sources: CDC (Symptoms, How it spreads, Treatment options), WHO COVID-19 fact sheet, NIH NHLBI, FDA (Paxlovid),
+Harvard Medical School / Science Advances 2020 (loss of smell), UKHSA and ZOE symptom data.
 
-## Tags
-covid, covid 19, coronavirus, what does covid do to your body, why does covid take away smell, loss of smell covid,
-covid lungs, ace2, spike protein, how viruses infect cells, immune system, science shorts, biology shorts,
-pixel art animation, how it works, educational shorts,
-how does paxlovid work, antiviral pill, covid cure, covid recovery
+Pixel Inside: what happens inside, in pixels. Subscribe for more body science 🔬
 
-Category: Education
+#covid #science #biology #humanbody #pixelart
+```
+(Of the 5 hashtags, YouTube shows the first 3 above the title. #shorts isn't needed here; it's already in the title.)
+
+## Tags (paste into the Tags box; 453 of 500 characters, most important first)
+```
+what does covid do to your body, covid, covid 19, coronavirus, how covid affects the body, covid symptoms, what happens when you get covid, how does covid infect cells, spike protein, ace2, why does covid take away smell, covid loss of smell, covid body aches, covid lungs, how does paxlovid work, paxlovid, antiviral, how antivirals work, immune system, how viruses work, human body, biology, science, science shorts, pixel art, animation, pixel inside
+```
+How these were chosen:
+- **Question phrases first** ("what does covid do to your body", "what happens when you get covid", "how does paxlovid
+  work"). People type questions into search, and these match the video exactly.
+- **Short head terms** (covid, covid 19, coronavirus), which have the most volume, and "covid 19" covers the spelling without the hyphen.
+- **One tag per scene** (spike protein, ace2, loss of smell, body aches, lungs, antiviral), so each part of the video
+  can be found on its own.
+- **Channel terms last** (science shorts, pixel art, pixel inside), so YouTube groups the videos together.
+- Tags matter less than the title and first lines of the description; YouTube mainly uses them for misspellings and
+  context. The title and description above carry the same words.
+
+## Settings
+- **Category: Science & Technology**
+- Audience: "No, it's not made for kids" (made-for-kids turns off comments and the mini player)
+- Altered or synthetic content: **No** (it's an obvious cartoon, not realistic footage)
+- Comments: on; pin the comment below
+- Thumbnail/cover: for Shorts, pick the frame in the app; frame 0 (the cough under the COVID-19 title) works best.
 
 ## Facts on screen and where they come from
 Each label is a short phrase with one highlighted word; the animation carries the explanation.
@@ -91,4 +108,5 @@ dry cough) and the CDC symptom list (fever or chills, cough, aches, shortness of
 Sound effects were made with the ElevenLabs sound-effects API (see voice/README.md).
 
 ## Pinned comment idea
-Did COVID take away your sense of smell? How long did it take to come back? 👃
+What was your worst COVID symptom: the sore throat, the aches, or losing your smell? 👇
+(Questions with easy answers get more comments, and comments push Shorts to more people.)
