@@ -425,7 +425,7 @@ def cameras():
             elif name == "camE":
                 loc = Vector((1.5, -3.7, 0.42)); tgt = Vector((0.1, KID_Y, 1.25 + 0.25 * ss(346, 360, f)))
             elif name == "camF":
-                loc = Vector((1.7 - 0.2 * u, -3.3 + 0.3 * u, 1.05)); tgt = Vector((0.0, 1.2, 0.85))
+                loc = Vector((-1.0 + 0.15 * u, -3.2 + 0.3 * u, 1.05)); tgt = Vector((0.15, 1.2, 0.85))
             elif name == "camG":
                 kz = kid_pose(f)["z"]
                 loc = Vector((2.6, -7.0, 0.9 + 0.35 * kz)); tgt = Vector((0.1, 1.5, 1.6 + 0.85 * kz))
