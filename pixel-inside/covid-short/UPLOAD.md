@@ -26,7 +26,8 @@ getting very sick; a doctor decides who needs them. Ask a doctor or pharmacist b
 
 Educational only, not medical advice. If you're worried about your symptoms, talk to a doctor.
 
-Sources: CDC "Symptoms of COVID-19", "Clinical Presentation", "How COVID-19 Spreads", "Long COVID Basics";
+Sources: CDC "Symptoms of COVID-19"; UKHSA Omicron vs Delta symptom study (Vihta et al. 2022); ZOE Health Study;
+CDC "Clinical Presentation", "How COVID-19 Spreads", "Long COVID Basics";
 WHO "Coronavirus disease (COVID-19)" fact sheet; NIH NHLBI "How COVID-19 affects your lungs";
 Harvard Medical School, "How COVID-19 Causes Loss of Smell" (Brann et al., Science Advances, 2020);
 CDC "Treatment Options for COVID-19"; Merck Manual "How Nonsteroidal Anti-Inflammatory Drugs (NSAIDs) Work".
@@ -66,8 +67,18 @@ by a doctor and started within days of symptoms, per CDC) are only mentioned in 
 Notes kept off screen: loss of smell and taste is less common since Omicron (CDC Clinical Presentation).
 Long COVID is symptoms that last at least 3 months after infection (CDC Long COVID Basics).
 
-## The boy's sounds
-Dry coughs, a groan, a sigh, a puzzled sniff, laboured breathing, a swallow, a sigh of relief and a happy laugh, made with the ElevenLabs sound-effects API (see voice/README.md).
+## How the boy looks and sounds (researched, not guessed)
+Based on the commonest symptoms in UKHSA and ZOE Omicron data (sore throat, runny nose, sneezing, headache, fatigue,
+dry cough) and the CDC symptom list (fever or chills, cough, aches, shortness of breath):
+- Look: tired heavy eyelids and red-rimmed eyes (fatigue), fever flush on the cheeks, pink nostrils (runny nose),
+  surgical mask pulled under his chin, a shiver (chills). His skin stays a normal colour: pale, grey or blue skin
+  is a CDC emergency warning sign, not how a mild case looks.
+- Sounds: dry coughs (hook and loop), a raspy throat-clear (sore throat), a stuffy sniffle (runny nose), a puzzled
+  sniff after NO SMELL, a short wince on ACHES, fast shallow breaths only while fluid fills the air sacs, a gulp
+  as he swallows the pill, an easy breath out as the pain eases, and a laugh when he is well. No moaning or groaning.
+- Loss of smell is shown because it explains how the virus works in the nose, but it is much rarer since Omicron
+  (about 13% of cases vs about a third with Delta, UKHSA); the pinned comment can mention that.
+Sound effects were made with the ElevenLabs sound-effects API (see voice/README.md).
 
 ## Pinned comment idea
 Did COVID take away your sense of smell? How long did it take to come back? 👃

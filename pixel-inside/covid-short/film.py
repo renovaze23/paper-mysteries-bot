@@ -620,13 +620,14 @@ def score(mix):
 def sfx(mix, ev):
     def hit(name, t, x, **kw):
         ev.append((name, t)); mix.add("sfx", t, x, **kw)
-    # the boy: frame 0 is a dry cough (two), then a groan and a sigh as he sags
+    # the boy's sounds follow the commonest COVID symptoms (UKHSA/ZOE Omicron data, CDC): dry cough, sore throat,
+    # runny nose, aches, shortness of breath only when the lungs are hit. No moaning.
     mix.add("sfx", 0.0, voice("cough_dry"), gain_db=-1, duck=1.0)
     for c in COUGH_AT:
         ev.append(("cough", c))
     mix.add("sfx", 0.1, hiss(1.2, 761), gain_db=-15)
-    mix.add("sfx", 1.25, voice("groan"), gain_db=-6)
-    mix.add("sfx", 2.3, voice("sigh"), gain_db=-9)
+    mix.add("sfx", 1.3, voice("throat_clear"), gain_db=-6)                # sore throat
+    mix.add("sfx", 2.5, voice("sniffle"), gain_db=-7)                     # runny nose
     mix.add("sfx", DUR - 0.22, voice("inhale_cough"), gain_db=4)            # the loop: he breathes in... and coughs at frame 0
     for nm in ("dive",):
         mix.add("sfx", START[nm], S.zoom_whoosh(1.0, True, 703), gain_db=-8)
@@ -669,8 +670,7 @@ def sfx(mix, ev):
     mix.add("sfx", START["back"] + 0.1, voice("sniff_puzzled"), gain_db=-5)       # he can't smell a thing
     for b in range(3):
         mix.add("sfx", START["ache"] + ZIN + b * BEAT, heartbeat(), gain_db=-14)
-    mix.add("sfx", START["ache"] + ZIN + 0.15, voice("groan"), gain_db=-4, duck=0.4)
-    mix.add("sfx", START["ache"] + 2.3, voice("sigh"), gain_db=-8)
+    mix.add("sfx", START["ache"] + ZIN + 0.2, voice("wince"), gain_db=-11, duck=0.3)   # a sore muscle: a short wince
     # inB: breathing, then wet bubbling as fluid rises, antibodies clicking on
     T0 = START["inB"]
     for k in range(int(SHOT_DUR["inB"] / Lg.BREATH)):
@@ -703,7 +703,7 @@ def sfx(mix, ev):
     for k, td in enumerate(Md.T_DOCK):
         hit("lock", T0 + td, S.snap(), gain_db=-8, pan=(Md.ENZ[k][0] - 135) / 200)
         mix.add("sfx", T0 + td + 0.02, S.blip(76 + k * 4, 0.06, 0.5), gain_db=-13)
-    mix.add("sfx", T0 + 4.5, voice("relief"), gain_db=-5)              # the ache eases
+    mix.add("sfx", T0 + 4.4, breath_snd(1.4, False, 761), gain_db=-10)   # the ache eases: one easy breath out
     # inB2: antibodies click on, the virus is gone
     T0 = START["inB2"]
     for k in range(14):

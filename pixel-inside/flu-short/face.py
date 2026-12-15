@@ -267,7 +267,7 @@ RAMP = {
     SWEATER: ["hd0", "hd1", "hd2", "hd3", "hd4"], BLANKET: ["sp1", "og0", "og1", "og2"], BACK: ["sk1"],
     MASK: ["vg2", "vg3", "vg3", "vg4", "bp3"],
 }
-RAMP_PALE = ["pk0", "pk1", "ph07", "ph12", "ph15", "pk4"]                        # COVID: washed-out, greyish skin
+# (COVID uses normal skin: pale, grey or blue skin is a CDC emergency warning sign, not how a mild case looks)
 
 
 def shade_frame(head, t):
@@ -311,8 +311,6 @@ def shade_frame(head, t):
     covid = head.look == "covid"
     well = head.look == "well"
     for g, ramp in RAMP.items():
-        if covid and g == SKIN:
-            ramp = RAMP_PALE
         m = grp == g
         idx = np.array([C[c] for c in ramp], np.uint8)
         lvl = np.clip(np.floor(L * (len(ramp) - 1) + 0.5 + dith * (0.38 if g == SKIN else 0.55)), 0, len(ramp) - 1).astype(int)
@@ -327,20 +325,20 @@ def shade_frame(head, t):
     red = np.array([C[c] for c in ("sr0", "sr1", "sr2", "sr3", "pk5")], np.uint8)
     redish = np.array([C[c] for c in ("pk1", "sr1", "sr2", "sr3", "pk4")], np.uint8)
     dn = np.minimum(np.linalg.norm(q - [0, 0.21, 0.85], axis=1), np.linalg.norm(mirror(q) - [0.09, 0.27, 0.76], axis=1))
-    nose = sk & (dn < 0.11) & (dith < (0.40 if not (covid or well) else -1.0) - dn * 4.2)
+    nose = sk & (dn < 0.11) & (dith < (0.40 if not (covid or well) else 0.20 if covid else -1.0) - dn * 4.2)   # runny nose: pink nostrils
     flat[nose] = red[lvl5[nose]]
     for c in ([-0.36, 0.20, 0.5], [0.36, 0.20, 0.5]):
         dc = np.linalg.norm((q - c) * [1, 1.3, 1], axis=1)
-        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.06) - dc * 2.2 - (0.12 if well else 0))
+        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.22) - dc * 2.2 - (0.12 if well else 0))
         flat[fl] = redish[lvl5[fl]]
     for c in EYES:                                                               # sore red eyelid rims, dark rings
         rr = np.linalg.norm(q - c, axis=1)
         rim = sk & (rr < ER + 0.05) & (np.abs(y - (c[1] + 0.092)) < 0.022) & (z > c[2]) & (not well)
         flat[rim] = red[np.minimum(lvl5[rim] + 1, 4)]
         dr = np.linalg.norm((q - (c + [0, 0.12, 0.08])) * [1, 2.2, 1], axis=1)
-        ring = sk & (dr < 0.15) & (dith < (0.1 if not covid else 0.45) - dr * 2.5 - (1.0 if well else 0))
+        ring = sk & (dr < 0.15) & (dith < (0.1 if not covid else 0.30) - dr * 2.5 - (1.0 if well else 0))
         flat[ring] = np.array([C["pk1"], C["pk2"], C["pk2"], C["pk3"], C["pk3"]] if not covid else
-                              [C["cs0"], C["cs1"], C["cs1"], C["cs2"], C["ph09"]], np.uint8)[lvl5[ring]]
+                              [C["pk0"], C["pk1"], C["pk1"], C["pk2"], C["pk3"]], np.uint8)[lvl5[ring]]   # tired, not bruised
         crease = sk & (np.abs(rr - ER - 0.045) < 0.008) & (y < c[1] - 0.03) & (z > c[2] + 0.02) & (np.abs(x - c[0]) < 0.15)
         flat[crease] = np.array([C["pk0"], C["pk1"], C["pk1"], C["pk2"], C["pk3"]], np.uint8)[lvl5[crease]]
     # two-day stubble on the jaw, chin and upper lip
