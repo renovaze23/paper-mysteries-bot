@@ -56,6 +56,11 @@ _PAL = [
     ("gn0", 0x3E6B4E), ("gn1", 0x79A37A), ("gn2", 0xB8D09A),
     # realistic people and rooms (Pixel Inside): muted skin, beige walls, a red for sore noses
     ("pk0", 0x3E2622), ("pk1", 0x7A4B3E), ("pk2", 0xB07A62), ("pk3", 0xD8A385), ("pk4", 0xF0CBAE), ("pk5", 0xFFE6D2), ("cs0", 0x3A2838), ("cs1", 0x6A4A5A), ("cs2", 0x96707A),
+    # Pixel Inside, flu hook: 20 colours sampled from the reference photo (k-means)
+    ("ph00", 0x0F0C08), ("ph01", 0x312012), ("ph02", 0x573A21), ("ph03", 0x764422), ("ph04", 0x745D43),
+    ("ph05", 0x865A3C), ("ph06", 0x85745D), ("ph07", 0x98765D), ("ph08", 0x6E888C), ("ph09", 0x91826E),
+    ("ph10", 0x9A8E7D), ("ph11", 0xA49888), ("ph12", 0xB49783), ("ph13", 0xABA093), ("ph14", 0xB4AA9E),
+    ("ph15", 0xCDAF9C), ("ph16", 0xBEB5AB), ("ph17", 0xC9C0BA), ("ph18", 0xD2CBC7), ("ph19", 0xD9D3CF),
     ("wl0", 0x8F8572), ("wl1", 0xB5AA94), ("wl2", 0xD2C8B2), ("wl3", 0xE6DECB), ("hd4", 0xA9D2BF),
     ("sr0", 0x7A2E2E), ("sr1", 0xB5493F), ("sr2", 0xD9725F), ("sr3", 0xEFA08A),
 ]
