@@ -1,11 +1,14 @@
 # Upload pack - Pixel Inside #2: COVID-19
 
-File: `out/covid_short.mp4` (45.6 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`, the spike locking onto ACE2.
+File: `out/covid_short.mp4` (59.4 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`, the spike locking onto ACE2.
 Frame 0 is the boy mid-cough under a big "COVID-19" title; it passes the sound-off test.
 The last frames dissolve back into frame 0, so it loops cleanly.
-Story: cough -> inside the nose (spike, ACE2, no smell) -> aches -> lungs (fluid, less oxygen) -> he takes an
-ibuprofen pill -> inside his shoulder the medicine blocks the pain enzyme -> antibodies clear the virus -> healthy again.
-Labels are short phrases with one highlighted key word ("ITS SPIKES = KEYS", "ACE2 = THE LOCK", "IT JAMS THE ENZYME"),
+Story: cough -> inside the nose (spike, ACE2, no smell) -> aches -> lungs (fluid, less oxygen) -> THE CURE card
+(Paxlovid: pink = jams the virus, white = makes it last; for high-risk people, only from a doctor) -> WHY it works,
+inside a cell (the virus's genes make one long chain, its "scissors" enzyme cuts it into a copy machine, new viruses
+pour out) -> he takes the pill -> inside the cell the medicine jams the scissors, the chain stays uncut, no new
+viruses -> antibodies finish it -> healthy again.
+Labels are short phrases with one highlighted key word ("ITS SPIKES = KEYS", "ACE2 = THE LOCK", "IT JAMS THE SCISSORS"),
 drawn at 1.5x the pixel font straight onto the 1080p frame, so they are crisp and readable without crowding the picture.
 
 ## Title (pick one; hashtags in the title gave about +5% in the Shorts study, see ../LEARNINGS.md)
@@ -16,14 +19,16 @@ drawn at 1.5x the pixel font straight onto the 1080p frame, so they are crisp an
 ## Description
 How does COVID-19 get in, why can it steal your sense of smell, and what happens if it reaches the lungs?
 We zoom inside a sick boy: from his nose down to a single cell, then into the tiny air sacs of his lungs.
-Then he takes a pain-and-fever medicine, and we see how it works: it blocks the enzyme that makes the
-"pain messengers". It eases how he feels; his own immune system is what clears the virus.
+Then the cure: an antiviral pill (Paxlovid). Inside an infected cell the virus builds one long protein chain and
+uses its own "scissors" enzyme to cut it into the parts of a copy machine. The medicine jams those scissors, so
+no new viruses get made, and the immune system clears the rest.
 
 Most people with COVID-19 have mild to moderate illness and recover. Get medical help right away for trouble
 breathing, chest pain or pressure, new confusion, or pale, grey or blue skin, lips or nail beds.
 
-Medicines that ease symptoms don't kill the virus. Antiviral medicines exist for people at higher risk of
-getting very sick; a doctor decides who needs them. Ask a doctor or pharmacist before taking any medicine.
+Antivirals like Paxlovid are for people at higher risk of getting very sick, prescribed by a doctor and started
+within days of the first symptoms. Most people recover with rest and fluids. Ask a doctor or pharmacist before
+taking any medicine.
 
 Educational only, not medical advice. If you're worried about your symptoms, talk to a doctor.
 
@@ -31,7 +36,8 @@ Sources: CDC "Symptoms of COVID-19"; UKHSA Omicron vs Delta symptom study (Vihta
 CDC "Clinical Presentation", "How COVID-19 Spreads", "Long COVID Basics";
 WHO "Coronavirus disease (COVID-19)" fact sheet; NIH NHLBI "How COVID-19 affects your lungs";
 Harvard Medical School, "How COVID-19 Causes Loss of Smell" (Brann et al., Science Advances, 2020);
-CDC "Treatment Options for COVID-19"; Merck Manual "How Nonsteroidal Anti-Inflammatory Drugs (NSAIDs) Work".
+CDC "Treatment Options for COVID-19"; FDA, "FDA Authorizes First Oral Antiviral for Treatment of COVID-19"
+and the Paxlovid prescribing information and approval review (2023).
 
 #covid19 #covid #science #shorts #pixelart #howitworks #biology #immunesystem
 
@@ -39,7 +45,7 @@ CDC "Treatment Options for COVID-19"; Merck Manual "How Nonsteroidal Anti-Inflam
 covid, covid 19, coronavirus, what does covid do to your body, why does covid take away smell, loss of smell covid,
 covid lungs, ace2, spike protein, how viruses infect cells, immune system, science shorts, biology shorts,
 pixel art animation, how it works, educational shorts,
-how does ibuprofen work, how painkillers work, covid recovery
+how does paxlovid work, antiviral pill, covid cure, covid recovery
 
 Category: Education
 
@@ -56,14 +62,17 @@ Each label is a short phrase with one highlighted word; the animation carries th
 | Immune cells arrive; the lining becomes inflamed | standard immunology |
 | BODY ACHES (both shoulders, back, chest), + HEADACHE: muscle or body aches and headache are common COVID symptoms; the soreness comes from the immune response | CDC "Symptoms of COVID-19"; ZOE (headache a top symptom) |
 | "If it spreads": in the lungs' air sacs, inflammation and fluid can build up, so less oxygen gets into the blood | NIH NHLBI; NIH (ARDS in severe cases) |
-| IBUPROFEN: over-the-counter pain and fever relievers (acetaminophen or ibuprofen) can ease symptoms | CDC "Treatment Options for COVID-19" |
-| ENZYME, PAIN SIGNALS, BLOCKED, LESS PAIN: NSAIDs such as ibuprofen block the COX enzyme, so fewer prostaglandins are made, the messengers behind pain, fever and swelling | Merck Manual (NSAIDs) |
-| ">> MINUTES": the pill works within roughly half an hour to an hour | Merck Manual / product labelling (kept vague on screen on purpose) |
-| ANTIBODIES, VIRUS GONE: the immune system clears the virus, not the pain medicine | CDC; WHO fact sheet ("most people recover") |
+| THE CURE / PAXLOVID = ANTIVIRAL: nirmatrelvir tablets plus a ritonavir tablet, taken together | FDA Paxlovid label |
+| PINK: JAMS THE VIRUS - nirmatrelvir blocks the virus's main protease (Mpro / 3CL protease), the "scissors" | FDA Paxlovid review |
+| WHITE: MAKES IT LAST - ritonavir slows the breakdown of nirmatrelvir so it stays in the body longer; it does not act on the virus | FDA |
+| FOR HIGH-RISK PEOPLE, ONLY FROM A DOCTOR: for mild-to-moderate COVID-19 in people at high risk of severe illness, started within 5 days of symptoms | FDA; CDC "Treatment Options" |
+| Inside a cell: the virus's genes are read into one long chain (polyprotein); the protease cuts it into the parts of the copying machinery; new viruses leave the cell | FDA review; standard virology |
+| IT JAMS THE SCISSORS, CHAIN STAYS UNCUT, NO NEW VIRUSES | same |
+| ANTIBODIES FINISH IT, YOUR BODY WINS: the antiviral stops new copies; the immune system clears what is left | CDC; WHO fact sheet ("most people recover") |
 | HEALTHY AGAIN, ">> 1-2 WEEKS": mild cases usually get better within about 1-2 weeks | WHO; CDC |
 
-No doses, brands or "take this" advice anywhere in the video or text. Antivirals (for higher-risk people, prescribed
-by a doctor and started within days of symptoms, per CDC) are only mentioned in the description.
+No doses, schedules or "take this" advice anywhere in the video or text; the card says on screen that it is for
+high-risk people and only from a doctor. The brand name is used because it is the only antiviral pill shown.
 
 Notes kept off screen: loss of smell and taste is less common since Omicron (CDC Clinical Presentation).
 Long COVID is symptoms that last at least 3 months after infection (CDC Long COVID Basics).
@@ -76,7 +85,7 @@ dry cough) and the CDC symptom list (fever or chills, cough, aches, shortness of
   is a CDC emergency warning sign, not how a mild case looks.
 - Sounds: dry coughs (hook and loop), a raspy throat-clear (sore throat), a stuffy sniffle (runny nose), a puzzled
   sniff after NO SMELL, a short wince on ACHES, fast shallow breaths only while fluid fills the air sacs, a gulp
-  as he swallows the pill, an easy breath out as the pain eases, and a laugh when he is well. No moaning or groaning.
+  as he swallows the pill, and a laugh when he is well. No moaning or groaning.
 - Loss of smell is shown because it explains how the virus works in the nose, but it is much rarer since Omicron
   (about 13% of cases vs about a third with Delta, UKHSA); the pinned comment can mention that.
 Sound effects were made with the ElevenLabs sound-effects API (see voice/README.md).
