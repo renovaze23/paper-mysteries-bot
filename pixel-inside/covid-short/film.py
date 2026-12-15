@@ -42,7 +42,7 @@ BEAT = 0.6
 ZIN = 0.6
 BOY = "covid"                                   # the boy, no thermometer
 _ORDER = [("hook", 3.6), ("dive", 1.2), ("inA", 12.0), ("back", 1.2), ("ache", 3.0),
-          ("dive2", 1.2), ("inB", 7.8), ("card", 7.2), ("why", 6.6), ("pill", 3.6), ("inC", 6.0), ("inB2", 3.0), ("well", 3.0)]
+          ("dive2", 1.2), ("inB", 7.8), ("card", 7.2), ("why", 6.6), ("inC", 6.6), ("pill", 3.0), ("well", 3.6)]
 TOUR = ("ache",)
 LUNG_SPLIT = 7.8                                 # the lungs scene is cut here: the medicine, then the recovery
 SHOTS, _t = [], 0.0
@@ -93,20 +93,19 @@ LABELS = [  # shot, start, end, text (*word* = highlighted), align, y, target ke
     ("why", 3.3, 9, "PIECES = *COPY MACHINE*", "C", 104, "copier"),
     ("why", 4.4, 9, "*NEW VIRUSES* POUR OUT", "C", 104, "newvirus"),
     ("why", 5.5, 9, "JAM THESE = *NO COPIES*", "C", 104, "scissors"),
-    ("pill", 0.7, 1.75, "*ANTIVIRAL* PILL", "C", 104, "pill"),
+    ("pill", 0.45, 1.6, "*ANTIVIRAL* PILL", "C", 104, "pill"),
     ("inC", 0.3, 9, "THE *MEDICINE* ARRIVES", "C", 104, "drug"),
     ("inC", 2.55, 9, "IT *JAMS* THE SCISSORS", "C", 104, "block"),
     ("inC", 3.4, 9, "CHAIN STAYS *UNCUT*", "C", 104, "uncut"),
-    ("inC", 4.5, 9, "*NO NEW VIRUSES*", "C", 104, "nocopy"),
-    ("inB2", 0.2, 9, "*ANTIBODIES* FINISH IT", "C", 104, "ab"),
-    ("inB2", 1.5, 9, "YOUR BODY *WINS*", "C", 104, "sac"),
+    ("inC", 4.4, 9, "*NO NEW VIRUSES*", "C", 104, "nocopy"),
+    ("inC", 5.5, 9, "*IMMUNE CELLS* DO THE REST", "C", 104, "imm"),
     ("well", 0.5, 9, "*HEALTHY AGAIN!*", "C", 104, "face"),
 ]
 TAGS = {"dive": [(0, "DAY 3")],
         "inA": [(0, "<< 3 DAYS EARLIER"), (3.0, ">> HOURS"), (6.0, ">> DAY 2"), (9.0, ">> DAY 3")],
         "back": [(0, "DAY 3")], "ache": [(0, "DAY 3")], "dive2": [(0, "DAY 3")],
         "inB": [(0, "LUNGS"), (2.4, ">> IF IT SPREADS")], "why": [(0, "INSIDE A CELL")], "pill": [(0, "DAY 3")],
-        "inC": [(0, "INSIDE A CELL"), (1.2, ">> HOURS")], "inB2": [(0, ">> DAYS")], "well": [(0, ">> 1-2 WEEKS")]}
+        "inC": [(0, "WITH THE PILL")], "well": [(0, ">> 1-2 WEEKS")]}
 TS = 1.5                                         # text scale: drawn at full output resolution, 6 output px per font pixel
 LETTER = 0.035                                   # typing speed (s per letter)
 HI = "ln"                                        # highlight colour (warm yellow)
@@ -448,34 +447,30 @@ def tablet(cv, x, y, ang, r=1.0):
 
 
 def f_pill(t):
-    """He takes the antiviral pill; then the camera dives into his chest, to an infected cell."""
+    """Back to the boy: he takes the antiviral pill - it goes into his open mouth, he closes it and swallows."""
     pts = {}
-    if t < 2.4:
-        state = "cpill" if 1.15 <= t < GULP else BOY
-        cv, prj, prjw, head, gr = boy(state, t, 1.0, None, 1.0)
-        mx, my = Fc.screen_point("cpill", q=[0.04, 0.54, 0.86])
-        if t < PILL_IN:                                             # the tablet rises to his lips, turning slowly
-            u = ease((t - 0.3) / (PILL_IN - 0.3))
-            x, y = lerp(150.0, mx, u), lerp(440.0, my, u) - 26 * math.sin(math.pi * u)
-            tablet(cv, x, y, 0.4 + 1.4 * u, 1.3 - 0.75 * u)
-            for k in range(4):                                      # a glint
-                if int(t * 15 + k) % 4 == 0:
-                    cv.px(x - 6 + k * 4, y - 12, "spark")
-            pts["pill"] = (x, y - 6)
-        else:
-            pts["pill"] = (mx, my)
-        if GULP <= t < GULP + 0.35:                                  # the gulp travels down his throat
-            gx, gy = Fc.screen_point(BOY, q=[0.0, 0.78, 0.62])
-            gy += (t - GULP) / 0.35 * 40
-            cv.disc(gx, gy, 3, "sk1"); cv.disc(gx - 1, gy - 1, 1.5, "pk3")
-        return cv, pts
-    tt = t - 2.4                                                    # dive into his chest, to an infected cell
-    spec, Z = CHEST
-    u = ease(min(1.0, tt / 0.8))
-    cv, prj, prjw, head, gr = boy(BOY, t, zlevel(u, Z, CHEST_N), focus(spec), Z)
-    if tt > 0.6:
-        cx, cy = prjw(spec["p"])
-        iris(cv, cx, cy, ease((tt - 0.6) / 0.6) ** 1.6 * 420, Cu.section(0.0, True)[0].a)
+    in_mouth = PILL_IN + 0.08
+    state = "cpill" if 0.95 <= t < in_mouth else BOY
+    cv, prj, prjw, head, gr = boy(state, t, 1.0, None, 1.0)
+    mx, my = Fc.screen_point("cpill", q=[0.02, 0.555, 0.86])
+    if t < PILL_IN:                                                 # the tablet rises to his lips, turning slowly
+        u = ease((t - 0.2) / (PILL_IN - 0.2))
+        x, y = lerp(150.0, mx, u), lerp(440.0, my, u) - 30 * math.sin(math.pi * u)
+        tablet(cv, x, y, 0.4 + 1.4 * u, 1.3 - 0.95 * u ** 2)
+        for k in range(4):                                          # a glint
+            if int(t * 15 + k) % 4 == 0 and u < 0.8:
+                cv.px(x - 6 + k * 4, y - 12, "spark")
+        pts["pill"] = (x, y - 6)
+    else:
+        pts["pill"] = (mx, my)
+    if GULP <= t < GULP + 0.4:                                      # gulp: little motion marks either side of his throat
+        gx, gy = 137, 346                                            # his bare neck, below the mask
+        d = (t - GULP) / 0.4
+        for sgn in (-1, 1):
+            x0 = gx + sgn * (24 + 3 * d)
+            for k in range(3):
+                yy = gy - 5 + k * 5 + 6 * d
+                cv.line(x0, yy, x0 + sgn * 6, yy - 1, "white")
     return cv, pts
 
 
@@ -561,7 +556,7 @@ def shot_frame(name, t, boxes):
     return cv.a
 
 
-TRANS = {"inA": 0.3, "card": 0.3, "why": 0.3, "pill": 0.3, "inB2": 0.3, "well": 0.4}
+TRANS = {"inA": 0.3, "card": 0.3, "why": 0.3, "inC": 0.3, "pill": 0.3, "well": 0.4}
 
 
 def film_frame(T, boxes):
@@ -697,19 +692,16 @@ def score(mix):
     for b in range(4):
         mix.add("music", T0 + b * BEAT, S.bass(33 + (0, 0, 5, 7)[b], BEAT * 0.9, 0.7), gain_db=-8)
     note_seq(mix, T0 + 0.3, [(72, 1), (76, 1), (79, 1), (84, 1)], S.arp, gain_db=-10, verb=0.5)
-    mix.add("music", T0 + 2.4, S.riser(1.2, seed=741), gain_db=-10)
+    mix.add("music", T0 + 2.2, S.riser(0.8, seed=741), gain_db=-10)
     # inside the cell: tense until the scissors jam, then it opens into major
     T0 = START["inC"]
     bar_groove(mix, T0, [Dm, Dm, F_, E], kick_every=2, gain=-4, bright=2400)
-    bar_groove(mix, T0 + 2.4, [Cm_, Cm_, G, G, F_, F_], kick_every=1, hats=True, gain=-2, bright=3400)
+    bar_groove(mix, T0 + 2.4, [Cm_, Cm_, G, G, F_, F_, G], kick_every=1, hats=True, gain=-2, bright=3400)
     mix.add("music", T0 + 2.4, S.pad([72, 76, 79], 3.6, bright=900), gain_db=-14, verb=0.4)
     A_, D_, E_ = [45, 49, 52], [50, 54, 57], [40, 44, 47]
-    T1 = START["inB2"]
-    bar_groove(mix, T1, [A_, A_, D_, D_, E_], kick_every=1, hats=True, gain=-1, bright=4400, snare=True)
-    mix.add("music", T1, S.pad([69, 73, 76], 3.0), gain_db=-13, verb=0.4)
     T2 = START["well"]
-    bar_groove(mix, T2, [A_, D_, A_, E_, A_], kick_every=1, hats=True, gain=0, bright=5200, snare=True)
-    mix.add("music", T2, S.pad([69, 73, 76], 3.0, bright=1400), gain_db=-12, verb=0.4)
+    bar_groove(mix, T2, [A_, D_, A_, E_, A_, A_], kick_every=1, hats=True, gain=0, bright=5200, snare=True)
+    mix.add("music", T2, S.pad([69, 73, 76], 3.6, bright=1400), gain_db=-12, verb=0.4)
     note_seq(mix, T2 + 0.3, [(76, 1), (81, 1), (85, 2), (83, 1), (81, 1), (88, 2)], S.lead, gain_db=-9, verb=0.35)
     mix.add("music", DUR - 0.75, S.riser(0.75, seed=37), gain_db=-2)
 
@@ -804,7 +796,6 @@ def sfx(mix, ev):
     mix.add("sfx", T0 + 0.3, S.whoosh(1.0, 600, 1800, seed=753), gain_db=-17)
     mix.add("sfx", T0 + GULP - 0.4, voice("swallow"), gain_db=-2, duck=0.5)
     ev.append(("gulp", T0 + GULP))
-    mix.add("sfx", T0 + 2.4, S.zoom_whoosh(1.2, True, 754), gain_db=-9)
     # inside the cell: the factory still snipping, the medicine locks the scissors, the machine winds down
     T0 = START["inC"]
     for j in range(30):
@@ -818,15 +809,6 @@ def sfx(mix, ev):
     ts = Cu.T_DOCK[0] + Cu.FLY + 0.6
     for k in range(6):                                                  # the copy machine powers down
         mix.add("sfx", T0 + ts + k * 0.15, S.blip(84 - k * 3, 0.07, 0.5), gain_db=-15 - k)
-    # inB2: antibodies click on, the virus is gone
-    T0 = START["inB2"]
-    for k in range(14):
-        mix.add("sfx", T0 + k * 0.08, S.blip(84 + (k % 5) * 2, 0.025), gain_db=-17, pan=0.4 - 0.06 * k)
-    for k in range(8):
-        mix.add("sfx", T0 + 1.2 + k * 0.12, S.blip(72 + k * 2, 0.05, 0.5), gain_db=-17, verb=0.3)
-    for k in range(2):
-        mix.add("sfx", T0 + k * Lg.BREATH, breath_snd(1.1, True, 840 + k), gain_db=-13)
-        mix.add("sfx", T0 + k * Lg.BREATH + 1.2, breath_snd(1.1, False, 850 + k), gain_db=-14)
     # well again: a bright chime, and he laughs
     T0 = START["well"]
     for k, m in enumerate((81, 85, 88, 93)):
@@ -840,7 +822,7 @@ def sfx(mix, ev):
                 mix.add("sfx", s + t0, S.tick_tag(), gain_db=-15)
             prev = v
     for sh, t0, t1, s, al, y, k_ in LABELS:
-        ch = [69, 73, 76] if sh in ("inB2", "well", "card") or (sh == "inC" and t0 >= 2.3) else [69, 72, 76]
+        ch = [69, 73, 76] if sh in ("well", "card") or (sh == "inC" and t0 >= 2.3) else [69, 72, 76]
         T = START[sh] + t0
         hit("label", T, S.pop(ch[0] + 12, ch[0] + 31), gain_db=-10, verb=0.2)
         for tt, i in letters(T, s):
@@ -848,7 +830,7 @@ def sfx(mix, ev):
 
 
 def bed_curve():
-    room = {"inA": 0.15, "inB": 0.15, "why": 0.15, "inC": 0.15, "inB2": 0.15, "card": 0.1}
+    room = {"inA": 0.15, "inB": 0.15, "why": 0.15, "inC": 0.15, "card": 0.1}
     keys = []
     for n_, s_, d_ in SHOTS:
         v = room.get(n_, 0.4)
@@ -861,7 +843,7 @@ def soundtrack(path):
     ev = []
     mix = S.Mix(DUR)
     mix.add("amb", 0, S.wind_bed(DUR, bed_curve(), seed=29), gain_db=-9)
-    for nm in ("inA", "inB", "why", "inC", "inB2"):
+    for nm in ("inA", "inB", "why", "inC"):
         for b in range(int(SHOT_DUR[nm] / (2 * BEAT))):
             mix.add("amb", START[nm] + b * 2 * BEAT, heartbeat(), gain_db=-14)
     score(mix)
@@ -936,7 +918,7 @@ if __name__ == "__main__":
                 + [START["inA"] + x for x in (0.5, 1.6, 2.7, 5.4, 6.8, 9.0, 10.8)]
                 + [START[n] + 1.5 for n in TOUR] + [START["inB"] + x for x in (0.8, 1.7, 4.3, 5.6, 6.8)]
                 + [START["card"] + x for x in (1.0, 3.5, 6.5)] + [START["why"] + x for x in (0.8, 2.4, 3.8, 5.0, 6.2)]
-                + [START["pill"] + x for x in (1.0, 1.5, 3.2)] + [START["inC"] + x for x in (0.6, 2.6, 3.6, 4.8, 5.8)]
-                + [START["inB2"] + x for x in (0.5, 2.0)] + [START["well"] + x for x in (0.3, 1.5, 2.5, 2.9)])
+                + [START["pill"] + x for x in (1.0, 1.5, 1.9)] + [START["inC"] + x for x in (0.6, 2.6, 3.6, 4.8, 5.8)]
+                + [START["well"] + x for x in (0.3, 1.5, 2.5, 3.5)])
     else:
         render()

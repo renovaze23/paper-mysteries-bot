@@ -325,11 +325,11 @@ def shade_frame(head, t):
     red = np.array([C[c] for c in ("sr0", "sr1", "sr2", "sr3", "pk5")], np.uint8)
     redish = np.array([C[c] for c in ("pk1", "sr1", "sr2", "sr3", "pk4")], np.uint8)
     dn = np.minimum(np.linalg.norm(q - [0, 0.21, 0.85], axis=1), np.linalg.norm(mirror(q) - [0.09, 0.27, 0.76], axis=1))
-    nose = sk & (dn < 0.11) & (dith < (0.40 if not (covid or well) else 0.20 if covid else -1.0) - dn * 4.2)   # runny nose: pink nostrils
+    nose = sk & (dn < 0.11) & (dith < (0.40 if not (covid or well) else 0.12 if covid else -1.0) - dn * 4.2)   # runny nose: pink nostrils
     flat[nose] = red[lvl5[nose]]
     for c in ([-0.36, 0.20, 0.5], [0.36, 0.20, 0.5]):
         dc = np.linalg.norm((q - c) * [1, 1.3, 1], axis=1)
-        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.22) - dc * 2.2 - (0.12 if well else 0))
+        fl = sk & (dc < 0.24) & (dith < (0.3 if not covid else 0.17) - dc * 2.2 - (0.12 if well else 0))
         flat[fl] = redish[lvl5[fl]]
     for c in EYES:                                                               # sore red eyelid rims, dark rings
         rr = np.linalg.norm(q - c, axis=1)

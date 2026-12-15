@@ -1,13 +1,13 @@
 # Upload pack - Pixel Inside #2: COVID-19
 
-File: `out/covid_short.mp4` (59.4 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`, the spike locking onto ACE2.
+File: `out/covid_short.mp4` (57.0 s, 1080x1920, 30 fps, -14 LUFS). Cover frame: `out/cover.png`, the spike locking onto ACE2.
 Frame 0 is the boy mid-cough under a big "COVID-19" title; it passes the sound-off test.
 The last frames dissolve back into frame 0, so it loops cleanly.
-Story: cough -> inside the nose (spike, ACE2, no smell) -> aches -> lungs (fluid, less oxygen) -> THE CURE card
-(Paxlovid: pink = jams the virus, white = makes it last; for high-risk people, only from a doctor) -> WHY it works,
-inside a cell (the virus's genes make one long chain, its "scissors" enzyme cuts it into a copy machine, new viruses
-pour out) -> he takes the pill -> inside the cell the medicine jams the scissors, the chain stays uncut, no new
-viruses -> antibodies finish it -> healthy again.
+Story: cough -> inside the nose (spike, ACE2, no smell) -> body aches -> lungs (fluid, less oxygen) -> THE CURE,
+explained in one block: the card (Paxlovid: pink = jams the virus, white = makes it last; for high-risk people, only
+from a doctor) -> why it works, inside a cell (the virus's genes make one long chain, its "scissors" enzyme cuts it
+into a copy machine, new viruses pour out) -> with the pill (the medicine jams the scissors, the chain stays uncut,
+no new viruses, immune cells do the rest) -> back to the boy: he takes the pill -> 1-2 weeks later, healthy again.
 Labels are short phrases with one highlighted key word ("ITS SPIKES = KEYS", "ACE2 = THE LOCK", "IT JAMS THE SCISSORS"),
 drawn at 1.5x the pixel font straight onto the 1080p frame, so they are crisp and readable without crowding the picture.
 
@@ -68,7 +68,7 @@ Each label is a short phrase with one highlighted word; the animation carries th
 | FOR HIGH-RISK PEOPLE, ONLY FROM A DOCTOR: for mild-to-moderate COVID-19 in people at high risk of severe illness, started within 5 days of symptoms | FDA; CDC "Treatment Options" |
 | Inside a cell: the virus's genes are read into one long chain (polyprotein); the protease cuts it into the parts of the copying machinery; new viruses leave the cell | FDA review; standard virology |
 | IT JAMS THE SCISSORS, CHAIN STAYS UNCUT, NO NEW VIRUSES | same |
-| ANTIBODIES FINISH IT, YOUR BODY WINS: the antiviral stops new copies; the immune system clears what is left | CDC; WHO fact sheet ("most people recover") |
+| IMMUNE CELLS DO THE REST: the antiviral stops new copies; the immune system clears what is left | CDC; WHO fact sheet ("most people recover") |
 | HEALTHY AGAIN, ">> 1-2 WEEKS": mild cases usually get better within about 1-2 weeks | WHO; CDC |
 
 No doses, schedules or "take this" advice anywhere in the video or text; the card says on screen that it is for

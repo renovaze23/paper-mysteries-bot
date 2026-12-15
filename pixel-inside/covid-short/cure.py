@@ -289,6 +289,16 @@ def section(T, drug_on=False):
             drug(cv, x, y, t * 1.5 + j, 8.0)
             if j == 0:
                 pts["drug"] = (x, y)
+        for k, (sx, sy, tx, ty) in enumerate(((-30, 470, 150, 400), (300, 480, 236, 410))):   # immune cells move in
+            e = ease((T - 4.9 - 0.2 * k) / 1.2)
+            if e > 0:
+                x, y = lerp(sx, tx, e), lerp(sy, ty, e)
+                wob = 1.5 * math.sin(T * 6 + k)
+                cv.disc(x, y, 21 + wob, "ro1"); cv.disc(x, y, 20 + wob, "bs5"); cv.disc(x - 6, y - 6, 7, "white")
+                for q in range(3):
+                    cv.disc(x - 4 + q * 6, y + 3 + 2 * math.sin(q * 2), 5, "vg2")
+                if k == 0:
+                    pts["imm"] = (x, y - 20)
         pts.setdefault("uncut", on_chain(TOTAL * 0.75))
         pts["nocopy"] = (COPIER[0], COPIER[1] - 36)
     return cv, pts
