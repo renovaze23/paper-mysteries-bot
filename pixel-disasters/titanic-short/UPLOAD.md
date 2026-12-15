@@ -25,7 +25,7 @@ How Titanic sank, step by step, in pixel art:
 
 Pixel Disasters: why it broke, in pixels.
 
-#titanic #engineering #history #pixelart #shorts
+#Titanic #TitanicSinking #Engineering #Shorts
 ```
 
 ## Pinned comment
@@ -33,8 +33,18 @@ Pixel Disasters: why it broke, in pixels.
 Myth check: the iceberg didn't tear a 300-ft gash. Sonar in 1996 found six thin openings, about 12 sq ft in total, spread along the bow. It was enough because they crossed 6 watertight compartments and the ship was built to survive 4. Which disaster should we break down next?
 ```
 
-## Tags
-titanic, titanic sinking, how titanic sank, titanic myth, watertight compartments, titanic rivets, engineering disaster, pixel art, history short, pixel disasters
+## Tags (paste into YouTube Studio → Tags; 377 of 500 characters)
+Picked from vidIQ keyword data (Dec 2026): high monthly searches, then low competition. Ordered most important first.
+```
+titanic sinking, titanic sinking animation, why did the titanic sink, titanic sinking explained, titanic lifeboats, titanic iceberg, titanic explained, titanic animation, titanic facts, titanic history, titanic disaster, titanic wreck, rms titanic, sinking of the titanic, titanic disaster explained, maritime history, shipwreck, ship disasters, engineering disaster, pixel art
+```
+Why these: "titanic sinking" (~342k searches/month, +138%, competition 43) is the big one; "titanic lifeboats" (~18k, competition 14) and
+"titanic sinking animation" (~35k, 35, +70%) are the easiest wins and match what the video shows; "why did the titanic sink" (+107%),
+"titanic facts" (+47%) and "maritime history" (+93%) are growing. Movie, actor and conspiracy searches are left out on purpose:
+misleading tags break YouTube's rules and bring viewers who leave early.
+
+## Hashtags (the first three show above the title)
+`#Titanic #TitanicSinking #Engineering #Shorts`
 
 ## Posting
 - Schedule it for your usual slot (2–5 pm US Eastern to start), two days after the Tacoma Short.
