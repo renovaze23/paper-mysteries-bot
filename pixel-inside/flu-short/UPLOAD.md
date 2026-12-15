@@ -27,15 +27,17 @@ science shorts, biology shorts, pixel art animation, how it works, educational s
 Category: Education
 
 ## Facts on screen and where they come from
+The labels are one or two words; the animation carries the explanation.
+
 | On screen | Source |
 |---|---|
-| Fever 38-40 °C; sore throat, dry cough, muscle aches | CDC flu symptoms; Mayo Clinic |
-| Symptoms start about 2 days after infection (the "2 days earlier" tag) | CDC "Key Facts About Influenza" (about 2 days, range 1-4) |
-| Spread by droplets from coughs and sneezes | CDC "How Flu Spreads", WHO |
-| Most people recover in 1-2 weeks | CDC ("a few days to less than two weeks") |
-| Mucus traps particles; the virus's spike binds a receptor; the cell makes copies | standard textbook virology |
-| Most symptoms come from the immune response; immune signals raise body temperature | standard immunology |
-| The flu vaccine is updated every year because the virus changes | CDC "How Flu Viruses Can Change" |
+| Spread by droplets from sneezes and coughs | CDC "How Flu Spreads", WHO |
+| Mucus and beating cilia trap and sweep away most particles | standard physiology |
+| The virus gets into a lining cell, which makes new viruses, then dies | standard textbook virology |
+| Symptoms about 2 days after infection ("<< 2 days earlier" -> "day 2") | CDC "Key Facts About Influenza" (about 2 days, range 1-4) |
+| White blood cells, a widened blood vessel, more mucus: the immune response causes most symptoms | standard immunology |
+| Fever, sore throat, muscle aches | CDC flu symptoms; Mayo Clinic |
+| Antibodies, then new lining cells; most people recover in 1-2 weeks | CDC ("a few days to less than two weeks") |
 
 ## Pinned comment idea
 Which hits you worst with the flu: the fever, the aches or the sore throat? 🤒
