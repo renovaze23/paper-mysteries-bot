@@ -563,19 +563,28 @@ def film_frame(T, boxes):
     for i, (name, s, d) in enumerate(SHOTS):
         if s <= T < s + d or i == len(SHOTS) - 1:
             t = min(T - s, d - 1e-6)
+            k0 = len(TEXTQ)
             a = shot_frame(name, t, boxes)
             td = TRANS.get(name, 0)
             if td and t < td and i > 0:
                 pn, ps, pd = SHOTS[i - 1]
                 k = len(TEXTQ)
-                a = dissolve(shot_frame(pn, pd - 1 / DRAW_FPS, []), a, ease(t / td))
-                del TEXTQ[k:]
+                u = ease(t / td)
+                a = dissolve(shot_frame(pn, pd - 1 / DRAW_FPS, []), a, u)
+                if u < 0.5:
+                    del TEXTQ[k0:k]                                   # text swaps over halfway through the fade
+                else:
+                    del TEXTQ[k:]
             if i == len(SHOTS) - 1:
                 end = d - LOOP_FRAMES / FPS
                 if t >= end:
                     k = len(TEXTQ)
-                    a = dissolve(a, shot_frame("hook", 0.0, []), (t - end) / (LOOP_FRAMES / FPS))
-                    del TEXTQ[k:]
+                    u = (t - end) / (LOOP_FRAMES / FPS)
+                    a = dissolve(a, shot_frame("hook", 0.0, []), u)
+                    if u < 0.5:
+                        del TEXTQ[k:]
+                    else:
+                        del TEXTQ[k0:k]
             return a, name
 
 
