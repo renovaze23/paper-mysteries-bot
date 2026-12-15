@@ -471,7 +471,7 @@ def background(cv, gr, t, tf=None):
 
 
 _CACHE = {}
-POSES = {"sick": dict(lid=0.0), "pre": dict(lid=0.45, pitch=-0.05, mouth=0.5, thermo=False),
+POSES = {"sick": dict(lid=0.0), "covid": dict(lid=0.0, thermo=False), "pre": dict(lid=0.45, pitch=-0.05, mouth=0.5, thermo=False),
          "sneeze": dict(lid=1.0, pitch=0.22, mouth=1.0, thermo=False, sneeze=True)}
 
 
