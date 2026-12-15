@@ -110,13 +110,14 @@ class Head:
         x, y, z = q[:, 0], q[:, 1], q[:, 2]
         ax = np.abs(x)
         # skull + face mass + jaw
-        d = ell(q, [0, -0.15, -0.08], [0.75, 0.90, 0.88])
-        d = smin(d, ell(q, [0, 0.24, 0.16], [0.57, 0.66, 0.66]), 0.16)
-        d = smin(d, cap(m, [0.54, 0.24, -0.20], [0.0, 0.83, 0.40], 0.08), 0.14)   # jaw line
-        d = smin(d, ell(q, [0, 0.80, 0.45], [0.19, 0.14, 0.17]), 0.09)             # chin
-        d = smin(d, ell(m, [0.42, 0.05, 0.40], [0.21, 0.13, 0.17]), 0.08)          # cheekbones
+        d = ell(q, [0, -0.20, -0.10], [0.72, 0.93, 0.90])
+        d = smin(d, ell(q, [0, 0.22, 0.17], [0.54, 0.66, 0.665]), 0.15)
+        d = smin(d, cap(m, [0.47, 0.42, -0.12], [0.08, 0.84, 0.38], 0.075), 0.14)   # jaw line
+        d = smin(d, ell(q, [0, 0.83, 0.45], [0.17, 0.12, 0.16]), 0.09)             # chin
+        d = smin(d, cap(m, [0.50, 0.10, -0.18], [0.47, 0.42, -0.12], 0.08), 0.12)   # the back of the jaw, up to the ear
+        d = smin(d, ell(m, [0.43, 0.02, 0.38], [0.17, 0.10, 0.15]), 0.07)          # cheekbones
         d = smin(d, ell(m, [0.25, -0.30, 0.56], [0.25, 0.09, 0.13]), 0.08)         # brow ridge
-        d = smin(d, ell(m, [0.28, 0.32, 0.44], [0.21, 0.18, 0.17]), 0.10)          # cheeks
+        d = smin(d, ell(m, [0.27, 0.30, 0.45], [0.18, 0.16, 0.16]), 0.10)          # cheeks
         d = smin(d, ell(q, [0, -0.55, 0.36], [0.50, 0.30, 0.33]), 0.12)            # forehead
         d = ssub(d, ell(m, [0.40, 0.30, 0.47], [0.11, 0.09, 0.05]), 0.06)          # gaunt hollows under the cheekbones
         d = ssub(d, ell(m, [0.62, -0.26, 0.30], [0.08, 0.10, 0.04]), 0.06)         # temples
@@ -137,12 +138,12 @@ class Head:
         d = ssub(d, ell(q, [0, 0.530, 0.74], [0.18, 0.012 + 0.05 * self.mouth, 0.1]), 0.02)
         # ears
         # the ear lives in its own frame, flared out ~30 degrees from the head (ears angle forward)
-        ec = np.array([0.80, -0.01, -0.10]); fa = 0.55
+        ec = np.array([0.79, -0.01, -0.10]); fa = 0.42
         rel = m - ec
         ef = np.stack([rel[:, 0] * math.cos(fa) + rel[:, 2] * math.sin(fa), rel[:, 1],
                        -rel[:, 0] * math.sin(fa) + rel[:, 2] * math.cos(fa)], 1)       # (thickness, height, length)
-        ear = ell(ef, [-0.01, 0, 0], [0.05, 0.22, 0.135])
-        ear = smin(ear, ell(ef, [-0.005, 0.20, 0.02], [0.042, 0.065, 0.055]), 0.03)    # lobe
+        ear = ell(ef, [-0.01, -0.01, 0], [0.05, 0.20, 0.13])
+        ear = smin(ear, ell(ef, [-0.005, 0.17, 0.02], [0.038, 0.05, 0.05]), 0.03)     # lobe
         ear = ssub(ear, ell(ef, [0.04, -0.01, 0.01], [0.035, 0.165, 0.10]), 0.015)     # hollow inside the rim
         ear = smin(ear, cap(ef, [0.015, -0.12, -0.03], [0.015, 0.07, 0.0], 0.020), 0.02)   # inner ridge
         ear = ssub(ear, ell(ef, [0.035, 0.07, 0.035], [0.03, 0.05, 0.04]), 0.012)      # the bowl by the ear hole
@@ -157,8 +158,8 @@ class Head:
             rr = np.linalg.norm(q - c, axis=1)
             shell = np.abs(rr - ER - 0.012) - 0.016
             dx = x - c[0]
-            top = c[1] - 0.012 + 1.6 * dx * dx + self.lid * 0.10              # heavy, drooping upper lid
-            low = c[1] + 0.075 - 1.6 * dx * dx
+            top = c[1] - 0.020 + 1.5 * dx * dx + self.lid * 0.11              # heavy, drooping upper lid
+            low = c[1] + 0.068 - 1.4 * dx * dx
             front = c[2] + 0.02 - z
             upper = np.maximum(np.maximum(shell, y - top), front)
             lower = np.maximum(np.maximum(shell, low - y), front)
@@ -171,7 +172,7 @@ class Head:
         lim -= 0.09 * np.exp(-((ax - 0.42) / 0.09) ** 2) * (z > 0.2)
         lim += (0.008 * np.sin(x * 41 + 1.3) + 0.006 * np.sin(x * 97)) * (z > 0.2)
         lim = np.minimum(lim, -0.05 + 0.25 * np.clip((-z - 0.25) / 0.4, 0, 1))      # short at the back and sides
-        hair = np.maximum(ell(q, [0, -0.17, -0.09], [0.79, 0.94, 0.93]), y - lim)
+        hair = np.maximum(ell(q, [0, -0.20, -0.10], [0.77, 0.98, 0.95]), y - lim)
         hair = smin(hair, ell(q, [0.05, -0.80, -0.10], [0.62, 0.22, 0.72]), 0.14)
         hair = smin(hair, ell(q, [-0.10, -0.66, 0.36], [0.44, 0.12, 0.26]), 0.10)      # the quiff swept back
         hair = np.maximum(hair, y - lim - 0.03)
@@ -200,6 +201,7 @@ class Head:
         blanket = np.maximum(sweater - 0.075, 0.40 + 0.30 * np.clip(p[:, 1] - 1.4, 0, 2) - np.abs(p[:, 0]))
         blanket = np.maximum(blanket, 1.34 - p[:, 1] - 0.06 * np.sin(p[:, 0] * 7))
         blanket -= 0.018 * np.sin(p[:, 0] * 11 + p[:, 1] * 3) + 0.010 * np.sin(p[:, 1] * 17 - p[:, 0] * 5)
+        blanket = np.full(len(p), 1e3)                                                  # (no blanket: just the sweater)
         back = p[:, 2] + 1.6                                                              # a far plane
         return [skin, lips, eyes, hair, beard, brow, sw, glass, sweater, blanket, back], q
 
@@ -336,7 +338,7 @@ def shade_frame(head, t):
         flat[ef] = redish[lvl5[ef]]
         # the rim of the ear: where the surface turns sharply away, draw a soft dark contour
     # ear detail, painted in the ear's own frame: the inner edge of the rim, the bowl, the ridge
-    mq = mirror(q); ec = np.array([0.80, -0.01, -0.10]); fa = 0.55
+    mq = mirror(q); ec = np.array([0.79, -0.01, -0.10]); fa = 0.42
     rel = mq - ec
     e_y = rel[:, 1]; e_z = -rel[:, 0] * math.sin(fa) + rel[:, 2] * math.cos(fa)
     earz = sk & (np.abs(x) > 0.70) & (np.abs(e_y) < 0.27) & (np.abs(e_z) < 0.17)
@@ -363,14 +365,30 @@ def shade_frame(head, t):
         dirn = (q[mm] - c) / ER
         ang = np.arccos(np.clip(dirn @ head.gaze, -1, 1))
         col = flat[mm].copy()
-        col[ang < 0.62] = C["gn1"]
-        col[(ang < 0.62) & (dith[mm] < -0.1)] = C["gn0"]
-        col[(ang > 0.56) & (ang < 0.62)] = C["gn0"]
-        col[ang < 0.28] = C["sk0"]
-        bloodshot = (ang > 0.75) & (np.sin(dirn[:, 1] * 60 + dirn[:, 0] * 30) > 0.92)
+        g = head.gaze
+        u1 = np.cross(g, [0, 1.0, 0]); u1 /= np.linalg.norm(u1); u2 = np.cross(g, u1)
+        around = np.arctan2(dirn @ u2, dirn @ u1)                                # angle round the iris
+        below = (dirn @ u2) > 0.0                                                # lower half of the iris (y down)
+        IR, PR = 0.55, 0.19
+        iris = ang < IR
+        fib = np.sin(around * 22) * 0.5 + np.sin(around * 9 + 1) * 0.5
+        icol = np.where(below, C["gn2"], C["gn1"]).astype(np.uint8)
+        icol = np.where((fib > 0.35) & ~below, C["gn0"], icol)
+        icol = np.where((fib < -0.55) & below, C["gn1"], icol)
+        col[iris] = icol[iris]
+        col[(ang > IR - 0.08) & iris] = C["hd0"]                                 # dark ring at the edge of the iris
+        col[(ang < PR + 0.07) & (ang >= PR) ] = C["gn0"]
+        col[ang < PR] = C["sk0"]                                                 # pupil
+        sclera_top = (~iris) & (dirn @ u2 < -0.35)
+        col[sclera_top & (dith[mm] < 0.2)] = C["wl0"]                            # shadow of the upper lid on the white
+        inner = (~iris) & (np.sign(c[0]) * (dirn @ u1) * -1 > 0.75)
+        col[inner & (dith[mm] < 0.2)] = C["sr3"]                                  # pink inner corner
+        bloodshot = (~iris) & (ang > 0.75) & (np.sin(dirn[:, 1] * 60 + dirn[:, 0] * 30) > 0.93)
         col[bloodshot] = C["sr2"]
         flat[mm] = col
-        hl = mm & (spec ** 40 > 0.5)
+        hl_dir = head.local(np.array([[0.45, -0.45, 1.0]]))[0]; hl_dir /= np.linalg.norm(hl_dir)
+        hl = np.zeros_like(mm); idx_ = np.where(mm)[0]
+        hl[idx_[np.arccos(np.clip(dirn @ hl_dir, -1, 1)) < 0.16]] = True        # catch-light from the lamp
         flat[hl] = C["bs5"]
     # closed eyes: a dark lash seam, and squeezed wrinkles at the outer corners for the sneeze
     if head.lid > 0.3:
@@ -394,7 +412,9 @@ def shade_frame(head, t):
     above = np.zeros_like(e2); above[:-1] = e2[1:]                    # pixel directly above an eye pixel
     lash = above & (g2 == SKIN)
     lash2 = np.zeros_like(lash); lash2[:-1] = lash[1:]
-    f2[lash] = C["sk0"]; f2[lash2 & (g2 == SKIN) & (DITH < 0.2)] = C["pk0"]
+    f2[lash] = C["sk0"]; f2[lash2 & (g2 == SKIN)] = C["pk0"]
+    lash3 = np.zeros_like(lash); lash3[:-1, 1:] = lash2[1:, :-1]
+    f2[lash3 & (g2 == SKIN) & (DITH < -0.1)] = C["pk0"]
     below = np.zeros_like(e2); below[1:] = e2[:-1]
     f2[below & (g2 == SKIN)] = C["sr2"]
     tl = bl & (((((p[:, 0] * 3.2) % 1.0) > 0.63) & (((p[:, 0] * 3.2) % 1.0) < 0.655)) | ((((p[:, 1] * 3.2 + 0.3) % 1.0) > 0.63) & (((p[:, 1] * 3.2 + 0.3) % 1.0) < 0.655)))
