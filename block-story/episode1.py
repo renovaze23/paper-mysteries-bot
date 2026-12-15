@@ -135,6 +135,9 @@ def lawn(name, loc, size, count):
 
 def street_sign_rot(x, y, yaw):
     objs = grab(R.street_sign, 0.0, 0.0)
+    back = S.plane("signback", (0, 0.0065, 2.07), 0.58, 0.72, bpy.data.materials["signtex2"],
+                   rot=(math.pi / 2, 0, math.pi))
+    objs.append(back)
     e = S.empty("sign_rig", (0, 0, 0))
     for o in objs: S.attach(o, e)
     e.location = (x, y, 0); e.rotation_euler = (0, 0, yaw)
@@ -173,8 +176,8 @@ def build_world():
     post = S.box("mbpost", (1.3, 5.6, 0.5), (0.09, 0.09, 1.0), R.pbr("postwood", (0.3, 0.22, 0.14), 0.8, noise=0.3, bump=0.4, scale=20), 0.01)
     mb = S.box("mailbox", (1.3, 5.6, 1.08), (0.22, 0.48, 0.24), mbm, 0.05)
     group([post, mb], "g_mailbox", spin=3.0, v=10.0)
-    sign = street_sign_rot(1.05, 0.0, math.radians(-50))
-    GROUPS.append(dict(obj=sign, base=Vector((1.05, 0.0, 0)), mode="launch", spin=2.2, v=7.5, rot0=sign.rotation_euler.copy()))
+    sign = street_sign_rot(1.0, -0.6, -2.5)
+    GROUPS.append(dict(obj=sign, base=Vector((1.0, -0.6, 0)), mode="launch", spin=2.2, v=7.5, rot0=sign.rotation_euler.copy()))
 
 # ------------------------------------------------------------------ the kid's performance
 W_END = 96   # walk ends
@@ -183,16 +186,28 @@ def kid_pose(f):
     p = dict(head_yaw=0.0, head_nod=0.04, head_tilt=0.0, arm_l=0.0, arm_r=0.0, arm_l_out=0.0, arm_r_out=0.0,
              leg_l=0.0, leg_r=0.0, lean=0.0, roll=0.0, turn=0.0, z=0.0, x=0.0)
     t = f / FPS
-    # --- A: walk
-    prog = track([(1, 0.0), (W_END, 1.0)], f) * 0.8 + min(f, W_END) / W_END * 0.2
-    y = 4.2 - (4.2 - KID_Y) * prog
-    amp = 0.5 * (1 - ss(W_END - 14, W_END + 2, f))
-    ph = 2 * math.pi * f / 15
+    # --- A: walk. Step phase is driven by distance travelled so the feet plant (no sliding).
+    prog = track([(1, 0.0), (W_END, 1.0)], f) * 0.75 + min(f, W_END) / W_END * 0.25
+    dist = (4.2 - KID_Y) * prog
+    y = 4.2 - dist
+    STEP = 0.52                                   # metres per step
+    ph = math.pi * dist / STEP
+    v = abs((4.2 - KID_Y) * (track([(1, 0.0), (W_END, 1.0)], f + 0.5) * 0.75 + min(f + 0.5, W_END) / W_END * 0.25)
+            - dist) * FPS                        # current speed (m/s)
+    amp = min(1.0, v / 1.0) * 0.30 * (1 - ss(W_END - 6, W_END + 2, f))
+    k = amp / 0.30
     p["leg_l"] = amp * math.sin(ph); p["leg_r"] = -amp * math.sin(ph)
-    p["arm_l"] = -amp * 0.8 * math.sin(ph - 0.25); p["arm_r"] = amp * 0.8 * math.sin(ph - 0.25)
-    p["z"] = 0.022 * abs(math.sin(ph)) * (amp / 0.5)
-    p["roll"] = 0.03 * math.sin(ph) * (amp / 0.5)
-    p["lean"] = 0.03 * (amp / 0.5)
+    p["arm_l"] = -amp * 1.15 * math.sin(ph - 0.35); p["arm_r"] = amp * 1.15 * math.sin(ph - 0.35)
+    p["z"] = -0.018 * k * (1 - abs(math.cos(ph)))  # body lowest mid-stride, highest over the planted foot
+    p["z"] += 0.012 * k * abs(math.cos(ph)) ** 6
+    p["x"] = 0.018 * k * math.sin(ph)              # weight shifts over the standing foot
+    p["roll"] = -0.022 * k * math.sin(ph)
+    p["turn"] = 0.035 * k * math.sin(ph)           # hips/shoulders twist with the stride
+    p["lean"] = 0.045 * k
+    p["head_twist"] = -0.03 * k * math.sin(ph)     # head stays steady while the body twists
+    # the stop: one small settle forward then back
+    settle = math.exp(-max(0, f - W_END) / 6) * math.sin(max(0, f - W_END) / 7 * math.pi) * (f >= W_END)
+    p["lean"] += 0.05 * settle
     # breathing + idle sway (always on, small)
     p["z"] += 0.004 * math.sin(2 * math.pi * t / 3.6)
     p["roll"] += 0.012 * noise1(t * 0.7, 1) * (1 - amp / 0.5)
@@ -208,7 +223,8 @@ def kid_pose(f):
                            (345, -0.08)], f)
     p["head_tilt"] = track([(1, 0), (190, 0), (202, 0.16), (222, 0.16), (232, -0.05), (250, -0.05), (262, 0),
                             (300, 0)], f)
-    p["turn"] = track([(1, 0), (96, 0), (118, 0.22), (250, 0.22), (275, 0.05), (310, 0.0)], f)
+    p["turn"] += track([(1, 0), (96, 0), (118, 0.22), (250, 0.22), (275, 0.05), (310, 0.0)], f)
+    p["head_yaw"] += p.pop("head_twist", 0.0)
     # small head shake "nah" at 236-250
     p["head_yaw"] += 0.07 * math.sin((f - 236) / 14 * 2 * math.pi * 1.5) * ss(236, 240, f) * (1 - ss(246, 252, f))
     # --- E: anticipation + jump
@@ -224,6 +240,10 @@ def kid_pose(f):
     p["arm_l_out"] += 2.3 * up; p["arm_r_out"] += 2.3 * up
     p["head_nod"] -= 0.18 * up
     p["z"] += air
+    land = f - TL
+    if 0 <= land < 14:                                  # squash on landing, then recover
+        p["z"] -= 0.07 * math.sin(math.pi * min(1, land / 8)) * math.exp(-land / 10)
+        p["lean"] += 0.10 * math.sin(math.pi * min(1, land / 8))
     # --- F: balance on the wobbling ground
     bal = ss(TL, TL + 6, f) * (1 - ss(TR, TR + 4, f))
     wob = math.sin(t * 9.0)
@@ -282,14 +302,34 @@ def face_at(f):
     return p
 
 # ------------------------------------------------------------------ animation
+SPRING = {"head_yaw": (3.2, 0.5), "head_nod": (3.6, 0.55), "head_tilt": (3.0, 0.5),
+          "arm_l": (4.5, 0.45), "arm_r": (4.5, 0.45), "arm_l_out": (4.0, 0.5), "arm_r_out": (4.0, 0.5),
+          "lean": (3.0, 0.6), "roll": (3.5, 0.6)}
+
+def springed_poses():
+    """Raw poses -> second-order spring per channel: natural lag, overshoot and settle."""
+    raw = {f: kid_pose(f) for f in range(1, N + 1)}
+    out = {f: dict(raw[f]) for f in raw}
+    dt = 1 / FPS
+    for ch, (hz, zeta) in SPRING.items():
+        w = 2 * math.pi * hz; x = raw[1][ch]; v = 0.0
+        for f in range(1, N + 1):
+            tgt = raw[f][ch]
+            for _ in range(4):                                   # substeps for stability
+                a = w * w * (tgt - x) - 2 * zeta * w * v
+                v += a * dt / 4; x += v * dt / 4
+            out[f][ch] = x
+    return out
+
 def animate():
     ob = bpy.data.objects
+    POSES = springed_poses()
     root, head = ob["kid"], ob["head"]
     sh = {sx: ob[f"shoulder{sx}"] for sx in (-1, 1)}
     hp = {sx: ob[f"hip{sx}"] for sx in (-1, 1)}
     os.makedirs(FACE_DIR, exist_ok=True)
     for f in range(1, N + 1):
-        p = kid_pose(f)
+        p = POSES[f]
         gz = wz(0.0, KID_Y if f > W_END else p["y"], f) if f <= TR else wz(0, KID_Y, TR)
         root.location = (p["x"], p["y"], p["z"] + gz)
         root.rotation_euler = (p["lean"], p["roll"], p["turn"])
@@ -356,7 +396,7 @@ def cameras():
     def hpos(f):
         return Vector((0, kid_pose(f)["y"], 1.66 + kid_pose(f)["z"]))
     shots = [
-        ("camA", 1, 108, 36, 2.4), ("camB", 109, 168, 45, 2.0), ("camC", 169, 252, 60, 2.0),
+        ("camA", 1, 108, 36, 2.4), ("camB", 109, 168, 45, 2.0), ("camC", 169, 252, 50, 2.0),
         ("camD", 253, 312, 42, 2.2), ("camE", 313, 384, 26, 4.0), ("camF", 385, 444, 28, 4.0),
         ("camG", 445, 516, 22, 8.0), ("camH", 517, N, 20, 11.0)]
     cams = {}
@@ -371,9 +411,9 @@ def cameras():
             if name == "camA":
                 loc = Vector((0.62 - 0.1 * u, -3.4 + 0.35 * u, 1.45)); tgt = Vector((0.05, 0.5, 1.42))
             elif name == "camB":
-                loc = Vector((-0.55 + 0.15 * u, 1.55 - 0.25 * u, 1.70)); tgt = Vector((1.05, 0.0, 2.0))
+                loc = Vector((-0.50 + 0.18 * u, 1.30 - 0.30 * u, 1.74)); tgt = Vector((1.0, -0.6, 2.02))
             elif name == "camC":
-                loc = Vector((0.66 - 0.06 * u, -0.80 + 0.1 * u, 1.67)); tgt = Vector((0.0, KID_Y, 1.66))
+                loc = Vector((0.80 - 0.08 * u, -0.78 + 0.12 * u, 1.68)); tgt = Vector((0.03, KID_Y, 1.70))
             elif name == "camD":
                 loc = Vector((0.15, -1.95 + 0.15 * u, 1.55)); tgt = Vector((0.0, KID_Y, 1.55))
             elif name == "camE":
