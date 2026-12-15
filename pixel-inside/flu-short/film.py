@@ -1,20 +1,17 @@
-"""film.py - Pixel Inside #1, "What the Flu Does Inside You": 56.4 s, 1080x1920, 30 fps (drawn on twos).
+"""film.py - Pixel Inside #1, "What the Flu Does Inside You": 35.4 s, 1080x1920, 30 fps (drawn on twos).
 
 Shots (seconds), on a 100 BPM grid (one beat = 0.6 s):
 
-  0.0   hook     DAY 2: the sick boy, a thermometer, a runny nose. "HOW DID IT GET IN?"
-  3.0   dive     the camera dives into his nose (a real 3D zoom), the nostril swallows the screen
-  4.2   airway   << 2 DAYS EARLIER: viruses land on the lining, mucus traps most, one slips through
-  8.4   dock     its spike fits a lock on a cell; the cell pulls it in
-  12.0  factory  its genes hijack the cell, the cell builds copies, new viruses leave
-  16.2  spread   cell after cell; symptoms start 1-4 days in
-  19.8  back     the camera pulls back out of his nose to the boy: most symptoms are his immune fight
-  21.6  body tour: zoom in to each part, explain, zoom back out, zoom in to the next:
-        fever (forehead), eyes, nose, throat, muscles
-  43.2  sneeze   he sneezes: a cloud of droplets; contagious from 1 day before symptoms
-  45.6  fight    >> 1-2 WEEKS: antibodies coat the spikes, a coated virus can't get in
-  49.8  memory   memory cells keep a file on it
-  52.8  drift    next year the spikes change: the vaccine is updated every year; loops back to frame 0
+  0.0   hook     DAY 2: the sick boy sniffs, "ahh-", CHOO: a spray of droplets. "HOW DID IT GET IN?"
+  4.2   dive     the camera dives into his nose (a real 3D zoom), the nostril swallows the screen
+  5.4   airway   << 2 DAYS EARLIER: mucus traps most viruses, one slips through
+  9.0   dock     its spike fits a lock on a cell
+  12.0  factory  the cell builds copies; the new viruses infect more cells
+  15.6  back     the camera pulls back out of his nose: most symptoms are his immune fight
+  17.4  body tour: zoom in to each part, explain, zoom back out, zoom in to the next:
+        fever (forehead), throat, muscles
+  28.2  fight    >> 1-2 WEEKS: antibodies lock onto the virus
+  31.8  drift    the flu keeps changing, so the vaccine is updated every year; loops back to frame 0
 
 Facts are textbook level and from CDC / WHO / Mayo Clinic pages (see shots.py and UPLOAD.md).
 
@@ -37,9 +34,9 @@ OUT = os.path.join(HERE, "out")
 FPS, DRAW_FPS = 30, 15
 BEAT = 0.6
 ZIN = 0.6                                      # a zoom in or out takes one beat
-_ORDER = [("hook", 3.0), ("dive", 1.2), ("airway", 4.2), ("dock", 3.6), ("factory", 4.2), ("spread", 3.6), ("back", 1.8),
-          ("fever", 4.2), ("eyes", 4.2), ("nose", 4.2), ("throat", 4.2), ("muscle", 4.8),
-          ("sneeze", 2.4), ("fight", 4.2), ("memory", 3.0), ("drift", 3.6)]
+_ORDER = [("hook", 4.2), ("dive", 1.2), ("airway", 3.6), ("dock", 3.0), ("factory", 3.6), ("back", 1.8),
+          ("fever", 3.6), ("throat", 3.6), ("muscle", 3.6), ("fight", 3.6), ("drift", 3.6)]
+TOUR = ("fever", "throat", "muscle")
 SHOTS, _t = [], 0.0
 for _n, _d in _ORDER:
     SHOTS.append((_n, round(_t, 4), _d)); _t += _d
@@ -112,46 +109,30 @@ def right(s):
     return W - 16 - text_width(s)
 
 
-HOLD_END = {n: SHOT_DUR[n] - ZIN for n in PARTS}
+HOLD_END = {n: SHOT_DUR[n] - ZIN for n in TOUR}
 LABELS = [  # shot, start, end, text, align, y, target key
-    ("hook", 0.25, 9, "39°C FEVER", "R", 170, "thermo"),
-    ("hook", 0.95, 9, "RUNNY NOSE", "L", 324, "drip"),
-    ("hook", 1.85, 9, "HOW DID IT GET IN?", "L", 92, "nostril"),
-    ("airway", 0.35, 9, "THE LINING OF HIS NOSE", "L", 92, "lining"),
-    ("airway", 1.35, 9, "STICKY MUCUS TRAPS MOST", "R", 112, "mucus"),
-    ("airway", 2.55, 9, "ONE SLIPS THROUGH", "L", 132, "one"),
-    ("dock", 1.35, 9, "ITS SPIKE FITS A LOCK ON THE CELL", "L", 92, "spike"),
-    ("dock", 2.35, 9, "THE CELL PULLS IT INSIDE", "R", 140, "pocket"),
-    ("factory", 0.35, 9, "ITS GENES HIJACK THE CELL", "L", 92 - 30, "genes"),
-    ("factory", 1.45, 9, "THE CELL BUILDS COPIES", "L", 344, "copies"),
-    ("factory", 2.6, 9, "NEW VIRUSES LEAVE TO INFECT MORE", "L", 82, "out"),
-    ("spread", 0.35, 9, "CELL AFTER CELL FALLS", "R", 92, "front"),
-    ("spread", 1.6, 9, "SYMPTOMS START 1-4 DAYS IN", "L", 140, "sick"),
-    ("back", 0.95, 9, "MOST SYMPTOMS = HIS IMMUNE FIGHT", "L", 92, "face"),
-    ("fever", 0.75, HOLD_END["fever"], "FEVER: 38-40°C", "L", 92, "gauge"),
-    ("fever", 1.75, HOLD_END["fever"], "IMMUNE ALARMS REACH THE BRAIN", "L", 112, "brain"),
-    ("eyes", 0.75, HOLD_END["eyes"], "SORE, WATERY EYES", "L", 92, "eye"),
-    ("eyes", 1.75, HOLD_END["eyes"], "INFLAMMATION MAKES THEM ACHE", "R", 112, "eye2"),
-    ("nose", 0.75, HOLD_END["nose"], "RUNNY, STUFFY NOSE", "L", 92, "drip"),
-    ("nose", 1.75, HOLD_END["nose"], "MUCUS TRAPS VIRUSES", "R", 112, "inset"),
-    ("throat", 0.75, HOLD_END["throat"], "SORE THROAT, DRY COUGH", "L", 92, "throat"),
-    ("throat", 1.75, HOLD_END["throat"], "INFECTED LINING CELLS DIE", "R", 112, "inset"),
-    ("muscle", 0.75, HOLD_END["muscle"], "ACHING MUSCLES", "L", 92, "shoulder"),
-    ("muscle", 1.65, HOLD_END["muscle"], "IMMUNE CHEMICALS CAUSE THE ACHE", "R", 112, "inset"),
-    ("muscle", 2.55, HOLD_END["muscle"], "+ TIRED: ENERGY GOES TO THE FIGHT", "L", 132, "inset"),
-    ("sneeze", 1.35, 9, "1 SNEEZE: A CLOUD OF DROPLETS", "L", 92, "spray"),
-    ("sneeze", 1.85, 9, "CONTAGIOUS 1 DAY BEFORE SYMPTOMS", "L", 112, "face"),
-    ("fight", 0.35, 9, "ANTIBODIES LOCK ONTO THE SPIKES", "L", 92, "ab"),
-    ("fight", 2.55, 9, "A COATED VIRUS CAN'T GET IN", "R", 112, "bounce"),
-    ("memory", 0.35, 9, "MEMORY CELLS KEEP A FILE ON IT", "L", 92, "cell"),
-    ("memory", 1.55, 9, "SAME FLU AGAIN? BEATEN FAST", "R", 112, "file"),
+    ("hook", 1.95, 3.0, "A SNEEZE SPRAYS VIRUS", "L", 92, "spray"),
+    ("hook", 3.05, 9, "HOW DID IT GET IN?", "L", 92, "nostril"),
+    ("airway", 0.35, 9, "STICKY MUCUS TRAPS MOST", "R", 92, "mucus"),
+    ("airway", 1.75, 9, "ONE SLIPS THROUGH", "L", 132, "one"),
+    ("dock", 1.0, 9, "ITS SPIKE FITS A LOCK ON A CELL", "L", 92, "spike"),
+    ("factory", 0.75, 9, "THE CELL BUILDS COPIES", "L", 344, "copies"),
+    ("factory", 2.1, 9, "THEY INFECT MORE CELLS", "L", 82, "out"),
+    ("back", 0.85, 9, "MOST SYMPTOMS = HIS IMMUNE FIGHT", "L", 92, "face"),
+    ("fever", 0.7, HOLD_END["fever"], "FEVER: 38-40°C", "L", 92, "gauge"),
+    ("fever", 1.35, HOLD_END["fever"], "IMMUNE ALARMS REACH THE BRAIN", "L", 112, "brain"),
+    ("throat", 0.7, HOLD_END["throat"], "SORE THROAT, DRY COUGH", "L", 92, "throat"),
+    ("throat", 1.35, HOLD_END["throat"], "INFECTED LINING CELLS DIE", "R", 112, "inset"),
+    ("muscle", 0.7, HOLD_END["muscle"], "ACHING MUSCLES", "L", 92, "shoulder"),
+    ("muscle", 1.25, HOLD_END["muscle"], "IMMUNE CHEMICALS CAUSE THE ACHE", "R", 112, "inset"),
+    ("fight", 0.35, 9, "ANTIBODIES LOCK ONTO THE VIRUS", "L", 92, "ab"),
+    ("fight", 1.95, 9, "MOST PEOPLE RECOVER", "R", 112, "bounce"),
     ("drift", 0.35, 9, "BUT FLU KEEPS CHANGING ITS SPIKES", "L", 92, "spike"),
-    ("drift", 1.75, 9, "SO THE VACCINE IS UPDATED YEARLY", "L", 112, "virus"),
+    ("drift", 1.45, 9, "SO THE VACCINE IS UPDATED YEARLY", "L", 112, "virus"),
 ]
-TAGS = {"hook": [(0, "DAY 2")], "dive": [(0, "DAY 2")], "airway": [(0, "<< 2 DAYS EARLIER")], "spread": [(0, ">> NEXT 2 DAYS")],
-        "back": [(0.2, "DAY 2")], "fever": [(0, "DAY 2")], "eyes": [(0, "DAY 2")], "nose": [(0, "DAY 2")],
-        "throat": [(0, "DAY 2")], "muscle": [(0, "DAY 2")], "sneeze": [(0, "DAY 2")], "fight": [(0, ">> 1-2 WEEKS")],
-        "drift": [(0, ">> NEXT YEAR")]}
+TAGS = {"hook": [(0, "DAY 2")], "dive": [(0, "DAY 2")], "airway": [(0, "<< 2 DAYS EARLIER")],
+        "back": [(0.2, "DAY 2")], "fever": [(0, "DAY 2")], "throat": [(0, "DAY 2")], "muscle": [(0, "DAY 2")],
+        "fight": [(0, ">> 1-2 WEEKS")], "drift": [(0, ">> NEXT YEAR")]}
 
 
 def tag_for(shot, t):
@@ -221,10 +202,31 @@ def lens(cv, cx, cy, R, src, sx, sy, link=None):
     cv.a[ring] = C["sky0"]
 
 
+SNEEZE_AT = 1.8                                # "ahh-" from 0.9, CHOO at 1.8, settled again at 3.0
+
+
 def f_hook(t, boxes):
-    cv, prj, prjw, head, gr = boy("sick", t, 1.0, None, 1.0)
-    shiver(cv, gr, t)
-    pts = {"thermo": prj([0.56, 0.735, 1.02]), "drip": prj([-0.06, 0.40, 0.84]), "nostril": prj(NOSTRIL["q"])}
+    """He sniffs, winds up, sneezes a cloud of droplets, then sags back, sick."""
+    state = "sick" if (t < 0.9 or t >= 3.0) else ("pre" if t < SNEEZE_AT else "sneeze")
+    cv, prj, prjw, head, gr = boy(state, t, 1.0, None, 1.0)
+    pts = {"nostril": prj(NOSTRIL["q"]), "spray": (190, 300)}
+    if state == "sick":
+        shiver(cv, gr, t)
+    if state == "pre":                                               # the wind-up: his head tips back a pixel at a time
+        cv.a[:] = np.roll(cv.a, -int((t - 0.9) / 0.3), axis=0)
+    u = t - SNEEZE_AT
+    if 0 <= u < 1.8:
+        if u < 0.12:                                                 # the jolt
+            cv.a[:] = np.roll(cv.a, 3, axis=0)
+        rnd = random.Random(11)
+        ox, oy = Fc.screen_point("sneeze", q=[0, 0.47, 0.88])
+        for k in range(220):
+            if state == "sick" and k % 3:                            # after the sneeze the cloud thins and drifts
+                continue
+            an = rnd.uniform(-1.0, 1.2); vv = rnd.uniform(15, 190) * (1 - math.exp(-u * 3.5))
+            x, y = ox + math.cos(an) * vv + 12 * u, oy + math.sin(an) * vv * 0.8 + 20 * u * u * (k % 3)
+            cv.disc(x, y, 1 if k % 3 else 1.6, "ai1" if k % 4 else "bs5")
+        pts["spray"] = (ox + 90 * (1 - math.exp(-u * 3.5)), oy + 30)
     return cv, pts
 
 
@@ -404,8 +406,7 @@ def f_sneeze(t):
 
 
 # ------------------------------------------------------------------ assembling the film
-DRAW = {"airway": X.airway, "dock": X.dock, "factory": X.factory, "spread": X.spread,
-        "fight": X.fight, "memory": X.memory, "drift": X.drift}
+DRAW = {"airway": X.airway, "dock": X.dock, "factory": X.factory, "fight": X.fight, "drift": X.drift}
 
 
 def shot_frame(name, t, boxes):
@@ -415,10 +416,8 @@ def shot_frame(name, t, boxes):
         cv, pts = f_dive(t)
     elif name == "back":
         cv, pts = f_back(t)
-    elif name in PARTS:
+    elif name in TOUR:
         cv, pts = f_tour(name, t)
-    elif name == "sneeze":
-        cv, pts = f_sneeze(t)
     else:
         cv, pts = DRAW[name](t)
     time_tag(cv, tag_for(name, t))
@@ -426,7 +425,7 @@ def shot_frame(name, t, boxes):
     return cv.a
 
 
-TRANS = {"airway": 0.3, "dock": 0.2, "factory": 0.2, "spread": 0.2, "fight": 0.3, "memory": 0.3, "drift": 0.3}
+TRANS = {"airway": 0.3, "dock": 0.2, "factory": 0.2, "fight": 0.3, "drift": 0.3}
 
 
 def film_frame(T, boxes):
@@ -451,7 +450,8 @@ def zoom_jobs():
     F = focus(NOSTRIL)
     for i in range(DIVE_N):
         jobs.add(zoom_job("sick", DIVE_Z ** (i / (DIVE_N - 1)), F, DIVE_Z))
-    for name, (spec, Z) in PARTS.items():
+    for name in TOUR:
+        spec, Z = PARTS[name]
         for i in range(TOUR_N):
             jobs.add(zoom_job("sick", Z ** (i / (TOUR_N - 1)), focus(spec), Z))
     return sorted(jobs, key=str)
@@ -561,27 +561,28 @@ def bars(name):
 
 def score(mix):
     q8 = BEAT / 2
-    # hook: sick and slow. A minor pad, a lonely music-box line, a low pulse.
-    mix.add("music", 0, S.pad([57, 60, 64], 3.0, bright=900), gain_db=-12, verb=0.5)
-    for b in range(bars("hook")):
+    # hook: sick and slow. A minor pad, a low pulse; the band holds its breath on the "ahh-" and lands on CHOO
+    mix.add("music", 0, S.pad([57, 60, 64], 1.8, bright=900), gain_db=-12, verb=0.5)
+    for b in range(3):
         mix.add("music", b * BEAT, S.bass(33, BEAT * 0.8, 0.7), gain_db=-9)
-    note_seq(mix, 0.3, [(76, 2), (72, 1), (71, 1), (69, 3), (0, 1), (72, 1), (71, 1)], S.arp, gain_db=-12, verb=0.5)
+    note_seq(mix, 0.0, [(76, 1), (72, 1), (71, 2)], S.arp, gain_db=-13, verb=0.5)
+    mix.add("music", SNEEZE_AT, S.kick(), gain_db=-6)
+    bar_groove(mix, SNEEZE_AT, [Am, Am, F_, F_], kick_every=2, gain=-2, bright=3200)
+    note_seq(mix, 3.0, [(76, 1), (72, 1), (71, 1), (69, 1)], S.arp, gain_db=-12, verb=0.5)
     mix.add("music", START["dive"] - 0.1, S.riser(1.2, seed=701), gain_db=-9)
-    # inside: a curious, bubbling groove (A minor -> F -> C -> G), the heartbeat under it
+    # inside: a curious, bubbling groove, the heartbeat under it
     T0 = START["airway"]
-    bar_groove(mix, T0, [Am, Am, F_, F_, Cm_, G, Am], kick_every=2, gain=-3, bright=2600)
-    mix.add("music", T0, S.pad([57, 60, 64], 4.2, bright=800), gain_db=-16, verb=0.4)
+    bar_groove(mix, T0, [Am, Am, F_, F_, Cm_, G], kick_every=2, gain=-3, bright=2600)
+    mix.add("music", T0, S.pad([57, 60, 64], 3.6, bright=800), gain_db=-16, verb=0.4)
     T0 = START["dock"]
-    bar_groove(mix, T0, [Dm, Dm, Am, Am, E, E], kick_every=1, gain=-2, bright=2800)
+    bar_groove(mix, T0, [Dm, Dm, Am, Am, E], kick_every=1, gain=-2, bright=2800)
     T0 = START["factory"]
-    bar_groove(mix, T0, [Am, Am, F_, F_, Dm, E, E], kick_every=1, hats=True, gain=-1, bright=3400, snare=True)
-    note_seq(mix, T0 + 1.2, [(81, 2), (79, 1), (76, 1), (77, 2), (76, 2), (74, 2), (76, 4)], S.lead, gain_db=-13, verb=0.35)
-    T0 = START["spread"]
-    bar_groove(mix, T0, [Am, Am, F_, F_, G, E], kick_every=1, hats=True, gain=0, bright=3800, snare=True)
+    bar_groove(mix, T0, [Am, Am, F_, F_, Dm, E], kick_every=1, hats=True, gain=0, bright=3600, snare=True)
+    note_seq(mix, T0 + 0.6, [(81, 2), (79, 1), (76, 1), (77, 2), (76, 2), (74, 2)], S.lead, gain_db=-13, verb=0.35)
     mix.add("music", START["back"] - 0.6, S.riser(0.6, seed=702), gain_db=-12)
-    # the body tour: one bed under all of it, a gentle march - each part gets its own two-note answer
+    # the body tour: one bed under all of it, each part gets its own short answer
     T0 = START["back"]
-    tour = sum(bars(n) for n in ("back", "fever", "eyes", "nose", "throat", "muscle"))
+    tour = sum(bars(n) for n in ("back",) + TOUR)
     prog = [Am, Am, F_, F_, Cm_, Cm_, G, G]
     for b in range(tour):
         ch = prog[b % 8]
@@ -595,110 +596,82 @@ def score(mix):
             mix.add("music", tb + q8, S.hat(seed=b), gain_db=-17)
     for i in range(0, tour, 4):
         mix.add("music", T0 + i * BEAT, S.pad([m + 12 for m in prog[i % 8]], 4 * BEAT + 0.2, bright=900), gain_db=-16, verb=0.4)
-    for k, n_ in enumerate(("fever", "eyes", "nose", "throat", "muscle")):
+    for k, n_ in enumerate(TOUR):
         note_seq(mix, START[n_] + ZIN + 0.6, [(76 - 2 * (k % 2), 2), (72, 2), (74, 4)], S.lead, gain_db=-15, verb=0.4)
-    # sneeze: everything holds its breath on the "ahh-", then the whole band lands on "CHOO"
-    T0 = START["sneeze"]
-    mix.add("music", T0, S.pad([57, 60, 64, 69], 0.9, bright=700), gain_db=-15, verb=0.3)
-    mix.add("music", T0 + 0.9, S.kick(), gain_db=-6)
-    bar_groove(mix, T0 + 1.2, [Am, F_], kick_every=1, gain=0, bright=3600)
-    # fight + memory: the turn to A major - bright, winning
+    # fight: the turn to A major - bright, winning
     A_, D_, E_ = [45, 49, 52], [50, 54, 57], [40, 44, 47]
     T0 = START["fight"]
-    bar_groove(mix, T0, [A_, A_, D_, D_, E_, E_, A_], kick_every=1, hats=True, gain=0, bright=5000, snare=True)
-    mix.add("music", T0, S.pad([69, 73, 76], 4.2), gain_db=-12, verb=0.4)
-    note_seq(mix, T0 + 0.6, [(76, 1), (81, 1), (85, 2), (83, 1), (81, 1), (83, 3), (81, 1), (80, 2), (81, 4)], S.lead, gain_db=-9, verb=0.35)
-    T0 = START["memory"]
-    bar_groove(mix, T0, [D_, D_, A_, A_, E_], kick_every=2, hats=True, gain=-1, bright=4500)
-    mix.add("music", T0, S.pad([66, 69, 74], 3.0), gain_db=-13, verb=0.4)
+    bar_groove(mix, T0, [A_, A_, D_, D_, E_, A_], kick_every=1, hats=True, gain=0, bright=5000, snare=True)
+    mix.add("music", T0, S.pad([69, 73, 76], 3.6), gain_db=-12, verb=0.4)
+    note_seq(mix, T0 + 0.6, [(76, 1), (81, 1), (85, 2), (83, 1), (81, 1), (83, 3), (81, 1)], S.lead, gain_db=-9, verb=0.35)
     # drift: back to minor - it isn't over; the riser into the loop
     T0 = START["drift"]
     mix.add("music", T0, S.pad([57, 60, 64], 3.6, bright=900), gain_db=-12, verb=0.5)
     for b in range(bars("drift")):
         mix.add("music", T0 + b * BEAT, S.bass(33, BEAT * 0.8, 0.7), gain_db=-10)
-    note_seq(mix, T0 + 0.6, [(76, 2), (72, 1), (71, 1), (69, 4)], S.arp, gain_db=-12, verb=0.5)
+    note_seq(mix, T0 + 0.3, [(76, 2), (72, 1), (71, 1), (69, 4)], S.arp, gain_db=-12, verb=0.5)
     mix.add("music", DUR - 0.75, S.riser(0.75, seed=37), gain_db=-7)
 
 
 def sfx(mix, ev):
     def hit(name, t, x, **kw):
         ev.append((name, t)); mix.add("sfx", t, x, **kw)
-    # hook: the thermometer beeps, a sniff, shivers
-    hit("beep", 0.25, beep(96), gain_db=-12)
-    mix.add("sfx", 0.40, beep(96), gain_db=-12)
-    mix.add("sfx", 0.55, beep(100, 0.2), gain_db=-12)
-    mix.add("sfx", 1.0, sniff(731), gain_db=-10)
-    mix.add("sfx", 2.3, sniff(732), gain_db=-12)
+    # hook: a sniff, the "ahh-", CHOO, the spray hissing out
+    mix.add("sfx", 0.15, sniff(731), gain_db=-9)
+    mix.add("sfx", 0.95, inhale(0.85), gain_db=-6)
+    hit("choo", SNEEZE_AT, choo(), gain_db=-2, duck=1.0)
+    mix.add("sfx", SNEEZE_AT + 0.1, hiss(0.9, 760), gain_db=-12)
+    mix.add("sfx", 3.3, sniff(732), gain_db=-11)
     # dive: the zoom, then a wet gulp as the nostril closes over
     mix.add("sfx", START["dive"], S.zoom_whoosh(1.0, True, 703), gain_db=-8)
     hit("gulp", START["dive"] + 0.95, S.thump(0.35, 90, 38), gain_db=-6, duck=0.6)
     mix.add("sfx", START["dive"] + 1.0, S.bubbles(0.8, seed=704), gain_db=-14)
     # airway: viruses landing in mucus (soft plops), one slipping through
     T0 = START["airway"]
-    for k in range(9):
+    for k in range(8):
         tl = k * 0.25 + (X.LIN_Y - 138) / 140
-        mix.add("sfx", T0 + tl, S.pop(60 - k % 3, 48, 0.08), gain_db=-17, pan=0.3 - 0.07 * k)
+        if tl < SHOT_DUR["airway"] - 0.1:
+            mix.add("sfx", T0 + tl, S.pop(60 - k % 3, 48, 0.08), gain_db=-17, pan=0.3 - 0.07 * k)
     mix.add("sfx", T0 + 2.5, S.whoosh(0.4, 1500, 500, seed=705), gain_db=-16)
     # dock: the click of the lock, the cell pulling it in
     T0 = START["dock"]
     hit("click", T0 + 1.4, S.snap(0, seed=706), gain_db=-8, duck=0.4)
     mix.add("sfx", T0 + 1.4, S.pop(79, 91, 0.06), gain_db=-12)
-    mix.add("sfx", T0 + 2.2, S.whoosh(1.4, 700, 200, seed=707), gain_db=-13)
-    mix.add("sfx", T0 + 2.4, S.bubbles(1.0, seed=708), gain_db=-17)
-    # factory: the copier running - quick machine ticks, then each new virus popping off
+    mix.add("sfx", T0 + 2.2, S.whoosh(0.8, 700, 200, seed=707), gain_db=-13)
+    # factory: the copier running, then new viruses popping off
     T0 = START["factory"]
-    for k in range(int(3.0 / 0.15)):
+    for k in range(int(2.4 / 0.15)):
         mix.add("sfx", T0 + 1.0 + k * 0.15, S.blip(60 + (k % 4) * 3, 0.03), gain_db=-19, pan=0.3 - 0.6 * (k % 2))
-    for k in range(5):
-        mix.add("sfx", T0 + 2.5 + k * 0.33, S.pop(67 + k, 86 + k, 0.07), gain_db=-15)
-    # spread: cells falling, pop pop pop
-    T0 = START["spread"]
-    for k in range(8):
-        mix.add("sfx", T0 + 0.25 + k * 0.42, S.pop(55 + k, 70 + k, 0.08), gain_db=-15, pan=-0.4 + 0.1 * k)
+    for k in range(3):
+        mix.add("sfx", T0 + 2.55 + k * 0.33, S.pop(67 + k, 86 + k, 0.07), gain_db=-15)
     # back: out of the nose
     mix.add("sfx", START["back"], S.zoom_whoosh(0.9, False, 709), gain_db=-9)
     # the tour: a whoosh on every zoom in and out
-    for n_ in PARTS:
+    for n_ in TOUR:
         mix.add("sfx", START[n_], S.zoom_whoosh(ZIN, True, 711 + len(n_)), gain_db=-11)
         mix.add("sfx", START[n_] + SHOT_DUR[n_] - ZIN, S.zoom_whoosh(ZIN, False, 721 + len(n_)), gain_db=-13)
     T0 = START["fever"]
-    mix.add("sfx", T0 + ZIN + 0.1, hiss(2.6), gain_db=-16)
-    for k in range(4):
-        mix.add("sfx", T0 + ZIN + 0.35 + k * 0.5, beep(88 + 2 * k, 0.05), gain_db=-17)
-    T0 = START["eyes"]
-    for k in range(2):
-        mix.add("sfx", T0 + ZIN + 0.8 + k * 1.1 + 0.05, S.bubbles(0.3, seed=730 + k), gain_db=-15)
-    T0 = START["nose"]
-    mix.add("sfx", T0 + ZIN + 0.2, sniff(741), gain_db=-8)
-    mix.add("sfx", T0 + ZIN + 1.6, sniff(742), gain_db=-10)
+    mix.add("sfx", T0 + ZIN + 0.1, hiss(2.2), gain_db=-16)
+    for k in range(3):
+        mix.add("sfx", T0 + ZIN + 0.45 + k * 0.5, beep(88 + 2 * k, 0.05), gain_db=-17)
     T0 = START["throat"]
     for k, tc in enumerate(COUGH_T):
         hit("cough", T0 + tc, cough(750 + k), gain_db=-5, duck=0.5)
     T0 = START["muscle"]
     for b in range(int((SHOT_DUR["muscle"] - 2 * ZIN) / BEAT)):
         mix.add("sfx", T0 + ZIN + b * BEAT, heartbeat(), gain_db=-12)
-    # sneeze
-    T0 = START["sneeze"]
-    mix.add("sfx", T0 + 0.25, inhale(0.65), gain_db=-6)
-    hit("choo", T0 + 0.9, choo(), gain_db=-2, duck=1.0)
-    mix.add("sfx", T0 + 1.0, hiss(0.9, 760), gain_db=-12)
     # fight: antibodies clicking on; the bounce
     T0 = START["fight"]
     for k in range(10):
         mix.add("sfx", T0 + 0.5 + k * 0.2, S.blip(84 + (k % 5) * 2, 0.025), gain_db=-17, pan=0.4 - 0.08 * k)
     hit("bounce", T0 + 3.1, S.pop(76, 64, 0.1), gain_db=-10)
-    # memory: the file saves
-    T0 = START["memory"]
-    mix.add("sfx", T0 + 0.8, S.whoosh(0.4, 600, 2400, seed=780), gain_db=-14)
-    for k, m in enumerate((84, 88, 91)):
-        mix.add("sfx", T0 + 1.6 + k * 0.08, S.blip(m, 0.06, 0.5), gain_db=-12, verb=0.3)
     # drift: the spikes morph, the old antibody slides off
     T0 = START["drift"]
     mix.add("sfx", T0 + 0.6, S.whoosh(0.6, 400, 1800, seed=790), gain_db=-14)
     mix.add("sfx", T0 + 1.4, S.pop(76, 60, 0.12), gain_db=-11)
     mix.add("sfx", DUR - 0.5, S.zoom_whoosh(0.5, True, 238), gain_db=-8)
     # cuts and tags
-    for name in ("dock", "factory", "spread", "fight", "memory", "drift"):
+    for name in ("dock", "factory", "fight", "drift"):
         mix.add("sfx", START[name] - 0.05, S.zoom_whoosh(0.3, True, 800 + len(name)), gain_db=-16)
     prev = ""
     for name, s, d in SHOTS:
@@ -708,7 +681,7 @@ def sfx(mix, ev):
             prev = v
     # pointer labels: a pop, then letter blips in the key of the moment
     for sh, t0, t1, s, al, y, k_ in LABELS:
-        ch = [69, 72, 76] if sh not in ("fight", "memory") else [69, 73, 76]
+        ch = [69, 72, 76] if sh != "fight" else [69, 73, 76]
         T = START[sh] + t0
         hit("label", T, S.pop(ch[0] + 12, ch[0] + 31), gain_db=-10, verb=0.2)
         for tt, i in letters(T, s):
@@ -717,12 +690,11 @@ def sfx(mix, ev):
 
 def bed_curve():
     """The room (rain on the window) while we see him; a wet, low inside-the-body wash otherwise."""
-    room = [("hook", 0.5), ("dive", 0.4), ("airway", 0.15), ("dock", 0.15), ("factory", 0.15), ("spread", 0.15),
-            ("back", 0.4), ("fever", 0.35), ("eyes", 0.35), ("nose", 0.35), ("throat", 0.35), ("muscle", 0.35),
-            ("sneeze", 0.4), ("fight", 0.15), ("memory", 0.15), ("drift", 0.15)]
+    room = {"hook": 0.5, "dive": 0.4, "airway": 0.15, "dock": 0.15, "factory": 0.15, "back": 0.4, "fight": 0.15, "drift": 0.15}
     keys = []
-    for n_, v in room:
-        keys += [(START[n_] + 0.01, v), (START[n_] + SHOT_DUR[n_] - 0.01, v)]
+    for n_, s_, d_ in SHOTS:
+        v = room.get(n_, 0.35)
+        keys += [(s_ + 0.01, v), (s_ + d_ - 0.01, v)]
     t = np.arange(S.secs(DUR)) / S.SR
     return np.interp(t, [k[0] for k in keys], [k[1] for k in keys])
 
@@ -774,7 +746,7 @@ def render():
         if f == 0:
             Image.fromarray(img).save(os.path.join(OUT, "frame0.png"))
     ff.stdin.close(); ff.wait()
-    Image.fromarray(RGB[shot_frame("hook", 2.9, [])].repeat(4, 0).repeat(4, 1)).save(os.path.join(OUT, "cover.png"))
+    Image.fromarray(RGB[shot_frame("hook", 2.2, [])].repeat(4, 0).repeat(4, 1)).save(os.path.join(OUT, "cover.png"))
     json.dump({"fps": FPS, "dur": DUR, "boxes": boxes, "events": ev, "palette_ok": True,
                "shots": [(n_, s, d) for n_, s, d in SHOTS]}, open(os.path.join(OUT, "flu_short.json"), "w"))
     print("wrote", mp4)
@@ -792,7 +764,6 @@ def contact(path, times):
 
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "sheet":
-        contact(sys.argv[2], [s + min(d - 0.35, 3.0) for n, s, d in SHOTS] + [START["dive"] + 0.6, START["dive"] + 1.0, START["back"] + 0.4,
-                                                                            START["fever"] + 0.3, START["muscle"] + 4.5, START["sneeze"] + 0.5])
+        contact(sys.argv[2], [0.3, 1.4, 1.9, 2.3, 3.6, 4.0] + [s + d - 0.35 for n, s, d in SHOTS[1:]])
     else:
         render()
