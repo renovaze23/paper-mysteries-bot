@@ -4,7 +4,7 @@
 
 **Format:** vertical 1080x1920, about 100 s, English narration with word-by-word captions, mastered to -14 LUFS.
 
-A Thai version of the voice, captions and assembly is also kept. Build it with `python3 ep2/assemble_ep2.py` (no `--en`).
+Rebuild with `python3 ep2/voice.py`, `python3 ep2/tighten.py`, then `python3 ep2/assemble_ep2.py`.
 
 ## Story structure (borrowed from the reference video's format, not its story)
 - **First second:** the rule on screen ("THIS TOWN HAS ONE RULE: NEVER LOOK UP AT NOON!"). Max stands alone on the road, 10 seconds before noon.

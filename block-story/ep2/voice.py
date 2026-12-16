@@ -1,11 +1,8 @@
 """Generate narration lines with ElevenLabs (proxy adds the key) + word timings via speech-to-text.
 Usage: python3 voice.py [ID ...]   (no ids = all missing lines)"""
 import json, os, subprocess, sys
-EN = "--en" in sys.argv
-if EN:
-    from script_en import LINES, VOICE, MODEL, LANG
-else:
-    from script import LINES, VOICE, MODEL; LANG = "tha"
+EN = True                          # all episodes are English
+from script_en import LINES, VOICE, MODEL, LANG
 HERE = os.path.dirname(os.path.abspath(__file__)); VO = os.path.join(HERE, "vo_en" if EN else "vo"); os.makedirs(VO, exist_ok=True)
 API = "https://api.elevenlabs.io/v1"
 

@@ -3,6 +3,7 @@
 Built on the rules from the Shorts data study (mq-lTGn-ykM, see pixel-inside/LEARNINGS.md).
 
 ## The rules we apply
+0. **Every episode is in English:** narration, captions, signs, titles and upload text.
 1. The format is about 77% of success. It must be understood in 1 second and repeated with a new idea every time.
 2. The first frame, with the sound off, has to show the strangest moment. Explain it afterwards.
 3. Don't use famous stories people have heard 100 times (red button, Gremlins, Titanic...).

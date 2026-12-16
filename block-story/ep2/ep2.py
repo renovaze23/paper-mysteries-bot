@@ -21,7 +21,7 @@ from scene_real import pbr, concrete, knit
 OUT = os.path.join(BS, "out", "ep2"); FACE = os.path.join(OUT, "face"); SHOTS_DIR = os.path.join(OUT, "shots")
 for d in (OUT, FACE, SHOTS_DIR): os.makedirs(d, exist_ok=True)
 TEX = R.TEX
-THAI = os.path.join(BS, "fonts", "kanit-thai-800-normal.woff")
+THAI = os.path.join(BS, "fonts", "kanit-latin-800-normal.woff")
 random.seed(5)
 
 KID = (0.05, 10.35)          # where Ton stands at noon (middle of the road)

@@ -5,21 +5,18 @@
 - Thai word-by-word captions are timed from the speech-to-text character timings.
 - Sound: music bed + ambience + effects + narration, mastered to -14 LUFS.
 
-python3 ep2/assemble_ep2.py [--preview]   (preview uses out/ep2/preview stills, 540x960, no audio master)
+python3 ep2/assemble_ep2.py [--preview]   (English)   (preview uses out/ep2/preview stills, 540x960, no audio master)
 """
 import os, sys, json, math, subprocess, difflib, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__)); BS = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-EN = "--en" in sys.argv
-if EN:
-    from script_en import LINES
-else:
-    from script import LINES
+EN = True                          # all episodes are English (the Thai take was removed)
+from script_en import LINES
 OUT = os.path.join(BS, "out", "ep2"); VO = os.path.join(HERE, "vo_en" if EN else "vo"); SFX = os.path.join(HERE, "sfx")
 SUF = "_t" if EN else ""           # English uses the pause-tightened takes (tighten.py)
-THAI = os.path.join(BS, "fonts", "kanit-thai-800-normal.woff")
+THAI = os.path.join(BS, "fonts", "kanit-latin-800-normal.woff")   # captions are English
 LATIN = os.path.join(BS, "fonts", "kanit-latin-800-normal.woff")
 PREVIEW = "--preview" in sys.argv
 SRC = os.path.join(OUT, "preview" if PREVIEW else "shots")
