@@ -257,6 +257,8 @@ def top_title(im, t):
     y = 180 * sc
     for txt, f, col, dy in ((l1, f1, (255, 255, 255), 0), (l2, f2, (255, 70, 60), 92 * sc)):
         tw = tlen(d, txt, f)
+        if tw > W * 0.92:
+            f = font(f.th.size * W * 0.92 / tw); tw = tlen(d, txt, f)
         tdraw(d, ((W - tw) / 2, y + dy), txt, font=f, fill=col, stroke_width=int(9 * sc), stroke_fill=(0, 0, 0))
 
 def end_card(im, t):
