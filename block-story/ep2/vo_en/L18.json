@@ -1,0 +1,78 @@
+{
+ "id": "L18",
+ "text": "A giant hand reaches down and picks up a whole house... like a toy.",
+ "stt": "A giant hand reaches down and picks up a whole house like a toy.",
+ "words": [
+  {
+   "w": "A",
+   "s": 0.08,
+   "e": 0.18
+  },
+  {
+   "w": "giant",
+   "s": 0.3,
+   "e": 0.8
+  },
+  {
+   "w": "hand",
+   "s": 0.9,
+   "e": 1.38
+  },
+  {
+   "w": "reaches",
+   "s": 1.46,
+   "e": 1.88
+  },
+  {
+   "w": "down",
+   "s": 1.94,
+   "e": 2.32
+  },
+  {
+   "w": "and",
+   "s": 2.96,
+   "e": 3.08
+  },
+  {
+   "w": "picks",
+   "s": 3.14,
+   "e": 3.36
+  },
+  {
+   "w": "up",
+   "s": 3.44,
+   "e": 3.54
+  },
+  {
+   "w": "a",
+   "s": 3.6,
+   "e": 3.66
+  },
+  {
+   "w": "whole",
+   "s": 3.76,
+   "e": 4.04
+  },
+  {
+   "w": "house",
+   "s": 4.12,
+   "e": 4.54
+  },
+  {
+   "w": "like",
+   "s": 5.92,
+   "e": 6.08
+  },
+  {
+   "w": "a",
+   "s": 6.14,
+   "e": 6.24
+  },
+  {
+   "w": "toy.",
+   "s": 6.34,
+   "e": 6.74
+  }
+ ],
+ "dur": 6.844082
+}

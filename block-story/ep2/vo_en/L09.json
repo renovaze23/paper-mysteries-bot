@@ -1,0 +1,73 @@
+{
+ "id": "L09",
+ "text": "[whispers] Because every night... he hears his brother calling his name. From the sky.",
+ "stt": "Because every night, he hears his brother calling his name from the sky.",
+ "words": [
+  {
+   "w": "Because",
+   "s": 0.12,
+   "e": 0.44
+  },
+  {
+   "w": "every",
+   "s": 0.52,
+   "e": 0.78
+  },
+  {
+   "w": "night,",
+   "s": 0.84,
+   "e": 1.18
+  },
+  {
+   "w": "he",
+   "s": 2.62,
+   "e": 2.74
+  },
+  {
+   "w": "hears",
+   "s": 2.82,
+   "e": 3.06
+  },
+  {
+   "w": "his",
+   "s": 3.1,
+   "e": 3.26
+  },
+  {
+   "w": "brother",
+   "s": 3.32,
+   "e": 3.66
+  },
+  {
+   "w": "calling",
+   "s": 3.74,
+   "e": 4.08
+  },
+  {
+   "w": "his",
+   "s": 4.12,
+   "e": 4.26
+  },
+  {
+   "w": "name",
+   "s": 4.34,
+   "e": 4.72
+  },
+  {
+   "w": "from",
+   "s": 6.4,
+   "e": 6.56
+  },
+  {
+   "w": "the",
+   "s": 6.6,
+   "e": 6.7
+  },
+  {
+   "w": "sky.",
+   "s": 6.84,
+   "e": 7.32
+  }
+ ],
+ "dur": 7.392653
+}

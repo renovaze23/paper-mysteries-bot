@@ -12,15 +12,20 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__)); BS = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from script import LINES
-OUT = os.path.join(BS, "out", "ep2"); VO = os.path.join(HERE, "vo"); SFX = os.path.join(HERE, "sfx")
+EN = "--en" in sys.argv
+if EN:
+    from script_en import LINES
+else:
+    from script import LINES
+OUT = os.path.join(BS, "out", "ep2"); VO = os.path.join(HERE, "vo_en" if EN else "vo"); SFX = os.path.join(HERE, "sfx")
+SUF = "_t" if EN else ""           # English uses the pause-tightened takes (tighten.py)
 THAI = os.path.join(BS, "fonts", "kanit-thai-800-normal.woff")
 LATIN = os.path.join(BS, "fonts", "kanit-latin-800-normal.woff")
 PREVIEW = "--preview" in sys.argv
 SRC = os.path.join(OUT, "preview" if PREVIEW else "shots")
-DST = os.path.join(OUT, "final_prev" if PREVIEW else "final"); os.makedirs(DST, exist_ok=True)
+DST = os.path.join(OUT, ("final_prev" if PREVIEW else "final") + ("_en" if EN else "")); os.makedirs(DST, exist_ok=True)
 FPS = 24; W, H = (540, 960) if PREVIEW else (1080, 1920)
-TEMPO = 1.08
+TEMPO = 1.04 if EN else 1.08
 
 # extra silence after a line (s)
 GAP = {"L02": 0.55, "L05": 0.25, "L09": 0.3, "L11": 0.25, "L12": 0.35, "L13": 0.95, "L15": 0.3, "L16": 0.35,
@@ -33,7 +38,7 @@ SHOTLIST = {
     "L01": [("S01", 0.55, (1.0, 1.10, 0, 0.02, 0, -0.02, 0)), ("S02", 0.45, (1.04, 1.16, 0, 0, 0, 0, 0.002))],
     "L02": [("S03", 0.42, (1.0, 1.12, 0, 0, 0, 0, 0)), ("S04", 0.58, (1.15, 1.0, 0, 0, 0, 0, 0))],
     "L03": [("S05", 1.0, (1.0, 1.1, 0, 0.03, 0, -0.02, 0.0025))],
-    "L04": [("S06", 0.6, (1.0, 1.04, 0, 0, 0, 0, 0)), ("S07", 0.4, (1.0, 1.05, 0, 0, 0, 0, 0))],
+    "L04": [("S06", 1.0, (1.0, 1.1, 0, 0, 0, 0, 0))],
     "L05": [("S08", 0.55, (1.0, 1.1, 0, 0.03, 0, -0.03, 0)), ("S09", 0.45, (1.12, 1.0, 0, 0, 0, 0, 0))],
     "L06": [("S10", 0.55, (1.0, 1.08, 0, 0, 0, -0.02, 0)), ("S11", 0.45, (1.0, 1.12, 0, 0, 0, 0, 0))],
     "L07": [("S12", 0.6, (1.0, 1.15, 0, 0, 0, 0, 0)), ("S13", 0.4, (1.05, 1.0, 0, 0, 0, 0, 0))],
@@ -93,7 +98,7 @@ ACCENT = {"ห้ามมอง", "ท้องฟ้า", "ตอนเที�
 def load_lines():
     lines = []; t = 0.15
     for lid, text in LINES:
-        d = json.load(open(os.path.join(VO, lid + ".json")))
+        d = json.load(open(os.path.join(VO, lid + SUF + ".json")))
         ch = d["words"]
         a = max(0.0, ch[0]["s"] - 0.05); b = min(d["dur"], ch[-1]["e"] + 0.12)
         dur = (b - a) / TEMPO
@@ -101,7 +106,28 @@ def load_lines():
         t += dur + GAP.get(lid, DEFAULT_GAP)
     return lines, t + 0.0
 
+ACCENT_EN = {"NOON", "DISAPPEAR", "FOREVER", "GLASS", "GIANT", "EYE", "LEO", "PUDDLE", "FREEZES", "RUN", "SEES", "TOY",
+             "SKY", "VANISHED", "ALONE", "SIREN", "TINY", "LATE"}
+
+def caption_times_en(L):
+    import re
+    ws = [dict(w=re.sub(r"[^A-Za-z0-9'?!]", "", x["w"]).upper(), s=x["s"]) for x in L["chars"]]
+    ws = [x for x in ws if x["w"]]
+    chunks = []
+    for x in ws:
+        if chunks and len(chunks[-1][0]) <= 2 and not chunks[-1][2]:
+            chunks[-1] = (chunks[-1][0] + " " + x["w"], chunks[-1][1], True)
+        else:
+            chunks.append((x["w"], x["s"], False))
+    out = [(c, L["t0"] + max(0.0, s - L["a"]) / TEMPO) for c, s, _ in chunks]
+    end = L["t0"] + L["dur"]; res = []
+    for k, (c, s) in enumerate(out):
+        e = out[k + 1][1] if k + 1 < len(out) else end + 0.1
+        res.append((c, s, e))
+    return res
+
 def caption_times(L):
+    if EN: return caption_times_en(L)
     chunks = [c for c in CAPS[L["id"]].split("|") if c]
     if not chunks: return []
     stt = "".join(c["w"] for c in L["chars"])
@@ -214,7 +240,8 @@ def caption(im, text, age, sid=None):
     pop = min(1.0, age / 0.09)
     s = (118 if len(text) < 9 else 104 if len(text) < 12 else 92) * (W / 1080) * (0.82 + 0.18 * pop)
     f = font(s)
-    col = (255, 226, 0) if text not in ACCENT else (255, 255, 255)
+    hot = (set(text.split()) & ACCENT_EN) if EN else (text in ACCENT)
+    col = (255, 255, 255) if hot else (255, 226, 0)
     tw = tlen(d, text, f)
     if tw > W * 0.9:
         f = font(s * W * 0.9 / tw); tw = tlen(d, text, f)
@@ -226,7 +253,7 @@ def top_title(im, t):
     a = min(1.0, t / 0.2)
     d = ImageDraw.Draw(im); sc = W / 1080
     f1 = font(66 * sc); f2 = font(104 * sc)
-    l1, l2 = "เมืองนี้มีกฎข้อเดียว", "ห้ามมองฟ้าตอนเที่ยง!"
+    l1, l2 = ("THIS TOWN HAS ONE RULE:", "NEVER LOOK UP AT NOON!") if EN else ("เมืองนี้มีกฎข้อเดียว", "ห้ามมองฟ้าตอนเที่ยง!")
     y = 180 * sc
     for txt, f, col, dy in ((l1, f1, (255, 255, 255), 0), (l2, f2, (255, 70, 60), 92 * sc)):
         tw = tlen(d, txt, f)
@@ -243,11 +270,12 @@ def end_card(im, t):
     gd.rounded_rectangle([cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2], radius=int(30 * sc), outline=(255, 226, 0, 255), width=int(16 * sc))
     im = im.convert("RGBA"); im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14 * sc))); im.alpha_composite(glow)
     d = ImageDraw.Draw(im)
-    for txt, size, dy, col in (("ตอนที่ 2", 130, -40, (255, 226, 0)), ("เร็วๆ นี้", 54, 70, (255, 255, 255))):
+    for txt, size, dy, col in ((("PART 2", 130, -40, (255, 226, 0)), ("COMING SOON", 54, 70, (255, 255, 255))) if EN else
+                               (("ตอนที่ 2", 130, -40, (255, 226, 0)), ("เร็วๆ นี้", 54, 70, (255, 255, 255)))):
         f = font(size * sc); tw = tlen(d, txt, f)
         tdraw(d, (cx - tw / 2, cy + dy * sc - size * sc * 0.6), txt, font=f, fill=col)
     if t > 1.2:
-        f = font(80 * sc); txt = "กดติดตามไว้!"
+        f = font(80 * sc); txt = "FOLLOW!" if EN else "กดติดตามไว้!"
         b = 1 + 0.05 * math.sin((t - 1.2) * 8)
         f = font(80 * sc * b); tw = tlen(d, txt, f)
         tdraw(d, ((W - tw) / 2, H * 0.62), txt, font=f, fill=(255, 255, 255), stroke_width=int(8 * sc), stroke_fill=(220, 20, 30))
@@ -315,7 +343,7 @@ def audio(lines, total, segs):
         ("tick.mp3", 0.0, 0.55, lt["L03"] - 0.4, 0.3), ("heart.mp3", 0.3, 0.45, None, 1.0),
         ("rewind.mp3", st("S05") - 0.45, 0.8, None, 0),
         ("siren.mp3", st("S05"), 0.42, 4.0, 1.2),
-        ("run.mp3", st("S06"), 0.7, None, 0.3), ("curtain.mp3", st("S07") + 0.1, 0.8, None, 0),
+        ("run.mp3", st("S06"), 0.7, None, 0.3), ("curtain.mp3", st("S06") + 2.2, 0.8, None, 0),
         ("flash.mp3", st("S10") - 0.3, 0.7, None, 0), ("flash.mp3", st("S13") - 0.3, 0.5, None, 0),
         ("night.mp3", st("S15"), 0.55, st("S17") - st("S15"), 0.4), ("call.mp3", st("S15") + 1.4, 0.55, None, 0.6),
         ("day.mp3", st("S17"), 0.35, None, 0.5),
@@ -337,13 +365,13 @@ def audio(lines, total, segs):
         ch += f",volume={v},adelay={int(max(0, s) * 1000)}|{int(max(0, s) * 1000)}[c{k}]"
         filt.append(ch); k += 1
     for L in lines:
-        inputs += ["-i", os.path.join(VO, L["id"] + ".mp3")]
+        inputs += ["-i", os.path.join(VO, L["id"] + (SUF + ".wav" if EN else ".mp3"))]
         filt.append(f"[{k}:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim={L['a']:.3f}:{L['b']:.3f},asetpts=PTS-STARTPTS,"
                     f"atempo={TEMPO},volume=1.6,adelay={int(L['t0'] * 1000)}|{int(L['t0'] * 1000)}[c{k}]")
         k += 1
     filt.append("".join(f"[c{i}]" for i in range(k)) + f"amix=inputs={k}:normalize=0,atrim=0:{total + 0.6:.3f},"
                 "loudnorm=I=-14:TP=-1.5:LRA=11[a]")
-    wav = os.path.join(OUT, "ep2_mix.wav")
+    wav = os.path.join(OUT, "ep2_mix_en.wav" if EN else "ep2_mix.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", "[a]", wav], check=True)
     return wav
 
@@ -354,7 +382,7 @@ if __name__ == "__main__":
     for s in segs: print(f"{s['sid']:4s} {s['t0']:6.2f}-{s['t1']:6.2f} {s['line']}")
     n = render_frames(lines, total, segs)
     wav = audio(lines, total, segs)
-    name = "ep2_preview.mp4" if PREVIEW else "ep2_never_look_up.mp4"
+    name = ("ep2_preview" if PREVIEW else "ep2_never_look_up") + ("_en" if EN else "") + ".mp4"
     out = os.path.join(OUT if PREVIEW else BS, name)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(DST, "o%04d.png"), "-i", wav,
                     "-c:v", "libx264", "-preset", "medium", "-crf", "18" if not PREVIEW else "26", "-pix_fmt", "yuv420p",

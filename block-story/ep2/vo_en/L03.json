@@ -1,0 +1,58 @@
+{
+ "id": "L03",
+ "text": "Every day, just before noon, a siren screams across town.",
+ "stt": "Every day, just before noon, a siren screams across town.",
+ "words": [
+  {
+   "w": "Every",
+   "s": 0.1,
+   "e": 0.34
+  },
+  {
+   "w": "day,",
+   "s": 0.44,
+   "e": 0.74
+  },
+  {
+   "w": "just",
+   "s": 1.06,
+   "e": 1.2
+  },
+  {
+   "w": "before",
+   "s": 1.26,
+   "e": 1.58
+  },
+  {
+   "w": "noon,",
+   "s": 1.68,
+   "e": 2.02
+  },
+  {
+   "w": "a",
+   "s": 2.54,
+   "e": 2.6
+  },
+  {
+   "w": "siren",
+   "s": 2.74,
+   "e": 3.24
+  },
+  {
+   "w": "screams",
+   "s": 3.36,
+   "e": 3.82
+  },
+  {
+   "w": "across",
+   "s": 3.88,
+   "e": 4.32
+  },
+  {
+   "w": "town.",
+   "s": 4.4,
+   "e": 4.82
+  }
+ ],
+ "dur": 5.067755
+}

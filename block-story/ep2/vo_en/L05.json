@@ -1,0 +1,88 @@
+{
+ "id": "L05",
+ "text": "Nobody knows what's up there. Because the people who saw it... never came back to tell.",
+ "stt": "Nobody knows what's up there because the people who saw it never came back to tell.",
+ "words": [
+  {
+   "w": "Nobody",
+   "s": 0.1,
+   "e": 0.46
+  },
+  {
+   "w": "knows",
+   "s": 0.52,
+   "e": 0.76
+  },
+  {
+   "w": "what's",
+   "s": 0.8,
+   "e": 0.98
+  },
+  {
+   "w": "up",
+   "s": 1.06,
+   "e": 1.18
+  },
+  {
+   "w": "there",
+   "s": 1.24,
+   "e": 1.42
+  },
+  {
+   "w": "because",
+   "s": 2.06,
+   "e": 2.34
+  },
+  {
+   "w": "the",
+   "s": 2.38,
+   "e": 2.48
+  },
+  {
+   "w": "people",
+   "s": 2.56,
+   "e": 2.86
+  },
+  {
+   "w": "who",
+   "s": 2.94,
+   "e": 3.1
+  },
+  {
+   "w": "saw",
+   "s": 3.2,
+   "e": 3.4
+  },
+  {
+   "w": "it",
+   "s": 3.46,
+   "e": 3.64
+  },
+  {
+   "w": "never",
+   "s": 4.84,
+   "e": 5.06
+  },
+  {
+   "w": "came",
+   "s": 5.14,
+   "e": 5.32
+  },
+  {
+   "w": "back",
+   "s": 5.38,
+   "e": 5.62
+  },
+  {
+   "w": "to",
+   "s": 5.68,
+   "e": 5.78
+  },
+  {
+   "w": "tell.",
+   "s": 5.86,
+   "e": 6.18
+  }
+ ],
+ "dur": 6.426122
+}

@@ -1,0 +1,103 @@
+{
+ "id": "L02",
+ "text": "And right now, it's ten seconds to noon... and Max is standing in the middle of the road. Alone.",
+ "stt": "And right now, it's 10 seconds to noon, and Max is standing in the middle of the road, alone.",
+ "words": [
+  {
+   "w": "And",
+   "s": 0.1,
+   "e": 0.2
+  },
+  {
+   "w": "right",
+   "s": 0.26,
+   "e": 0.46
+  },
+  {
+   "w": "now,",
+   "s": 0.54,
+   "e": 0.8
+  },
+  {
+   "w": "it's",
+   "s": 1.32,
+   "e": 1.52
+  },
+  {
+   "w": "10",
+   "s": 1.58,
+   "e": 1.82
+  },
+  {
+   "w": "seconds",
+   "s": 1.92,
+   "e": 2.3
+  },
+  {
+   "w": "to",
+   "s": 2.36,
+   "e": 2.48
+  },
+  {
+   "w": "noon,",
+   "s": 2.58,
+   "e": 2.88
+  },
+  {
+   "w": "and",
+   "s": 4.16,
+   "e": 4.28
+  },
+  {
+   "w": "Max",
+   "s": 4.36,
+   "e": 4.8
+  },
+  {
+   "w": "is",
+   "s": 4.88,
+   "e": 5.0
+  },
+  {
+   "w": "standing",
+   "s": 5.08,
+   "e": 5.64
+  },
+  {
+   "w": "in",
+   "s": 5.72,
+   "e": 5.82
+  },
+  {
+   "w": "the",
+   "s": 5.86,
+   "e": 5.94
+  },
+  {
+   "w": "middle",
+   "s": 6.0,
+   "e": 6.36
+  },
+  {
+   "w": "of",
+   "s": 6.44,
+   "e": 6.56
+  },
+  {
+   "w": "the",
+   "s": 6.6,
+   "e": 6.7
+  },
+  {
+   "w": "road,",
+   "s": 6.78,
+   "e": 7.12
+  },
+  {
+   "w": "alone.",
+   "s": 8.8,
+   "e": 9.26
+  }
+ ],
+ "dur": 9.404082
+}

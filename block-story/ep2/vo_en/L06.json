@@ -1,0 +1,58 @@
+{
+ "id": "L06",
+ "text": "Last year, Max's big brother Leo snuck outside to look.",
+ "stt": "Last year, Max's big brother Leo snuck outside to look.",
+ "words": [
+  {
+   "w": "Last",
+   "s": 0.16,
+   "e": 0.46
+  },
+  {
+   "w": "year,",
+   "s": 0.54,
+   "e": 0.78
+  },
+  {
+   "w": "Max's",
+   "s": 1.16,
+   "e": 1.64
+  },
+  {
+   "w": "big",
+   "s": 1.68,
+   "e": 1.82
+  },
+  {
+   "w": "brother",
+   "s": 1.9,
+   "e": 2.18
+  },
+  {
+   "w": "Leo",
+   "s": 2.28,
+   "e": 2.6
+  },
+  {
+   "w": "snuck",
+   "s": 2.82,
+   "e": 3.04
+  },
+  {
+   "w": "outside",
+   "s": 3.1,
+   "e": 3.8
+  },
+  {
+   "w": "to",
+   "s": 3.86,
+   "e": 3.98
+  },
+  {
+   "w": "look.",
+   "s": 4.04,
+   "e": 4.32
+  }
+ ],
+ "dur": 4.440816
+}

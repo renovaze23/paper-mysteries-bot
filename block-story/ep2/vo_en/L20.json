@@ -1,0 +1,43 @@
+{
+ "id": "L20",
+ "text": "Leo shakes his head... and points. Run.",
+ "stt": "Leo shakes his head and points. Run.",
+ "words": [
+  {
+   "w": "Leo",
+   "s": 0.12,
+   "e": 0.36
+  },
+  {
+   "w": "shakes",
+   "s": 0.46,
+   "e": 0.72
+  },
+  {
+   "w": "his",
+   "s": 0.76,
+   "e": 0.92
+  },
+  {
+   "w": "head",
+   "s": 0.98,
+   "e": 1.26
+  },
+  {
+   "w": "and",
+   "s": 2.6,
+   "e": 2.78
+  },
+  {
+   "w": "points.",
+   "s": 2.88,
+   "e": 3.44
+  },
+  {
+   "w": "Run.",
+   "s": 5.36,
+   "e": 5.82
+  }
+ ],
+ "dur": 6.112653
+}

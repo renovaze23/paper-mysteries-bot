@@ -1,0 +1,63 @@
+{
+ "id": "L21",
+ "text": "But it's too late. The eye slowly turns... toward the puddle.",
+ "stt": "But it's too late. The eye slowly turns toward the puddle.",
+ "words": [
+  {
+   "w": "But",
+   "s": 0.08,
+   "e": 0.16
+  },
+  {
+   "w": "it's",
+   "s": 0.2,
+   "e": 0.34
+  },
+  {
+   "w": "too",
+   "s": 0.4,
+   "e": 0.54
+  },
+  {
+   "w": "late.",
+   "s": 0.6,
+   "e": 0.94
+  },
+  {
+   "w": "The",
+   "s": 2.0,
+   "e": 2.12
+  },
+  {
+   "w": "eye",
+   "s": 2.24,
+   "e": 2.54
+  },
+  {
+   "w": "slowly",
+   "s": 2.64,
+   "e": 3.12
+  },
+  {
+   "w": "turns",
+   "s": 3.22,
+   "e": 3.76
+  },
+  {
+   "w": "toward",
+   "s": 5.14,
+   "e": 5.5
+  },
+  {
+   "w": "the",
+   "s": 5.54,
+   "e": 5.62
+  },
+  {
+   "w": "puddle.",
+   "s": 5.7,
+   "e": 5.98
+  }
+ ],
+ "dur": 6.034286
+}

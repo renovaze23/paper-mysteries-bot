@@ -1,0 +1,58 @@
+{
+ "id": "L14",
+ "text": "Everything freezes. Birds stop in midair. Even the wind stops.",
+ "stt": "Everything freezes. Birds stop in midair. Even the wind stops.",
+ "words": [
+  {
+   "w": "Everything",
+   "s": 0.14,
+   "e": 0.54
+  },
+  {
+   "w": "freezes.",
+   "s": 0.62,
+   "e": 1.12
+  },
+  {
+   "w": "Birds",
+   "s": 1.96,
+   "e": 2.32
+  },
+  {
+   "w": "stop",
+   "s": 2.42,
+   "e": 2.68
+  },
+  {
+   "w": "in",
+   "s": 2.74,
+   "e": 2.84
+  },
+  {
+   "w": "midair.",
+   "s": 2.9,
+   "e": 3.34
+  },
+  {
+   "w": "Even",
+   "s": 4.08,
+   "e": 4.24
+  },
+  {
+   "w": "the",
+   "s": 4.28,
+   "e": 4.38
+  },
+  {
+   "w": "wind",
+   "s": 4.46,
+   "e": 4.82
+  },
+  {
+   "w": "stops.",
+   "s": 4.92,
+   "e": 5.38
+  }
+ ],
+ "dur": 6.112653
+}

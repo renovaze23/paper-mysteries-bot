@@ -1,0 +1,73 @@
+{
+ "id": "L07",
+ "text": "He vanished. All that was left was his cap, lying in the road.",
+ "stt": "He vanished. All that was left was his cap lying in the road.",
+ "words": [
+  {
+   "w": "He",
+   "s": 0.1,
+   "e": 0.24
+  },
+  {
+   "w": "vanished.",
+   "s": 0.34,
+   "e": 0.88
+  },
+  {
+   "w": "All",
+   "s": 1.7,
+   "e": 1.82
+  },
+  {
+   "w": "that",
+   "s": 1.86,
+   "e": 1.98
+  },
+  {
+   "w": "was",
+   "s": 2.02,
+   "e": 2.12
+  },
+  {
+   "w": "left",
+   "s": 2.24,
+   "e": 2.5
+  },
+  {
+   "w": "was",
+   "s": 2.56,
+   "e": 2.68
+  },
+  {
+   "w": "his",
+   "s": 2.7,
+   "e": 2.86
+  },
+  {
+   "w": "cap",
+   "s": 2.96,
+   "e": 3.3
+  },
+  {
+   "w": "lying",
+   "s": 3.92,
+   "e": 4.24
+  },
+  {
+   "w": "in",
+   "s": 4.28,
+   "e": 4.36
+  },
+  {
+   "w": "the",
+   "s": 4.4,
+   "e": 4.48
+  },
+  {
+   "w": "road.",
+   "s": 4.54,
+   "e": 4.86
+  }
+ ],
+ "dur": 4.91102
+}

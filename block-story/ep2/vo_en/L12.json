@@ -1,0 +1,48 @@
+{
+ "id": "L12",
+ "text": "The siren screams. Every curtain closes at once.",
+ "stt": "The siren screams. Every curtain closes at once.",
+ "words": [
+  {
+   "w": "The",
+   "s": 0.1,
+   "e": 0.18
+  },
+  {
+   "w": "siren",
+   "s": 0.26,
+   "e": 0.64
+  },
+  {
+   "w": "screams.",
+   "s": 0.76,
+   "e": 1.36
+  },
+  {
+   "w": "Every",
+   "s": 2.1,
+   "e": 2.4
+  },
+  {
+   "w": "curtain",
+   "s": 2.46,
+   "e": 2.78
+  },
+  {
+   "w": "closes",
+   "s": 2.84,
+   "e": 3.22
+  },
+  {
+   "w": "at",
+   "s": 3.28,
+   "e": 3.4
+  },
+  {
+   "w": "once.",
+   "s": 3.54,
+   "e": 3.88
+  }
+ ],
+ "dur": 4.127347
+}

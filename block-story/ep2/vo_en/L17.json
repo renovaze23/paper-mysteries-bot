@@ -1,0 +1,93 @@
+{
+ "id": "L17",
+ "text": "And on the other side of the glass, a giant eye is staring down at the town.",
+ "stt": "And on the other side of the glass, a giant eye is staring down at the town.",
+ "words": [
+  {
+   "w": "And",
+   "s": 0.1,
+   "e": 0.2
+  },
+  {
+   "w": "on",
+   "s": 0.24,
+   "e": 0.32
+  },
+  {
+   "w": "the",
+   "s": 0.36,
+   "e": 0.48
+  },
+  {
+   "w": "other",
+   "s": 0.56,
+   "e": 0.72
+  },
+  {
+   "w": "side",
+   "s": 0.86,
+   "e": 1.08
+  },
+  {
+   "w": "of",
+   "s": 1.12,
+   "e": 1.16
+  },
+  {
+   "w": "the",
+   "s": 1.2,
+   "e": 1.26
+  },
+  {
+   "w": "glass,",
+   "s": 1.32,
+   "e": 1.86
+  },
+  {
+   "w": "a",
+   "s": 2.06,
+   "e": 2.18
+  },
+  {
+   "w": "giant",
+   "s": 2.32,
+   "e": 2.9
+  },
+  {
+   "w": "eye",
+   "s": 3.04,
+   "e": 3.4
+  },
+  {
+   "w": "is",
+   "s": 3.64,
+   "e": 3.78
+  },
+  {
+   "w": "staring",
+   "s": 3.9,
+   "e": 4.3
+  },
+  {
+   "w": "down",
+   "s": 4.36,
+   "e": 4.62
+  },
+  {
+   "w": "at",
+   "s": 4.66,
+   "e": 4.74
+  },
+  {
+   "w": "the",
+   "s": 4.78,
+   "e": 4.88
+  },
+  {
+   "w": "town.",
+   "s": 4.96,
+   "e": 5.34
+  }
+ ],
+ "dur": 5.485714
+}

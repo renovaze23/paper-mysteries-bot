@@ -1,0 +1,83 @@
+{
+ "id": "L01",
+ "text": "[mysterious] In this town, if you look at the sky at exactly noon... you disappear. Forever.",
+ "stt": "In this town, if you look at the sky at exactly noon, you disappear forever.",
+ "words": [
+  {
+   "w": "In",
+   "s": 0.12,
+   "e": 0.22
+  },
+  {
+   "w": "this",
+   "s": 0.28,
+   "e": 0.52
+  },
+  {
+   "w": "town,",
+   "s": 0.6,
+   "e": 1.04
+  },
+  {
+   "w": "if",
+   "s": 1.52,
+   "e": 1.6
+  },
+  {
+   "w": "you",
+   "s": 1.64,
+   "e": 1.72
+  },
+  {
+   "w": "look",
+   "s": 1.78,
+   "e": 1.9
+  },
+  {
+   "w": "at",
+   "s": 1.94,
+   "e": 2.0
+  },
+  {
+   "w": "the",
+   "s": 2.04,
+   "e": 2.16
+  },
+  {
+   "w": "sky",
+   "s": 2.28,
+   "e": 2.74
+  },
+  {
+   "w": "at",
+   "s": 2.82,
+   "e": 2.9
+  },
+  {
+   "w": "exactly",
+   "s": 2.94,
+   "e": 3.46
+  },
+  {
+   "w": "noon,",
+   "s": 3.54,
+   "e": 3.9
+  },
+  {
+   "w": "you",
+   "s": 5.38,
+   "e": 5.48
+  },
+  {
+   "w": "disappear",
+   "s": 5.54,
+   "e": 6.2
+  },
+  {
+   "w": "forever.",
+   "s": 7.22,
+   "e": 7.72
+  }
+ ],
+ "dur": 7.88898
+}

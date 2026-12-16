@@ -1,0 +1,43 @@
+{
+ "id": "L15",
+ "text": "Max slowly looks down at the puddle.",
+ "stt": "Max slowly looks down at the puddle.",
+ "words": [
+  {
+   "w": "Max",
+   "s": 0.2,
+   "e": 0.46
+  },
+  {
+   "w": "slowly",
+   "s": 0.56,
+   "e": 0.94
+  },
+  {
+   "w": "looks",
+   "s": 0.98,
+   "e": 1.2
+  },
+  {
+   "w": "down",
+   "s": 1.24,
+   "e": 1.4
+  },
+  {
+   "w": "at",
+   "s": 1.44,
+   "e": 1.5
+  },
+  {
+   "w": "the",
+   "s": 1.52,
+   "e": 1.62
+  },
+  {
+   "w": "puddle.",
+   "s": 1.68,
+   "e": 1.96
+  }
+ ],
+ "dur": 2.037551
+}

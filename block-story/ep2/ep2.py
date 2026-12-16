@@ -41,12 +41,12 @@ def sign_png(path, w=900, h=1100):
     d.rectangle([30, 30, w - 30, h - 30], outline=(20, 20, 20), width=18)
     d.rectangle([70, 70, w - 70, 330], fill=(178, 28, 32))
     def ctext(t, y, size, c):
-        f = ImageFont.truetype(THAI, size)
+        f = ImageFont.truetype(S.FONT, size)
         d.text(((w - d.textlength(t, font=f)) / 2, y), t, font=f, fill=c)
-    ctext("กฎของเมือง", 120, 120, (255, 255, 255))
-    ctext("ห้ามมอง", 380, 175, (20, 20, 20))
-    ctext("ท้องฟ้า", 580, 175, (178, 28, 32))
-    ctext("ตอนเที่ยง", 790, 165, (178, 28, 32))
+    ctext("TOWN RULE", 130, 118, (255, 255, 255))
+    ctext("NEVER", 380, 160, (20, 20, 20))
+    ctext("LOOK UP", 570, 160, (178, 28, 32))
+    ctext("AT NOON", 780, 160, (178, 28, 32))
     im.filter(ImageFilter.GaussianBlur(0.6)).save(path)
 
 def clock_png(path, hh, mm, sec, n=800):

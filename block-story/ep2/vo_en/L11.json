@@ -1,0 +1,68 @@
+{
+ "id": "L11",
+ "text": "So Max pours water on the road, makes a puddle... and waits.",
+ "stt": "So Max pours water on the road, makes a puddle, and waits.",
+ "words": [
+  {
+   "w": "So",
+   "s": 0.16,
+   "e": 0.26
+  },
+  {
+   "w": "Max",
+   "s": 0.34,
+   "e": 0.68
+  },
+  {
+   "w": "pours",
+   "s": 0.76,
+   "e": 1.08
+  },
+  {
+   "w": "water",
+   "s": 1.18,
+   "e": 1.5
+  },
+  {
+   "w": "on",
+   "s": 1.54,
+   "e": 1.62
+  },
+  {
+   "w": "the",
+   "s": 1.66,
+   "e": 1.74
+  },
+  {
+   "w": "road,",
+   "s": 1.82,
+   "e": 2.16
+  },
+  {
+   "w": "makes",
+   "s": 2.7,
+   "e": 2.88
+  },
+  {
+   "w": "a",
+   "s": 2.92,
+   "e": 2.98
+  },
+  {
+   "w": "puddle,",
+   "s": 3.06,
+   "e": 3.36
+  },
+  {
+   "w": "and",
+   "s": 4.84,
+   "e": 4.96
+  },
+  {
+   "w": "waits.",
+   "s": 5.04,
+   "e": 5.5
+  }
+ ],
+ "dur": 5.720816
+}
