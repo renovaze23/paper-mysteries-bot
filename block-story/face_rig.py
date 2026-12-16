@@ -52,7 +52,7 @@ def expr(name, **over):
     d = dict(NEUTRAL); d.update(EXPR[name]); d.update(over); return d
 
 def blend(a, b, t):
-    return {k: a[k] + (b[k] - a[k]) * t for k in a}
+    return {k: (a[k] + (b[k] - a[k]) * t if isinstance(a[k], (int, float)) else a[k]) for k in a}
 
 def P(x, z):
     return ((x + 0.5) * N, (0.5 - z) * N)
@@ -72,8 +72,9 @@ def _eye(im, sx, p):
         d.ellipse([cx - w, top - 4, cx + w, bot + 4], fill=(246, 240, 234, 255))
         px = cx + p["look_x"] * w * 0.45 * sx ** 0 ; py = cy - p["look_y"] * h * 0.5
         ir = 30 * k
-        d.ellipse([px - ir, py - ir * 1.05, px + ir, py + ir * 0.95], fill=(70, 110, 70, 255))
-        d.ellipse([px - ir * 0.73, py - ir * 0.8, px + ir * 0.73, py + ir * 0.66], outline=(50, 85, 50, 255), width=6)
+        iris = p.get("iris", (70, 110, 70)); irr = tuple(int(c * 0.72) for c in iris)
+        d.ellipse([px - ir, py - ir * 1.05, px + ir, py + ir * 0.95], fill=iris + (255,))
+        d.ellipse([px - ir * 0.73, py - ir * 0.8, px + ir * 0.73, py + ir * 0.66], outline=irr + (255,), width=6)
         pr = 15 * k * p["pupil"]
         d.ellipse([px - pr, py - pr * 1.1, px + pr, py + pr * 0.9], fill=(18, 18, 20, 255))
         d.ellipse([px + 4 * k, py - 20 * k, px + 16 * k, py - 8 * k], fill=(255, 255, 255, 235))
@@ -98,7 +99,7 @@ def _brow(d, sx, p):
     di = -worry * 55                     # inner end up when worried
     do = worry * 10
     d.polygon([(inner, by + 8 + di), (outer, by - 20 + do), (outer - 4 * sx, by + 12 + do), (inner + 2 * sx, by + 34 + di)],
-              fill=(150, 66, 30, 255))
+              fill=p.get("brow_c", (150, 66, 30)) + (255,))
 
 def _mouth(im, p):
     d = ImageDraw.Draw(im)
@@ -155,7 +156,7 @@ def draw(p, path=None):
     nx, ny = P(0.0, -0.10)
     d.arc([nx - 40, ny - 30, nx + 40, ny + 22], 20, 160, fill=(170, 100, 80, 160), width=8)
     rnd = random.Random(3)
-    for _ in range(18):
+    for _ in range(18 if p.get("freckles", True) else 0):
         fx = rnd.uniform(-0.16, 0.16); fz = rnd.uniform(-0.08, 0.0)
         x, y = P(fx, fz); r = rnd.uniform(4, 7)
         d.ellipse([x - r, y - r, x + r, y + r], fill=(185, 110, 75, 110))
