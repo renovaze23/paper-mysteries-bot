@@ -5,3 +5,6 @@ out/
 __pycache__/
 engine/jobs/
 studio/
+
+# the blocky-3d-story-video skill ships its sound library
+!.claude/skills/**/*.wav
