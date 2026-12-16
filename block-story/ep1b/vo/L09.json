@@ -1,0 +1,33 @@
+{
+ "id": "L09",
+ "text": "Then... [whispers] the birds stopped singing.",
+ "stt": "Then the birds stopped singing.",
+ "words": [
+  {
+   "w": "Then",
+   "s": 0.1,
+   "e": 0.38
+  },
+  {
+   "w": "the",
+   "s": 1.54,
+   "e": 1.64
+  },
+  {
+   "w": "birds",
+   "s": 1.7,
+   "e": 1.98
+  },
+  {
+   "w": "stopped",
+   "s": 2.06,
+   "e": 2.36
+  },
+  {
+   "w": "singing.",
+   "s": 2.44,
+   "e": 2.86
+  }
+ ],
+ "dur": 3.004082
+}

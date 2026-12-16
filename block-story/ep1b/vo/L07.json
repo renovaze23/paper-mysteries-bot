@@ -1,0 +1,18 @@
+{
+ "id": "L07",
+ "text": "[excited] he jumped.",
+ "stt": "He jumped.",
+ "words": [
+  {
+   "w": "He",
+   "s": 0.18,
+   "e": 0.3
+  },
+  {
+   "w": "jumped.",
+   "s": 0.42,
+   "e": 0.88
+  }
+ ],
+ "dur": 2.115918
+}

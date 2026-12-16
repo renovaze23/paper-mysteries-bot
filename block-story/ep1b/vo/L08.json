@@ -1,0 +1,53 @@
+{
+ "id": "L08",
+ "text": "For one second, he was just up there. Grinning.",
+ "stt": "For one second, he was just up there, grinning.",
+ "words": [
+  {
+   "w": "For",
+   "s": 0.08,
+   "e": 0.2
+  },
+  {
+   "w": "one",
+   "s": 0.26,
+   "e": 0.4
+  },
+  {
+   "w": "second,",
+   "s": 0.5,
+   "e": 0.86
+  },
+  {
+   "w": "he",
+   "s": 1.32,
+   "e": 1.4
+  },
+  {
+   "w": "was",
+   "s": 1.44,
+   "e": 1.54
+  },
+  {
+   "w": "just",
+   "s": 1.6,
+   "e": 1.78
+  },
+  {
+   "w": "up",
+   "s": 1.86,
+   "e": 1.98
+  },
+  {
+   "w": "there,",
+   "s": 2.04,
+   "e": 2.24
+  },
+  {
+   "w": "grinning.",
+   "s": 3.2,
+   "e": 3.62
+  }
+ ],
+ "dur": 3.787755
+}

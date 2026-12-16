@@ -1,0 +1,83 @@
+{
+ "id": "L13",
+ "text": "Except the old man. He picked up the shoe, looked at the sky, and whispered...",
+ "stt": "Except the old man. He picked up the shoe, looked at the sky, and whispered.",
+ "words": [
+  {
+   "w": "Except",
+   "s": 0.1,
+   "e": 0.36
+  },
+  {
+   "w": "the",
+   "s": 0.4,
+   "e": 0.48
+  },
+  {
+   "w": "old",
+   "s": 0.52,
+   "e": 0.66
+  },
+  {
+   "w": "man.",
+   "s": 0.74,
+   "e": 1.02
+  },
+  {
+   "w": "He",
+   "s": 1.82,
+   "e": 1.92
+  },
+  {
+   "w": "picked",
+   "s": 1.96,
+   "e": 2.12
+  },
+  {
+   "w": "up",
+   "s": 2.18,
+   "e": 2.24
+  },
+  {
+   "w": "the",
+   "s": 2.3,
+   "e": 2.4
+  },
+  {
+   "w": "shoe,",
+   "s": 2.46,
+   "e": 2.72
+  },
+  {
+   "w": "looked",
+   "s": 3.0,
+   "e": 3.16
+  },
+  {
+   "w": "at",
+   "s": 3.18,
+   "e": 3.26
+  },
+  {
+   "w": "the",
+   "s": 3.3,
+   "e": 3.38
+  },
+  {
+   "w": "sky,",
+   "s": 3.46,
+   "e": 3.78
+  },
+  {
+   "w": "and",
+   "s": 4.019,
+   "e": 4.12
+  },
+  {
+   "w": "whispered.",
+   "s": 4.18,
+   "e": 4.64
+  }
+ ],
+ "dur": 4.754286
+}

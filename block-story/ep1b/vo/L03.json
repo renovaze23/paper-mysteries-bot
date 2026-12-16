@@ -1,0 +1,73 @@
+{
+ "id": "L03",
+ "text": "The basketball hoop? Chained. The trampoline? Chained. The kids play hopscotch... [laughs] by walking.",
+ "stt": "The basketball hoop? Chained. The trampoline? Chained. The kids play hopscotch [chuckles] by walking.",
+ "words": [
+  {
+   "w": "The",
+   "s": 0.08,
+   "e": 0.14
+  },
+  {
+   "w": "basketball",
+   "s": 0.2,
+   "e": 0.64
+  },
+  {
+   "w": "hoop?",
+   "s": 0.7,
+   "e": 0.94
+  },
+  {
+   "w": "Chained.",
+   "s": 1.52,
+   "e": 1.96
+  },
+  {
+   "w": "The",
+   "s": 2.74,
+   "e": 2.82
+  },
+  {
+   "w": "trampoline?",
+   "s": 2.88,
+   "e": 3.48
+  },
+  {
+   "w": "Chained.",
+   "s": 4.22,
+   "e": 4.7
+  },
+  {
+   "w": "The",
+   "s": 5.7,
+   "e": 5.76
+  },
+  {
+   "w": "kids",
+   "s": 5.82,
+   "e": 6.04
+  },
+  {
+   "w": "play",
+   "s": 6.08,
+   "e": 6.26
+  },
+  {
+   "w": "hopscotch",
+   "s": 6.32,
+   "e": 6.94
+  },
+  {
+   "w": "by",
+   "s": 8.02,
+   "e": 8.16
+  },
+  {
+   "w": "walking.",
+   "s": 8.24,
+   "e": 8.66
+  }
+ ],
+ "dur": 8.75102
+}

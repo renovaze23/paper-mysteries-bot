@@ -1,0 +1,23 @@
+{
+ "id": "L14",
+ "text": "[whispers] It's hungry again.",
+ "stt": "It's hungry again.",
+ "words": [
+  {
+   "w": "It's",
+   "s": 0.2,
+   "e": 0.44
+  },
+  {
+   "w": "hungry",
+   "s": 0.88,
+   "e": 1.44
+  },
+  {
+   "w": "again.",
+   "s": 1.8,
+   "e": 2.4
+  }
+ ],
+ "dur": 2.586122
+}

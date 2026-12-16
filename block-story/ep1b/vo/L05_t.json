@@ -1,0 +1,22 @@
+{
+ "id": "L05",
+ "text": "[whispers] Because it's listening.",
+ "words": [
+  {
+   "w": "Because",
+   "s": 0.06,
+   "e": 0.7
+  },
+  {
+   "w": "it's",
+   "s": 1.1199999999999999,
+   "e": 1.4
+  },
+  {
+   "w": "listening.",
+   "s": 1.76,
+   "e": 2.42
+  }
+ ],
+ "dur": 2.54
+}

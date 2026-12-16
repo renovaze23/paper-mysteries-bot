@@ -1,0 +1,33 @@
+{
+ "id": "L10",
+ "text": "And Max... never came down.",
+ "stt": "And Max never came down.",
+ "words": [
+  {
+   "w": "And",
+   "s": 0.12,
+   "e": 0.24
+  },
+  {
+   "w": "Max",
+   "s": 0.32,
+   "e": 0.82
+  },
+  {
+   "w": "never",
+   "s": 1.9,
+   "e": 2.12
+  },
+  {
+   "w": "came",
+   "s": 2.24,
+   "e": 2.44
+  },
+  {
+   "w": "down.",
+   "s": 2.5,
+   "e": 2.88
+  }
+ ],
+ "dur": 3.004082
+}

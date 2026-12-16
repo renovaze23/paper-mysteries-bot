@@ -1,0 +1,68 @@
+{
+ "id": "L12",
+ "text": "Nobody screamed. They just went back inside. Like this had happened before.",
+ "stt": "Nobody screamed. They just went back inside, like this had happened before.",
+ "words": [
+  {
+   "w": "Nobody",
+   "s": 0.12,
+   "e": 0.44
+  },
+  {
+   "w": "screamed.",
+   "s": 0.52,
+   "e": 0.96
+  },
+  {
+   "w": "They",
+   "s": 1.4,
+   "e": 1.5
+  },
+  {
+   "w": "just",
+   "s": 1.54,
+   "e": 1.68
+  },
+  {
+   "w": "went",
+   "s": 1.7,
+   "e": 1.84
+  },
+  {
+   "w": "back",
+   "s": 1.9,
+   "e": 2.06
+  },
+  {
+   "w": "inside,",
+   "s": 2.1,
+   "e": 2.6
+  },
+  {
+   "w": "like",
+   "s": 3.42,
+   "e": 3.56
+  },
+  {
+   "w": "this",
+   "s": 3.6,
+   "e": 3.72
+  },
+  {
+   "w": "had",
+   "s": 3.76,
+   "e": 3.86
+  },
+  {
+   "w": "happened",
+   "s": 3.9,
+   "e": 4.2
+  },
+  {
+   "w": "before.",
+   "s": 4.24,
+   "e": 4.66
+  }
+ ],
+ "dur": 4.754286
+}

@@ -1,0 +1,48 @@
+{
+ "id": "L15",
+ "text": "So what took Max? Follow for part two.",
+ "stt": "So what took Max? Follow for part two.",
+ "words": [
+  {
+   "w": "So",
+   "s": 0.1,
+   "e": 0.2
+  },
+  {
+   "w": "what",
+   "s": 0.26,
+   "e": 0.42
+  },
+  {
+   "w": "took",
+   "s": 0.44,
+   "e": 0.66
+  },
+  {
+   "w": "Max?",
+   "s": 0.78,
+   "e": 1.24
+  },
+  {
+   "w": "Follow",
+   "s": 2.14,
+   "e": 2.48
+  },
+  {
+   "w": "for",
+   "s": 2.62,
+   "e": 2.7
+  },
+  {
+   "w": "part",
+   "s": 2.8,
+   "e": 3.04
+  },
+  {
+   "w": "two.",
+   "s": 3.12,
+   "e": 3.32
+  }
+ ],
+ "dur": 3.395918
+}
