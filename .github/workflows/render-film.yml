@@ -1,0 +1,68 @@
+# Render a hand-made film (no AI): every 2 s chunk on its own runner at the same time, at full quality.
+# Start it by pushing .github/render-request (one line: the film folder name under films/, e.g. gevaudan-1764),
+# or with "Run workflow". The joined picture (no sound: the sound is mixed by hand) goes to a draft release
+# named render-<film>, which only the owner sees; it never shows up in the web app.
+name: Render a hand-made film
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: 'Film folder under films/', required: true }
+      q: { description: 'Render quality', required: false, default: 'ss=2' }
+  push:
+    paths: ['.github/render-request']
+permissions: { contents: write }
+concurrency: { group: render-film, cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { film: '${{ steps.p.outputs.film }}', chunks: '${{ steps.p.outputs.chunks }}', q: '${{ steps.p.outputs.q }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          F="${{ inputs.film }}"; [ -n "$F" ] || F=$(head -1 .github/render-request | tr -d '[:space:]')
+          Q="${{ inputs.q }}"; [ -n "$Q" ] || Q=ss=2
+          test -f "films/$F/events.json" -a -e "engine/films/$F" || { echo "::error::films/$F/events.json or the engine/films/$F link is missing"; exit 1; }
+          N=$(python3 -c "import json,math;d=json.load(open('films/$F/events.json'))['dur'];print(math.ceil(round(d*24)/48))")
+          echo "film=$F" >> "$GITHUB_OUTPUT"; echo "q=$Q" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> "$GITHUB_OUTPUT"; echo "$F: $N chunks at $Q"
+  chunk:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { i: '${{ fromJson(needs.plan.outputs.chunks) }}' } }
+    env: { LIB: '${{ github.workspace }}/lemo-opuscar', F: '${{ needs.plan.outputs.film }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar "$LIB"
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          (cd "$LIB" && npm install --silent && node node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell)
+      - run: node tools/catalog.mjs "$LIB" engine
+      - name: Render chunk ${{ matrix.i }}
+        run: |
+          C=engine/films/$F/out/chunks; mkdir -p $C; rm -f $C/*
+          N=$(python3 -c "import json;print(len(json.loads('${{ needs.plan.outputs.chunks }}')))")
+          for k in $(seq 0 $((N-1))); do [ $k = ${{ matrix.i }} ] || touch $C/c_$(printf %03d $k).mp4; done   # the other runners' chunks
+          cd engine && (node ../tools/render.mjs "$LIB" . films/$F --workers 1 --q "${{ needs.plan.outputs.q }}" || true)
+          cd .. && M=$C/c_$(printf %03d ${{ matrix.i }}).mp4 && test -s $M && mkdir -p part && cp $M part/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'chunk-${{ matrix.i }}', path: part/, retention-days: 3 }
+  join:
+    needs: [plan, chunk]
+    runs-on: ubuntu-latest
+    env: { F: '${{ needs.plan.outputs.film }}', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'chunk-*', path: parts, merge-multiple: true }
+      - name: Join and put in a draft release
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd parts && ls c_*.mp4 | sort | sed "s/.*/file '&'/" > list.txt && cat list.txt | wc -l
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../video-$F.mp4 && cd ..
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,width,height -of compact video-$F.mp4
+          T=render-$F; gh release delete "$T" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$T" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" -t "Render: $F (picture only)" -n "Hand-made film render, no sound." video-$F.mp4

@@ -1,0 +1,681 @@
+{
+ "title": "The Beast the King Couldn't Kill 🐺 #shorts",
+ "script": "hand.js",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "lead": 0,
+ "tail": 0.3,
+ "gaps": {
+  "l2": 0.2,
+  "l9": 0.4,
+  "l11": 0.3,
+  "l13": 0.35
+ },
+ "luma_min": 40,
+ "cast": {
+  "jeanne": {
+   "name": "A shepherd girl",
+   "kind": "dress",
+   "main": "#7a2a24",
+   "trouser": "#3a2a20",
+   "hat": "coif",
+   "hatCol": "#ece4d0",
+   "skin": "#f0d0b0",
+   "hair": "#6a3a1a",
+   "hairStyle": "long",
+   "face": {}
+  },
+  "marie": {
+   "name": "Marie-Jeanne Vallet",
+   "kind": "dress",
+   "main": "#3a5a7a",
+   "trouser": "#2a2a30",
+   "hat": "coif",
+   "hatCol": "#f0ead8",
+   "skin": "#e8c4a0",
+   "hair": "#2a1a10",
+   "hairStyle": "bun",
+   "face": {}
+  },
+  "king": {
+   "name": "Louis XV",
+   "kind": "robe",
+   "main": "#22346e",
+   "trouser": "#e8e0c8",
+   "skin": "#f0d4b8",
+   "hair": "#e8e4dc",
+   "hairStyle": "long",
+   "face": {}
+  },
+  "antoine": {
+   "name": "François Antoine",
+   "kind": "reefer",
+   "main": "#2a4a2a",
+   "trouser": "#d8ccb0",
+   "hat": "bicorne",
+   "hatCol": "#1a1a1a",
+   "skin": "#e0b898",
+   "hair": "#d8d4cc",
+   "hairStyle": "slick",
+   "face": {
+    "moustache": false
+   }
+  },
+  "soldier1": {
+   "name": "A dragoon",
+   "kind": "reefer",
+   "main": "#7a1a1a",
+   "trouser": "#e8e0c8",
+   "hat": "bicorne",
+   "hatCol": "#141414",
+   "skin": "#e8c0a0",
+   "hair": "#3a2a1a",
+   "hairStyle": "slick",
+   "face": {
+    "moustache": true
+   }
+  },
+  "soldier2": {
+   "name": "A second dragoon",
+   "kind": "reefer",
+   "main": "#7a1a1a",
+   "trouser": "#e8e0c8",
+   "hat": "bicorne",
+   "hatCol": "#141414",
+   "skin": "#c89070",
+   "hair": "#1a1410",
+   "hairStyle": "slick",
+   "face": {
+    "beard": true
+   }
+  },
+  "chastel": {
+   "name": "Jean Chastel",
+   "kind": "jerkin",
+   "main": "#5a3a22",
+   "trouser": "#3a3a30",
+   "hat": "feather",
+   "hatCol": "#2a2018",
+   "skin": "#d8a880",
+   "hair": "#4a4a48",
+   "hairStyle": "tufts",
+   "face": {
+    "beard": true
+   }
+  },
+  "beast": {
+   "name": "The Beast",
+   "kind": "beast",
+   "main": "#8a4424",
+   "hair": "#1e120a"
+  },
+  "wolf": {
+   "name": "A grey wolf",
+   "kind": "wolf",
+   "main": "#7c7a74",
+   "hair": "#3a3a38"
+  }
+ },
+ "sets": {
+  "town": {
+   "era": "medieval"
+  },
+  "manor": {
+   "wall": "#2a3a5a",
+   "portrait": "LOUIS XV"
+  }
+ },
+ "shots": [
+  {
+   "line": "l1",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "jeanne",
+     "spot": "a",
+     "emo": "shock",
+     "action": "run"
+    },
+    {
+     "who": "beast",
+     "spot": "b",
+     "emo": "angry"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "hook_lunge",
+   "mood": "dusk"
+  },
+  {
+   "line": "l1",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "soldier1",
+     "spot": "a",
+     "emo": "angry"
+    },
+    {
+     "who": "soldier2",
+     "spot": "b",
+     "emo": "worried"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "hunters_fire"
+  },
+  {
+   "line": "l1",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "couldn't",
+   "hand": "eyes_trees"
+  },
+  {
+   "line": "l2",
+   "set": "town",
+   "view": "rooftops",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "rooftops",
+   "overlay": {
+    "type": "map",
+    "lat": 44.7,
+    "lon": 3.4,
+    "span": 9,
+    "label": "Gévaudan, France, 1764",
+    "from_word": "Gévaudan"
+   }
+  },
+  {
+   "line": "l3",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "jeanne",
+     "spot": "a",
+     "emo": "calm"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "pasture_wide"
+  },
+  {
+   "line": "l3",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "jeanne",
+     "spot": "a",
+     "emo": "worried"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "alone",
+   "hand": "pasture_watch"
+  },
+  {
+   "line": "l4",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "beast",
+     "spot": "c"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "beast_reveal"
+  },
+  {
+   "line": "l4",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "beast",
+     "spot": "c"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Reddish",
+   "hand": "beast_fur"
+  },
+  {
+   "line": "l4",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "beast",
+     "spot": "c"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "dark",
+   "hand": "beast_stripe"
+  },
+  {
+   "line": "l5",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "marie",
+     "spot": "a",
+     "emo": "angry"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "marie_stand",
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "marie"
+    ],
+    "words": [
+     "Marie-Jeanne"
+    ]
+   }
+  },
+  {
+   "line": "l5",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "marie",
+     "spot": "a",
+     "emo": "angry"
+    },
+    {
+     "who": "beast",
+     "spot": "b"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "drove",
+   "hand": "marie_spear"
+  },
+  {
+   "line": "l5",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "beast",
+     "spot": "b"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "and",
+   "hand": "beast_flees"
+  },
+  {
+   "line": "l6",
+   "set": "manor",
+   "view": "study",
+   "cast": [
+    {
+     "who": "king",
+     "spot": "a",
+     "emo": "angry"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "king_orders"
+  },
+  {
+   "line": "l6",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "soldier1",
+     "spot": "a",
+     "emo": "angry"
+    },
+    {
+     "who": "soldier2",
+     "spot": "b",
+     "emo": "angry"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "soldiers",
+   "hand": "dragoons_ride"
+  },
+  {
+   "line": "l6",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "antoine",
+     "spot": "a",
+     "emo": "proud"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "Then",
+   "hand": "hunters_arrive"
+  },
+  {
+   "line": "l7",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [
+    {
+     "who": "antoine",
+     "spot": "a",
+     "emo": "angry"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "antoine_aim",
+   "overlay": {
+    "type": "calendar",
+    "date": "1765-09-20",
+    "from_word": "1765"
+   }
+  },
+  {
+   "line": "l7",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [
+    {
+     "who": "wolf",
+     "spot": "b"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "shot",
+   "hand": "wolf_falls"
+  },
+  {
+   "line": "l8",
+   "set": "manor",
+   "view": "hall",
+   "cast": [
+    {
+     "who": "king",
+     "spot": "a",
+     "emo": "happy"
+    },
+    {
+     "who": "wolf",
+     "spot": "b"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "wolf_stuffed"
+  },
+  {
+   "line": "l8",
+   "set": "manor",
+   "view": "hall",
+   "cast": [
+    {
+     "who": "antoine",
+     "spot": "a",
+     "emo": "proud"
+    },
+    {
+     "who": "king",
+     "spot": "b",
+     "emo": "happy"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "He",
+   "hand": "antoine_hero",
+   "overlay": {
+    "type": "stamp",
+    "text": "BEAST SLAIN",
+    "y": 0.56,
+    "from_word": "hero"
+   }
+  },
+  {
+   "line": "l9",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "winter_calm",
+   "fx": [
+    "snow"
+   ],
+   "overlay": {
+    "type": "calendar",
+    "from": "1765-09-21",
+    "days": 72,
+    "from_word": "Ten"
+   }
+  },
+  {
+   "line": "l9",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "beast",
+     "spot": "c"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "the",
+   "hand": "beast_returns",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l10",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [
+    {
+     "who": "chastel",
+     "spot": "a",
+     "emo": "calm"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "chastel_walk",
+   "overlay": {
+    "type": "calendar",
+    "date": "1767-06-19",
+    "from_word": "1767"
+   }
+  },
+  {
+   "line": "l10",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [
+    {
+     "who": "chastel",
+     "spot": "a",
+     "emo": "angry"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "named",
+   "hand": "chastel_fire",
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "chastel"
+    ],
+    "words": [
+     "Jean"
+    ],
+    "to_word": "shot"
+   }
+  },
+  {
+   "line": "l10",
+   "set": "town",
+   "view": "forest_path",
+   "cast": [
+    {
+     "who": "beast",
+     "spot": "b"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "another",
+   "hand": "beast_falls"
+  },
+  {
+   "line": "l11",
+   "set": "town",
+   "view": "road_out",
+   "cast": [
+    {
+     "who": "jeanne",
+     "spot": "a",
+     "emo": "happy"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "pasture_peace"
+  },
+  {
+   "line": "l12",
+   "set": "manor",
+   "view": "hall",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "empty_grave"
+  },
+  {
+   "line": "l12",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "from_word": "No",
+   "hand": "theories",
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "label": "Giant wolf",
+      "icon": "animal",
+      "word": "prove"
+     },
+     {
+      "label": "Wolf-dog",
+      "icon": "animal",
+      "word": "what"
+     },
+     {
+      "label": "Hyena?",
+      "icon": "question",
+      "word": "was"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l13",
+   "set": "town",
+   "view": "forest_edge",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "handheld": 0.8
+   },
+   "hand": "eyes_end"
+  }
+ ]
+}
