@@ -75,8 +75,9 @@ export function calendar(t, o, t0, t1) {
   tint('rgba(6,10,16,A)', .45 * scrimK(t, t0, t1));
   const w = SW * .54, h = w * 1.15, cx = SW / 2, y0 = SH * .17 - (1 - u) * SH * .7 - out * SH * .7;
   ox.save(); ox.translate(cx, y0 + h / 2); ox.scale(b, b); ox.rotate(.03); ox.translate(-cx, -(y0 + h / 2));
-  const head = D[D.length - 1]; paper(cx - w / 2, y0, w, h * .22, '#b3261e'); fitTxt(`${head.m} ${head.y}`, cx, y0 + h * .11, w * .1, w * .9, '#f4efe2');
   const n = D.length - 1, flipEnd = t1 - .45, tt = n ? clamp((t - t0 - .15) / Math.max(.3, flipEnd - t0 - .15)) : 1, k = Math.min(n, Math.floor(tt * n + 1e-6)), f = tt * n - k;
+  // the header names the month of the page on top (it was always the last page's month, so October pages read DECEMBER)
+  const head = D[k < n && f > .35 ? k + 1 : k]; paper(cx - w / 2, y0, w, h * .22, '#b3261e'); fitTxt(`${head.m} ${head.y}`, cx, y0 + h * .11, w * .1, w * .9, '#f4efe2');
   const page = (i, yy, rot, a) => { const P2 = D[i]; ox.save(); ox.globalAlpha = a; ox.translate(cx, yy + h * .39); ox.rotate(rot); paper(-w / 2, -h * .39, w, h * .78, '#f4efe2'); txt(String(P2.d), 0, -h * .04, w * .48, P2.sun ? '#b3261e' : INK); txt(P2.wd, 0, h * .27, w * .085, '#6a5a48'); ox.restore(); };
   page(Math.min(n, k + 1), y0 + h * .22, 0, 1);
   if (k < n) page(k, y0 + h * .22 + f * f * SH * .5, f * .6, (1 - f) ** .6);   // the falling page fades out: no pop when it is gone
@@ -140,6 +141,23 @@ ICONS.storm = (x, y, w) => { L5(); ox.fillStyle = '#6a7480'; for (const [dx, dy,
   ox.fillStyle = '#ffd23a'; ox.beginPath(); ox.moveTo(x, y + w * .04); ox.lineTo(x - w * .08, y + w * .2); ox.lineTo(x, y + w * .2); ox.lineTo(x - w * .05, y + w * .34); ox.lineTo(x + w * .1, y + w * .14); ox.lineTo(x + w * .02, y + w * .14); ox.lineTo(x + w * .08, y + w * .04); ox.closePath(); ox.fill(); ox.stroke(); };
 ICONS.devil = (x, y, w) => { L5(); ox.fillStyle = '#b3261e'; ox.beginPath(); ox.arc(x, y + w * .04, w * .2, 0, TAU); ox.fill(); ox.stroke(); for (const s of [-1, 1]) { ox.beginPath(); ox.moveTo(x + s * w * .12, y - w * .1); ox.quadraticCurveTo(x + s * w * .22, y - w * .2, x + s * w * .2, y - w * .32); ox.quadraticCurveTo(x + s * w * .12, y - w * .2, x + s * w * .04, y - w * .14); ox.closePath(); ox.fillStyle = '#efe8d6'; ox.fill(); ox.stroke(); }
   ox.fillStyle = '#ffe06a'; for (const s of [-1, 1]) { ox.beginPath(); ox.ellipse(x + s * w * .08, y, w * .04, w * .025, s * .4, 0, TAU); ox.fill(); } ox.beginPath(); ox.moveTo(x - w * .1, y + w * .1); ox.quadraticCurveTo(x, y + w * .18, x + w * .1, y + w * .1); ox.stroke(); };
+// canids in profile, facing right (wolf, wolf-dog, hyena): one silhouette, its back sloped, ears and tail varied
+function canid(x, y, w, c) {
+  y += w * .06; w *= .82;   // the ear tips stay inside the card's picture box
+  const sl = c.slope || 0, P = (a, b) => [x + a * w, y + b * w];
+  const pts = [[-.46, .04 - (c.tail === 'curl' ? .2 : 0)], [-.3, -.08 + sl], [-.05, -.1 + sl * .5], [.12, -.13], [.2, -.2], [.22, -.27],
+    c.ear === 'round' ? [.24, -.34] : c.ear === 'flop' ? [.2, -.3] : [.26, -.39], c.ear === 'flop' ? [.25, -.18] : [.3, -.27], [.34, -.24],
+    [c.snout || .47, -.17], [(c.snout || .47) + .02, -.13], [.38, -.09], [.26, -.04], [.2, .06], [.21, .3], [.14, .3], [.13, .1], [-.02, .07],
+    [-.17, .1 + sl * .3], [-.18, .3], [-.26, .3], [-.26, .17], [-.31, .07], [-.36, .05], [-.46, .08 - (c.tail === 'curl' ? .2 : 0)]];
+  L5(); ox.fillStyle = c.col; ox.beginPath(); pts.forEach(([a, b], i) => { const [X, Y] = P(a, b); i ? ox.lineTo(X, Y) : ox.moveTo(X, Y); }); ox.closePath(); ox.fill(); ox.stroke();
+  if (c.stripe) { ox.strokeStyle = c.stripe; ox.lineWidth = w * .035; ox.beginPath(); ox.moveTo(...P(-.3, -.06 + sl)); ox.lineTo(...P(-.05, -.08 + sl * .5)); ox.lineTo(...P(.12, -.11)); ox.stroke(); }
+  if (c.spots) { ox.fillStyle = 'rgba(30,20,10,.55)'; for (const [a, b] of [[-.2, -.01], [-.08, .01], [.04, -.03], [-.14, -.06], [.08, .03], [-.25, .02]]) { ox.beginPath(); ox.arc(...P(a, b), w * .022, 0, TAU); ox.fill(); } }
+  if (c.collar) { ox.strokeStyle = '#b3261e'; ox.lineWidth = w * .035; ox.beginPath(); ox.moveTo(...P(.19, -.19)); ox.lineTo(...P(.27, -.05)); ox.stroke(); }
+  ox.fillStyle = '#e0a020'; ox.beginPath(); ox.arc(...P(.33, -.2), w * .025, 0, TAU); ox.fill(); ox.fillStyle = INK; ox.beginPath(); ox.arc(...P((c.snout || .47) + .02, -.15), w * .018, 0, TAU); ox.fill();
+}
+ICONS.wolf = (x, y, w) => canid(x, y, w, { col: '#7a5a3c', stripe: '#2a1a10' });
+ICONS.wolfdog = (x, y, w) => canid(x, y, w, { col: '#8a8478', ear: 'flop', collar: 1, snout: .44 });
+ICONS.hyena = (x, y, w) => canid(x, y, w, { col: '#b09060', slope: .1, ear: 'round', spots: 1, snout: .44 });
 ICONS.animal = (x, y, w) => { L5(); ox.fillStyle = '#5a4a3a'; ox.beginPath(); ox.ellipse(x, y + w * .06, w * .26, w * .14, 0, 0, TAU); ox.fill(); ox.stroke(); ox.beginPath(); ox.arc(x + w * .26, y - w * .06, w * .1, 0, TAU); ox.fill(); ox.stroke();
   for (const dx of [-.16, -.06, .08, .18]) { ox.beginPath(); ox.moveTo(x + dx * w, y + w * .16); ox.lineTo(x + dx * w, y + w * .3); ox.stroke(); } ox.fillStyle = '#ffe06a'; ox.beginPath(); ox.arc(x + w * .29, y - w * .08, 4, 0, TAU); ox.fill(); };
 ICONS.cross = (x, y, w) => { L5(); ox.fillStyle = '#c9a35a'; ox.fillRect(x - w * .04, y - w * .3, w * .08, w * .58); ox.strokeRect(x - w * .04, y - w * .3, w * .08, w * .58); ox.fillRect(x - w * .18, y - w * .16, w * .36, w * .08); ox.strokeRect(x - w * .18, y - w * .16, w * .36, w * .08); };

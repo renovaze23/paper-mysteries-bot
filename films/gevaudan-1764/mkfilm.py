@@ -66,7 +66,7 @@ shot('l10', 'another', T, 'forest_path', [W('beast', spot='b')], hand='beast_fal
 shot('l11', None, T, 'road_out', [W('jeanne', spot='a', emo='happy')], hand='pasture_peace')
 # l12 its remains: never found; the theories
 shot('l12', None, 'manor', 'hall', [], hand='empty_grave')
-shot('l12', 'No', T, 'forest_edge', [], hand='theories', overlay={'type': 'cards', 'items': [{'label': 'Giant wolf', 'icon': 'animal', 'word': 'prove'}, {'label': 'Wolf-dog', 'icon': 'animal', 'word': 'what'}, {'label': 'Hyena?', 'icon': 'question', 'word': 'was'}]})
+shot('l12', 'No', T, 'forest_edge', [], hand='theories', overlay={'type': 'cards', 'items': [{'label': 'Giant wolf', 'icon': 'wolf', 'word': 'prove'}, {'label': 'Wolf-dog', 'icon': 'wolfdog', 'word': 'what'}, {'label': 'Hyena?', 'icon': 'hyena', 'word': 'was'}]})
 # l13 the question: the eyes in the trees again, pushing in: it loops into frame 0
 shot('l13', None, T, 'forest_edge', [], hand='eyes_end')
 film = {'title': 'The Beast the King Couldn\'t Kill 🐺 #shorts', 'script': 'hand.js', 'voice': 'en-US-AndrewMultilingualNeural',

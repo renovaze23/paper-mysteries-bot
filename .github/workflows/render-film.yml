@@ -1,5 +1,6 @@
 # Render a hand-made film (no AI): every 2 s chunk on its own runner at the same time, at full quality.
-# Start it by pushing .github/render-request (one line: the film folder name under films/, e.g. gevaudan-1764),
+# Start it by pushing .github/render-request (one line: the film folder name under films/, e.g. gevaudan-1764, and
+# optionally the chunks to re-render, e.g. "gevaudan-1764 16,22,23": those come back as chunk files in the draft release),
 # or with "Run workflow". The joined picture (no sound: the sound is mixed by hand) goes to a draft release
 # named render-<film>, which only the owner sees; it never shows up in the web app.
 name: Render a hand-made film
@@ -15,17 +16,18 @@ concurrency: { group: render-film, cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { film: '${{ steps.p.outputs.film }}', chunks: '${{ steps.p.outputs.chunks }}', q: '${{ steps.p.outputs.q }}' }
+    outputs: { film: '${{ steps.p.outputs.film }}', chunks: '${{ steps.p.outputs.chunks }}', q: '${{ steps.p.outputs.q }}', total: '${{ steps.p.outputs.total }}', partial: '${{ steps.p.outputs.partial }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
         run: |
-          F="${{ inputs.film }}"; [ -n "$F" ] || F=$(head -1 .github/render-request | tr -d '[:space:]')
+          F="${{ inputs.film }}"; ONLY=""; [ -n "$F" ] || { F=$(head -1 .github/render-request | awk '{print $1}'); ONLY=$(head -1 .github/render-request | awk '{print $2}'); }
           Q="${{ inputs.q }}"; [ -n "$Q" ] || Q=ss=2
           test -f "films/$F/events.json" -a -e "engine/films/$F" || { echo "::error::films/$F/events.json or the engine/films/$F link is missing"; exit 1; }
           N=$(python3 -c "import json,math;d=json.load(open('films/$F/events.json'))['dur'];print(math.ceil(round(d*24)/48))")
           echo "film=$F" >> "$GITHUB_OUTPUT"; echo "q=$Q" >> "$GITHUB_OUTPUT"
-          echo "chunks=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> "$GITHUB_OUTPUT"; echo "$F: $N chunks at $Q"
+          echo "total=$N" >> "$GITHUB_OUTPUT"; echo "partial=$([ -n "$ONLY" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(python3 -c "import json;print(json.dumps([int(i) for i in '$ONLY'.split(',')] if '$ONLY' else list(range($N))))")" >> "$GITHUB_OUTPUT"; echo "$F: $N chunks at $Q, rendering ${ONLY:-all}"
   chunk:
     needs: plan
     runs-on: ubuntu-latest
@@ -45,7 +47,7 @@ jobs:
       - name: Render chunk ${{ matrix.i }}
         run: |
           C=engine/films/$F/out/chunks; mkdir -p $C; rm -f $C/*
-          N=$(python3 -c "import json;print(len(json.loads('${{ needs.plan.outputs.chunks }}')))")
+          N=${{ needs.plan.outputs.total }}
           for k in $(seq 0 $((N-1))); do [ $k = ${{ matrix.i }} ] || touch $C/c_$(printf %03d $k).mp4; done   # the other runners' chunks
           cd engine && (node ../tools/render.mjs "$LIB" . films/$F --workers 1 --q "${{ needs.plan.outputs.q }}" || true)
           cd .. && M=$C/c_$(printf %03d ${{ matrix.i }}).mp4 && test -s $M && mkdir -p part && cp $M part/
@@ -61,8 +63,10 @@ jobs:
       - name: Join and put in a draft release
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          T=render-$F; gh release delete "$T" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
+          if [ "${{ needs.plan.outputs.partial }}" = yes ]; then   # only some chunks: hand them over as they are, to splice into the last render
+            gh release create "$T" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" -t "Render: $F (chunks)" -n "Re-rendered chunks, no sound." parts/c_*.mp4; exit 0; fi
           cd parts && ls c_*.mp4 | sort | sed "s/.*/file '&'/" > list.txt && cat list.txt | wc -l
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../video-$F.mp4 && cd ..
           ffprobe -v error -count_frames -show_entries stream=nb_read_frames,width,height -of compact video-$F.mp4
-          T=render-$F; gh release delete "$T" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
           gh release create "$T" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" -t "Render: $F (picture only)" -n "Hand-made film render, no sound." video-$F.mp4

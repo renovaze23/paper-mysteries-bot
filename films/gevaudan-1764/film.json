@@ -650,17 +650,17 @@
     "items": [
      {
       "label": "Giant wolf",
-      "icon": "animal",
+      "icon": "wolf",
       "word": "prove"
      },
      {
       "label": "Wolf-dog",
-      "icon": "animal",
+      "icon": "wolfdog",
       "word": "what"
      },
      {
       "label": "Hyena?",
-      "icon": "question",
+      "icon": "hyena",
       "word": "was"
      }
     ]
