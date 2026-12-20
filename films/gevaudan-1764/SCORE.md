@@ -1,0 +1,10 @@
+# The Beast of Gévaudan (1764-1767): score
+
+| Part | Points | Notes |
+|---|---|---|
+| Hook (0-2.7 s) | 19/20 | Frame 0 is the payoff: the beast already in mid-leap over the fence at a girl who has just turned. A hit and a growl on frame 0, and the voice from 0.04 s with the strangest fact ("Something was killing people..."). It lands at her feet on "France", and the second half ("the king's best hunters couldn't stop it") cuts to dragoons firing and eyes in the trees. |
+| Retention and pacing | 18/20 | 49.2 s, 41 cuts or big changes, mean shot 1.17 s, longest 3.0 s, none under 0.6 s. Each beat lands on its word: alone, bigger, Reddish, dark, chest, ran, soldiers, hunters, shot, hero, Ten weeks, the killing, named, shot, beast, good, never found, prove, what, was. Ends on a question and loops to frame 0. |
+| Picture and detail | 18/20 | New engine animals: a beast that reads as its own creature (lean body, ruff, spine stripe, slit eyes, a snarl with teeth) and a smaller grey wolf beside it. Dusk, night, snow and court lighting with a key on every face. The calendar reads the right month on every page. Proper wolf, wolf-dog and hyena icons on the theory cards. Minus: paper-cut-out simplicity in the wides; the pile partly overlaps the W of WOLF-DOG (still readable). |
+| Sound and voice | 18/20 | D minor, with a beast motif (D-Eb, low strings and bassoon) and the king's horn call. A harpsichord minuet at Versailles, dead stops under both shots, and D major when it ends. Growls, flintlocks with echoes, paws, the spear, wind, crickets, birds and the stamp are all synthesized. The voice has a small room and breaths. -14.0 LUFS, -2.0 dBTP; every word 8 dB or more over the background. |
+| Story, facts and respect | 18/20 | Checked against Wikipedia (the Beast, François Antoine, Jean Chastel). The death toll and the silver-bullet legend are left out, and no wound or body is shown; the attack stops in mid-air. Minus: only one source family. |
+| **Total** | **91/100** | Picture gate PASS (3 calendar flips waived after a frame-by-frame look), audio gate PASS, detail audit all yes. |
