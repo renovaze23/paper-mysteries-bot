@@ -227,3 +227,5 @@ The craft notes that sit beside `RETENTION.md`, which is about the audience. Eac
 - A window you shoot through needs a hole in the wall (build the wall from pieces around it) and the outside plane well back (z -9), or the "window" is just a lit rectangle.
 - A forced-alignment fragment (an 18 ms "at" merged into "at a") can fail the word-level audio gate on silence. Stretch it to the real onset instead of lowering the effects.
 - A random wing-beat train lands beats on word onsets. Pass the bed its film time so beats that fall on a word's start are played softer.
+- The render can end with a couple of black frames after the end event. Check last.png: a black last frame breaks the loop. Trim in master.sh to the end event's frame.
+- A camera shake at 13 Hz aliases at 24 fps into single-frame jumps that the QA reads as flashes, worst in close shots (a speedometer from 0.3 m). Use a 4-7 Hz rumble for close and interior shots.
