@@ -198,3 +198,12 @@ The craft notes that sit beside `RETENTION.md`, which is about the audience. Eac
   higher (look target +0.4-0.6 m) so heads sit at 55-60%, above the caption band at 74%.
 - **Render on Actions, one 2 s chunk per runner.** A 49 s film at ss=2 took 45 minutes in all (about 6.5 h on 4 local
   CPUs); a fix re-renders only its chunks ("film 16,22,23" in .github/render-request) and is spliced in by stream copy.
+
+## Dyatlov Pass (1959)
+- A glowing object at night (the tent canvas) needs emissive ~1.7 under the night mood, plus an additive halo sprite, or it reads as plain beige in close shots and vanishes in wide ones.
+- A blurred "shadow of someone inside" drawn on a lit canvas read as a brown stain in every framing. A clean prop (the knife) carries the hook better: cut the shadow.
+- The first framing pass of a hand-directed film missed in 12 of 22 shots: too tight, heads behind a calendar or portrait, people at the frame edge. Budget two or three still passes. When an overlay sits in the top half, keep faces between 0.55 and 0.70 of frame height.
+- Three items named one after another ("socks... one shoe... bare feet" in 0.4 s) can't be cut or panned word by word. Lay them out as a vertical column and frame all three together: a column fits 9:16, a row doesn't.
+- A moving box seen edge-on (the avalanche slab) shows its unlit underside as a dark bar. Lead with the powder cloud and reveal the solid only once the cloud covers it.
+- Top-down desk shots: keep the camera a few cm toward the viewer of the target, or lookAt degenerates. Push the subject lower in frame when a stamp overlay lands at y 0.3.
+- Partial re-render of chunks (render-request "film 22,23") turned a weak payoff shot around in ~15 min without re-rendering the film.
