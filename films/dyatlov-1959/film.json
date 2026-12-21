@@ -1,0 +1,762 @@
+{
+ "title": "Nine Hikers Cut Their Tent Open From Inside 😨 #shorts",
+ "script": "hand.js",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "lead": 0,
+ "tail": 0.3,
+ "gaps": {
+  "l2": 0.2,
+  "l5": 0.3,
+  "l9": 0.3,
+  "l12": 0.3,
+  "l13": 0.35
+ },
+ "luma_min": 36,
+ "cast": {
+  "igor": {
+   "name": "Igor Dyatlov",
+   "kind": "anorak",
+   "main": "#2e4a6a",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "ushanka",
+   "hatCol": "#4a3626",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#3a2a1a",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {},
+   "hatCloth": "#22262e"
+  },
+  "zina": {
+   "name": "Zina Kolmogorova",
+   "kind": "sweater",
+   "main": "#8a2a2a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "knit",
+   "hatCol": "#c8a03a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#ecd2b4",
+   "hair": "#4a2a16",
+   "hairStyle": "bob",
+   "glove": "#5a3a2a",
+   "face": {
+    "lashes": true
+   },
+   "accent2": "#2a3a6a"
+  },
+  "lyuda": {
+   "name": "Lyuda Dubinina",
+   "kind": "anorak",
+   "main": "#3a5a3a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "knit",
+   "hatCol": "#8a2a3a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#ecd2b4",
+   "hair": "#6a4426",
+   "hairStyle": "bob",
+   "glove": "#5a3a2a",
+   "face": {
+    "lashes": true
+   }
+  },
+  "yudin": {
+   "name": "Yuri Yudin",
+   "kind": "anorak",
+   "main": "#5a4a3a",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "ushanka",
+   "hatCol": "#6a5440",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#2a1e14",
+   "hairStyle": "fringe",
+   "glove": "#5a3a2a",
+   "face": {}
+  },
+  "georgy": {
+   "name": "Georgy",
+   "kind": "anorak",
+   "main": "#4a4a52",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "knit",
+   "hatCol": "#2a4a7a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#1e1610",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {}
+  },
+  "rustem": {
+   "name": "Rustem",
+   "kind": "anorak",
+   "main": "#6a5a2a",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "ushanka",
+   "hatCol": "#3a2a1e",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#2a1a10",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {
+    "moustache": false
+   }
+  },
+  "nikolai": {
+   "name": "Nikolai",
+   "kind": "sweater",
+   "main": "#2a3a4a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "knit",
+   "hatCol": "#7a1a1a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#5a3a1e",
+   "hairStyle": "fringe",
+   "glove": "#5a3a2a",
+   "face": {},
+   "accent2": "#7a1a1a"
+  },
+  "semyon": {
+   "name": "Semyon",
+   "kind": "anorak",
+   "main": "#3a3a2a",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "ushanka",
+   "hatCol": "#2a2a2a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#2a2420",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {
+    "moustache": true
+   }
+  },
+  "sasha": {
+   "name": "Alexander",
+   "kind": "sweater",
+   "main": "#4a2a3a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "knit",
+   "hatCol": "#3a5a3a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#3a2814",
+   "hairStyle": "fringe",
+   "glove": "#5a3a2a",
+   "face": {},
+   "accent2": "#3a5a3a"
+  },
+  "yurid": {
+   "name": "Yuri D.",
+   "kind": "anorak",
+   "main": "#2a4a4a",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "knit",
+   "hatCol": "#6a4a1a",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#1a1410",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {}
+  },
+  "searcher": {
+   "name": "Mikhail Sharavin",
+   "kind": "anorak",
+   "main": "#1e2a3a",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "ushanka",
+   "hatCol": "#2a2018",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#3a2a1a",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {}
+  },
+  "searcher2": {
+   "name": "A searcher",
+   "kind": "anorak",
+   "main": "#3a3226",
+   "accent": "#d8d0bc",
+   "trouser": "#2a2e38",
+   "hat": "ushanka",
+   "hatCol": "#5a4632",
+   "leg": "ski",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#2a2018",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {
+    "moustache": true
+   }
+  },
+  "igor_n": {
+   "name": "Igor Dyatlov",
+   "kind": "sweater",
+   "main": "#3a4a5a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": null,
+   "hatCol": "#4a3626",
+   "leg": "sock",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#3a2a1a",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {},
+   "hatCloth": "#22262e",
+   "accent2": "#7a1a1a"
+  },
+  "georgy_n": {
+   "name": "Georgy",
+   "kind": "sweater",
+   "main": "#cfc6b0",
+   "accent": "#c6bca4",
+   "trouser": "#c2b89e",
+   "hat": null,
+   "hatCol": "#2a4a7a",
+   "leg": "sock",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#1e1610",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {},
+   "accent2": "#c6bca4"
+  },
+  "zina_n": {
+   "name": "Zina Kolmogorova",
+   "kind": "sweater",
+   "main": "#8a2a2a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": null,
+   "hatCol": "#c8a03a",
+   "leg": "sock",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#ecd2b4",
+   "hair": "#4a2a16",
+   "hairStyle": "bob",
+   "glove": "#5a3a2a",
+   "face": {
+    "lashes": true
+   },
+   "accent2": "#2a3a6a"
+  },
+  "nikolai_n": {
+   "name": "Nikolai",
+   "kind": "sweater",
+   "main": "#2a3a4a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": null,
+   "hatCol": "#7a1a1a",
+   "leg": "sock",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#5a3a1e",
+   "hairStyle": "fringe",
+   "glove": "#5a3a2a",
+   "face": {},
+   "accent2": "#7a1a1a"
+  },
+  "sasha_n": {
+   "name": "Alexander",
+   "kind": "sweater",
+   "main": "#4a2a3a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": null,
+   "hatCol": "#3a5a3a",
+   "leg": "sock",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#3a2814",
+   "hairStyle": "fringe",
+   "glove": "#5a3a2a",
+   "face": {},
+   "accent2": "#3a5a3a"
+  },
+  "yurid_n": {
+   "name": "Yuri D.",
+   "kind": "sweater",
+   "main": "#cfc6b0",
+   "accent": "#c6bca4",
+   "trouser": "#c2b89e",
+   "hat": null,
+   "hatCol": "#6a4a1a",
+   "leg": "sock",
+   "shoe": "#4a2e1e",
+   "sock": "#d8cdb6",
+   "skin": "#e6cfb2",
+   "hair": "#1a1410",
+   "hairStyle": "slick",
+   "glove": "#5a3a2a",
+   "face": {},
+   "accent2": "#c6bca4"
+  }
+ },
+ "sets": {
+  "ural_pass": {}
+ },
+ "shots": [
+  {
+   "line": "l1",
+   "set": "ural_pass",
+   "view": "tent_night",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "hook_slash",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "ural_pass",
+   "view": "tent_night",
+   "cast": [
+    {
+     "who": "igor_n"
+    },
+    {
+     "who": "zina_n"
+    },
+    {
+     "who": "georgy_n"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "and",
+   "hand": "burst_out",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l1",
+   "set": "ural_pass",
+   "view": "tent_night",
+   "cast": [
+    {
+     "who": "nikolai_n"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "socks",
+   "hand": "sock_feet",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l2",
+   "set": "ural_pass",
+   "view": "slope_night",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "range_dusk",
+   "overlay": {
+    "type": "map",
+    "lat": 61.75,
+    "lon": 59.46,
+    "span": 40,
+    "label": "Northern Urals, USSR, 1959",
+    "from_word": "Ural"
+   }
+  },
+  {
+   "line": "l3",
+   "set": "ural_pass",
+   "view": "ravine",
+   "cast": [
+    {
+     "who": "igor"
+    },
+    {
+     "who": "zina"
+    },
+    {
+     "who": "georgy"
+    },
+    {
+     "who": "lyuda"
+    },
+    {
+     "who": "yudin"
+    },
+    {
+     "who": "rustem"
+    },
+    {
+     "who": "nikolai"
+    },
+    {
+     "who": "semyon"
+    },
+    {
+     "who": "sasha"
+    },
+    {
+     "who": "yurid"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "ski_trek"
+  },
+  {
+   "line": "l3",
+   "set": "ural_pass",
+   "view": "ravine",
+   "cast": [
+    {
+     "who": "yudin",
+     "emo": "sad"
+    },
+    {
+     "who": "igor",
+     "emo": "happy"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "One",
+   "hand": "yudin_back",
+   "overlay": {
+    "type": "portraits",
+    "who": [
+     "yudin"
+    ],
+    "words": [
+     "One"
+    ],
+    "to_word": "back"
+   }
+  },
+  {
+   "line": "l4",
+   "set": "ural_pass",
+   "view": "tent_found",
+   "cast": [
+    {
+     "who": "igor",
+     "emo": "happy"
+    },
+    {
+     "who": "rustem"
+    },
+    {
+     "who": "zina",
+     "emo": "happy"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "camp_pitch"
+  },
+  {
+   "line": "l4",
+   "set": "ural_pass",
+   "view": "slope_night",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "Dead",
+   "hand": "dead_mountain",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l5",
+   "set": "ural_pass",
+   "view": "tent_found",
+   "cast": [
+    {
+     "who": "searcher",
+     "emo": "shock"
+    },
+    {
+     "who": "searcher2",
+     "emo": "scared"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "search_find",
+   "overlay": {
+    "type": "calendar",
+    "date": "1959-02-26",
+    "from_word": "Weeks"
+   }
+  },
+  {
+   "line": "l5",
+   "set": "ural_pass",
+   "view": "tent_found",
+   "cast": [
+    {
+     "who": "searcher",
+     "emo": "shock"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "slashed",
+   "hand": "slits_close"
+  },
+  {
+   "line": "l6",
+   "set": "ural_pass",
+   "view": "prints",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "prints_down"
+  },
+  {
+   "line": "l6",
+   "set": "ural_pass",
+   "view": "prints",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "Socks",
+   "hand": "prints_three"
+  },
+  {
+   "line": "l7",
+   "set": "ural_pass",
+   "view": "pine",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "pine_day"
+  },
+  {
+   "line": "l7",
+   "set": "ural_pass",
+   "view": "forest_edge",
+   "cast": [
+    {
+     "who": "georgy_n",
+     "emo": "scared"
+    },
+    {
+     "who": "yurid_n",
+     "emo": "sad"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "two",
+   "hand": "fire_night",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l8",
+   "set": "ural_pass",
+   "view": "slope_night",
+   "cast": [
+    {
+     "who": "igor_n"
+    },
+    {
+     "who": "zina_n"
+    },
+    {
+     "who": "rustem"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "climb_back",
+   "fx": [
+    "snow"
+   ]
+  },
+  {
+   "line": "l9",
+   "set": "ural_pass",
+   "view": "ravine",
+   "cast": [
+    {
+     "who": "searcher"
+    },
+    {
+     "who": "searcher2"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "ravine_may",
+   "overlay": {
+    "type": "calendar",
+    "date": "1959-05-04",
+    "from_word": "May"
+   }
+  },
+  {
+   "line": "l9",
+   "set": "ural_pass",
+   "view": "office",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "with",
+   "hand": "autopsy"
+  },
+  {
+   "line": "l10",
+   "set": "ural_pass",
+   "view": "office",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "geiger"
+  },
+  {
+   "line": "l11",
+   "set": "ural_pass",
+   "view": "office",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "verdict",
+   "overlay": {
+    "type": "stamp",
+    "text": "CASE CLOSED",
+    "y": 0.3,
+    "from_word": "force"
+   }
+  },
+  {
+   "line": "l11",
+   "set": "ural_pass",
+   "view": "slope_night",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "from_word": "In",
+   "hand": "avalanche",
+   "mood": "grey"
+  },
+  {
+   "line": "l12",
+   "set": "ural_pass",
+   "view": "slope_wide",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "theories",
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "label": "Avalanche?",
+      "icon": "avalanche",
+      "word": "many"
+     },
+     {
+      "label": "Freak wind",
+      "icon": "storm",
+      "word": "don't"
+     },
+     {
+      "label": "Infrasound",
+      "icon": "wave",
+      "word": "believe"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l13",
+   "set": "ural_pass",
+   "view": "tent_night",
+   "cast": [],
+   "camera": {
+    "move": "static"
+   },
+   "hand": "loop_tent",
+   "fx": [
+    "snow"
+   ]
+  }
+ ]
+}

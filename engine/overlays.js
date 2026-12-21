@@ -158,6 +158,9 @@ function canid(x, y, w, c) {
 ICONS.wolf = (x, y, w) => canid(x, y, w, { col: '#7a5a3c', stripe: '#2a1a10' });
 ICONS.wolfdog = (x, y, w) => canid(x, y, w, { col: '#8a8478', ear: 'flop', collar: 1, snout: .44 });
 ICONS.hyena = (x, y, w) => canid(x, y, w, { col: '#b09060', slope: .1, ear: 'round', spots: 1, snout: .44 });
+ICONS.avalanche = (x, y, w) => { L5(); ox.fillStyle = '#8a96a8'; ox.beginPath(); ox.moveTo(x - w * .44, y + w * .3); ox.lineTo(x - w * .05, y - w * .36); ox.lineTo(x + w * .44, y + w * .3); ox.closePath(); ox.fill(); ox.stroke();
+  ox.fillStyle = '#f4f6fa'; ox.beginPath(); ox.moveTo(x - w * .05, y - w * .36); ox.lineTo(x - w * .2, y - w * .1); ox.lineTo(x - w * .02, y - w * .16); ox.lineTo(x + w * .14, y - w * .06); ox.closePath(); ox.fill(); ox.stroke();
+  ox.fillStyle = '#ffffff'; for (const [a, b, r] of [[-.22, .12, .1], [-.08, .2, .12], [.08, .14, .09], [-.3, .24, .08]]) { ox.beginPath(); ox.arc(x + a * w, y + b * w, r * w, 0, TAU); ox.fill(); ox.stroke(); } };
 ICONS.animal = (x, y, w) => { L5(); ox.fillStyle = '#5a4a3a'; ox.beginPath(); ox.ellipse(x, y + w * .06, w * .26, w * .14, 0, 0, TAU); ox.fill(); ox.stroke(); ox.beginPath(); ox.arc(x + w * .26, y - w * .06, w * .1, 0, TAU); ox.fill(); ox.stroke();
   for (const dx of [-.16, -.06, .08, .18]) { ox.beginPath(); ox.moveTo(x + dx * w, y + w * .16); ox.lineTo(x + dx * w, y + w * .3); ox.stroke(); } ox.fillStyle = '#ffe06a'; ox.beginPath(); ox.arc(x + w * .29, y - w * .08, 4, 0, TAU); ox.fill(); };
 ICONS.cross = (x, y, w) => { L5(); ox.fillStyle = '#c9a35a'; ox.fillRect(x - w * .04, y - w * .3, w * .08, w * .58); ox.strokeRect(x - w * .04, y - w * .3, w * .08, w * .58); ox.fillRect(x - w * .18, y - w * .16, w * .36, w * .08); ox.strokeRect(x - w * .18, y - w * .16, w * .36, w * .08); };

@@ -185,6 +185,38 @@ export function drawBody(x, who) {
       for (const by of [222, 290, 358, 426]) for (const bx of [184, 270]) { x.beginPath(); x.arc(bx, by, 9, 0, TAU); x.fillStyle = '#d9b04a'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = INK; x.stroke(); x.fillStyle = 'rgba(255,255,230,.6)'; x.beginPath(); x.arc(bx - 3, by - 3, 3, 0, TAU); x.fill(); }
       for (const px2 of [116, 262]) card(x, cutPoly([[px2, 400], [px2 + 46, 398], [px2 + 46, 412], [px2, 414]], sd + px2, 1, .6), shade(main, .7), { lw: 2.5 });
     }
+  } else if (who.kind === 'anorak' || who.kind === 'sweater') {
+    // 1950s Soviet ski tourists: a pull-over canvas ski anorak (hood bunched at the collar, a laced neck, a kangaroo pocket,
+    // a drawstring hem) or a thick hand-knitted sweater (roll neck, cable ribs, a patterned band across the chest), over ski trousers
+    const tr = cutPoly([[112, 430], [308, 430], [318, 604], [222, 604], [210, 486], [198, 604], [102, 604]], sd + 8, 5, 2);
+    card(x, tr, who.trouser || '#2e3440', { lw: 5 });
+    x.save(); path(x, tr); x.clip(); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(262, 420, 80, 200); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; for (const fx of [150, 270]) fold([fx, 460, fx + 4, 530, fx - 2, 600]); x.restore();
+    if (who.kind === 'anorak') {
+      const hood = cutPoly([[120, 40], [300, 40], [312, 96], [270, 120], [150, 120], [108, 96]], sd + 9, 4, 3); card(x, hood, shade(main, .82), { lw: 4.5 });
+      const jk = cutPoly([[112, 70], [308, 70], [334, 280], [348, 488], [72, 488], [86, 280]], sd + 1, 7, 3.2);
+      card(x, jk, main, { lw: 5 });
+      x.save(); path(x, jk); x.clip(); x.strokeStyle = 'rgba(0,0,0,.26)'; x.lineWidth = 3.5;
+      for (const fx of [104, 150, 270, 318]) fold([fx, 150, fx + (fx < 210 ? 8 : -8), 320, fx - (fx < 210 ? 4 : -4), 486]);
+      fold([130, 250, 210, 272, 292, 250]); x.fillStyle = 'rgba(255,255,240,.14)'; x.beginPath(); x.ellipse(150, 190, 26, 110, .08, 0, TAU); x.fill(); x.restore(); sideShade(jk);
+      const pk = cutPoly([[138, 320], [282, 320], [292, 420], [128, 420]], sd + 4, 3, 1.5); card(x, pk, shade(main, .9), { lw: 3.5 });
+      stitch(x, [[140, 330], [280, 330]], 'rgba(255,240,210,.45)'); x.beginPath(); x.moveTo(210, 322); x.lineTo(210, 418); x.lineWidth = 3; x.strokeStyle = INK; x.stroke();
+      x.beginPath(); x.moveTo(210, 72); x.lineTo(210, 210); x.lineWidth = 4; x.strokeStyle = INK; x.stroke();
+      x.strokeStyle = who.accent || '#d8d0bc'; x.lineWidth = 3; for (let k = 0; k < 5; k++) { const yy = 92 + k * 24; x.beginPath(); x.moveTo(198, yy); x.lineTo(222, yy + 12); x.moveTo(222, yy); x.lineTo(198, yy + 12); x.stroke(); }
+      card(x, cutPoly([[76, 470], [344, 470], [348, 494], [72, 494]], sd + 6, 5, 1.2), shade(main, .72), { lw: 3.5 });
+      x.strokeStyle = who.accent || '#d8d0bc'; x.lineWidth = 3; for (const tx of [178, 242]) { x.beginPath(); x.moveTo(tx, 494); x.lineTo(tx + (tx < 210 ? -6 : 6), 532); x.stroke(); card(x, cutEllipse(tx + (tx < 210 ? -6 : 6), 538, 8, 10, sd + tx, 8, .05), '#2a2622', { lw: 2.5 }); }
+    } else {
+      const jk = cutPoly([[118, 66], [302, 66], [324, 280], [330, 470], [90, 470], [96, 280]], sd + 1, 7, 3);
+      card(x, jk, main, { lw: 5 });
+      x.save(); path(x, jk); x.clip(); x.strokeStyle = 'rgba(0,0,0,.16)'; x.lineWidth = 4;
+      for (let fx = 106; fx < 330; fx += 22) { x.beginPath(); for (let yy = 70; yy < 470; yy += 18) { x.moveTo(fx - 5, yy); x.lineTo(fx, yy + 9); x.lineTo(fx + 5, yy); } x.stroke(); }
+      const band = who.accent || '#efe8d6'; x.fillStyle = band; x.fillRect(80, 150, 260, 74); x.fillStyle = who.accent2 || shade(main, .6);
+      for (let k = 0; k < 11; k++) { const cx2 = 100 + k * 24; x.beginPath(); x.moveTo(cx2, 160); x.lineTo(cx2 + 11, 187); x.lineTo(cx2, 214); x.lineTo(cx2 - 11, 187); x.closePath(); x.fill(); }
+      x.fillRect(80, 150, 260, 6); x.fillRect(80, 218, 260, 6); x.restore(); sideShade(jk);
+      const rn = cutPoly([[148, 34], [272, 34], [266, 84], [154, 84]], sd + 3, 3, 1.5); card(x, rn, shade(main, .9), { lw: 4 });
+      x.save(); path(x, rn); x.clip(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; for (let k = 0; k < 14; k++) { x.beginPath(); x.moveTo(150 + k * 9, 34); x.lineTo(152 + k * 9, 84); x.stroke(); } x.restore();
+      const hb = cutPoly([[88, 444], [332, 444], [334, 482], [86, 482]], sd + 6, 5, 1.2); card(x, hb, shade(main, .85), { lw: 4 });
+      x.save(); path(x, hb); x.clip(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; for (let k = 0; k < 30; k++) { x.beginPath(); x.moveTo(90 + k * 8.2, 444); x.lineTo(90 + k * 8.2, 482); x.stroke(); } x.restore();
+    }
   } else if (who.kind === 'gown') {
     // an 1870s day dress: fitted bodice buttoned down the front, white lace collar, a full skirt to the floor with a ruffle, an apron (pinafore) for a child
     const sk = cutPoly([[126, 300], [294, 300], [348, 560], [384, 690], [36, 690], [72, 560]], sd + 1, 6, 3);
@@ -252,6 +284,19 @@ export function drawBody(x, who) {
 export function drawLeg(x, side, who) {
   const W = 130, H = 180; begin(x, W, H);
   const sd = (who.seed || 3) * 7 + side, hose = who.hose || '#7a6a58', shoe = who.shoe || '#2e241c';
+  if (who.leg === 'ski' || who.leg === 'sock') {
+    // ski trousers tucked into a thick wool sock; 'ski': a laced leather ski boot over it; 'sock': the sock alone (no boot)
+    const lg = cutPoly([[38, 0], [92, 0], [92, 96], [38, 96]], sd, 3, 1.4); card(x, lg, who.trouser || '#2e3440', { lw: 3.5 });
+    x.save(); path(x, lg); x.clip(); x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(side ? 72 : 38, 0, 22, 100); x.restore();
+    const sk = cutPoly([[36, 88], [94, 88], [96, 140], [120, 150], [122, 172], [22, 172], [30, 146]], sd + 3, 4, 1.6); const sc = who.sock || '#d8cdb6';
+    card(x, sk, sc, { lw: 3.5 }); x.save(); path(x, sk); x.clip(); x.strokeStyle = 'rgba(0,0,0,.22)'; x.lineWidth = 2.5; for (let k = 0; k < 9; k++) { x.beginPath(); x.moveTo(40 + k * 7, 88); x.lineTo(40 + k * 7, 130); x.stroke(); } x.fillStyle = who.sockBand || '#8a2a22'; x.fillRect(30, 92, 70, 9); x.restore();
+    if (who.leg === 'ski') {
+      const bt = cutPoly([[34, 116], [96, 116], [100, 140], [122, 150], [122, 172], [20, 172], [28, 140]], sd + 5, 3, 1.2); card(x, bt, who.shoe || '#4a2e1e', { lw: 4 });
+      x.strokeStyle = '#e8dcc0'; x.lineWidth = 2.5; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(52, 124 + k * 9); x.lineTo(84, 128 + k * 9); x.stroke(); }
+      card(x, cutPoly([[18, 166], [124, 166], [124, 178], [18, 178]], sd + 9, 4, .8), '#120e0a', { lw: 2.5, rim: false });
+    }
+    grain(x, W, H); return { W, H, ax: 64, ay: 6 };
+  }
   if (who.leg === 'boot' || who.leg === 'trouser' || who.leg === 'stocking') { drawLeg20(x, side, who, sd, W, H); grain(x, W, H); return { W, H, ax: 64, ay: 6 }; }
   const lg = cutPoly([[44, 0], [86, 0], [84, 140], [46, 140]], sd, 3, 1.4);
   card(x, lg, hose, { lw: 3 });
@@ -328,6 +373,7 @@ export function drawArm(x, side, who) {
   if (robe) card(x, cutPoly([[24, 296], [140, 296], [142, 340], [22, 340]], sd + 1, 4, 3), who.cuff || '#6b4a32', { lw: 4 });
   else if (dress) { card(x, cutPoly([[38, 300], [122, 300], [130, 352], [30, 352]], sd + 1, 4, 3), LINEN, { lw: 3.5 }); x.strokeStyle = 'rgba(150,130,100,.5)'; x.lineWidth = 1.6; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(40 + i * 12, 304); x.lineTo(36 + i * 13, 350); x.stroke(); } }
   else if (who.kind === 'jockey') { x.save(); path(x, sl); x.clip(); if (who.sleeveHoops) { x.fillStyle = who.accent; for (let y = 60; y < 330; y += 76) x.fillRect(0, y, W, 38); } x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(44, 18, 14, 320); x.restore(); path(x, sl); x.lineWidth = 5; x.strokeStyle = INK; x.stroke(); card(x, cutPoly([[42, 316], [118, 316], [116, 342], [44, 342]], sd + 1, 3, 1.5), who.cuff || who.accent || LINEN, { lw: 3.5 }); }
+  else if (who.kind === 'anorak' || who.kind === 'sweater') { const cf = cutPoly([[40, 300], [120, 300], [118, 352], [42, 352]], sd + 1, 3, 1.2); card(x, cf, shade(main, .8), { lw: 4 }); x.save(); path(x, cf); x.clip(); x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = 3; for (let k = 0; k < 10; k++) { x.beginPath(); x.moveTo(44 + k * 8, 300); x.lineTo(44 + k * 8, 352); x.stroke(); } x.restore(); }
   else { card(x, cutPoly([[36, 290], [124, 290], [122, 338], [38, 338]], sd + 1, 3, 2), who.dark || shade(main, .75), { lw: 4 }); card(x, cutPoly([[46, 334], [116, 334], [114, 350], [48, 350]], sd + 3, 3, 1.5), LINEN, { lw: 2.5 }); }
   }
   // hand (back of a loose fist, thumb on the body side)
@@ -480,6 +526,14 @@ export function drawHat(x, who) {
     x.save(); path(x, bc); x.clip(); x.fillStyle = 'rgba(255,255,255,.09)'; x.beginPath(); x.ellipse(220, 140, 120, 30, -.35, 0, TAU); x.fill(); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(430, 60, 170, 220); felt(x, W, H, sd); x.restore();
     x.strokeStyle = who.band || '#c9a24a'; x.lineWidth = 7; x.beginPath(); x.moveTo(34, 256); x.quadraticCurveTo(300, 210, 566, 256); x.stroke();
     card(x, cutEllipse(300, 176, 40, 40, sd + 4, 16, .05), '#1f3f8f', { lw: 3.5 }); card(x, cutEllipse(300, 176, 27, 27, sd + 5, 14, .05), '#f2ede2', { lw: 2.5 }); card(x, cutEllipse(300, 176, 14, 14, sd + 6, 12, .05), '#b8262b', { lw: 2 });
+  } else if (who.hat === 'ushanka') {
+    // a Soviet fur hat: a cloth crown, a deep fur band turned up all round, the ear flaps down and tied under the chin (or up)
+    const fur = who.hatCol || '#5a4632', cl = who.hatCloth || '#2e2a26';
+    const dm = []; for (let i = 0; i <= 22; i++) { const a = Math.PI + i / 22 * Math.PI; dm.push([300 + Math.cos(a) * 190, 214 + Math.sin(a) * 140]); }
+    card(x, cutPoly(dm, sd + 1, 2, 2), cl, { lw: 5 });
+    const furry = (poly, s2) => { const P2 = cutPoly(poly, s2, 6, 5); card(x, P2, fur, { lw: 4.5 }); x.save(); path(x, P2); x.clip(); const R = mulberry(s2); for (let k = 0; k < 260; k++) { x.strokeStyle = R() < .5 ? 'rgba(255,240,210,.22)' : 'rgba(0,0,0,.3)'; x.lineWidth = 2 + R() * 2; const px = 40 + R() * 520, py = R() * 300; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (R() - .5) * 8, py + 8 + R() * 10); x.stroke(); } x.restore(); };
+    furry([[96, 150], [504, 150], [516, 252], [84, 252]], sd + 2);
+    if (who.flaps !== 'up') for (const s2 of [-1, 1]) furry([[300 + s2 * 160, 220], [300 + s2 * 222, 220], [300 + s2 * 214, 296], [300 + s2 * 170, 298]], sd + 4 + s2);
   } else if (who.hat === 'knit') {
     // a sailor's knitted wool cap, rolled at the brim
     const col = who.hatCol || '#8a2a22';
