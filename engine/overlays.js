@@ -161,6 +161,18 @@ ICONS.hyena = (x, y, w) => canid(x, y, w, { col: '#b09060', slope: .1, ear: 'rou
 ICONS.avalanche = (x, y, w) => { L5(); ox.fillStyle = '#8a96a8'; ox.beginPath(); ox.moveTo(x - w * .44, y + w * .3); ox.lineTo(x - w * .05, y - w * .36); ox.lineTo(x + w * .44, y + w * .3); ox.closePath(); ox.fill(); ox.stroke();
   ox.fillStyle = '#f4f6fa'; ox.beginPath(); ox.moveTo(x - w * .05, y - w * .36); ox.lineTo(x - w * .2, y - w * .1); ox.lineTo(x - w * .02, y - w * .16); ox.lineTo(x + w * .14, y - w * .06); ox.closePath(); ox.fill(); ox.stroke();
   ox.fillStyle = '#ffffff'; for (const [a, b, r] of [[-.22, .12, .1], [-.08, .2, .12], [.08, .14, .09], [-.3, .24, .08]]) { ox.beginPath(); ox.arc(x + a * w, y + b * w, r * w, 0, TAU); ox.fill(); ox.stroke(); } };
+ICONS.crane = (x, y, w) => { L5(); ox.fillStyle = '#9a9894';
+  ox.beginPath(); ox.moveTo(x - w * .26, y + w * .02); ox.quadraticCurveTo(x - w * .1, y - w * .12, x + w * .14, y - w * .06); ox.quadraticCurveTo(x + w * .3, y, x + w * .34, y + w * .1); ox.quadraticCurveTo(x + w * .1, y + w * .14, x - w * .26, y + w * .02); ox.closePath(); ox.fill(); ox.stroke();
+  ox.beginPath(); ox.moveTo(x - w * .2, y); ox.quadraticCurveTo(x - w * .26, y - w * .2, x - w * .2, y - w * .32); ox.stroke();
+  ox.fillStyle = '#9a9894'; ox.beginPath(); ox.arc(x - w * .19, y - w * .34, w * .05, 0, TAU); ox.fill(); ox.stroke(); ox.fillStyle = '#c42a1a'; ox.beginPath(); ox.arc(x - w * .19, y - w * .37, w * .03, 0, TAU); ox.fill();
+  ox.beginPath(); ox.moveTo(x - w * .23, y - w * .34); ox.lineTo(x - w * .36, y - w * .3); ox.stroke();
+  for (const lx of [-.02, .06]) { ox.beginPath(); ox.moveTo(x + lx * w, y + w * .1); ox.lineTo(x + (lx - .02) * w, y + w * .34); ox.stroke(); } };
+ICONS.owl = (x, y, w) => { L5(); ox.fillStyle = '#8a6a4a'; ox.beginPath(); ox.ellipse(x, y + w * .04, w * .2, w * .27, 0, 0, TAU); ox.fill(); ox.stroke();
+  ox.fillStyle = '#c8b090'; ox.beginPath(); ox.ellipse(x, y + w * .1, w * .12, w * .16, 0, 0, TAU); ox.fill();
+  ox.strokeStyle = 'rgba(90,60,30,.8)'; ox.lineWidth = 3; for (let k = 0; k < 4; k++) { ox.beginPath(); ox.moveTo(x - w * .08, y + w * (.02 + k * .06)); ox.lineTo(x + w * .08, y + w * (.02 + k * .06)); ox.stroke(); } L5();
+  for (const s of [-1, 1]) { ox.fillStyle = '#e8dcc0'; ox.beginPath(); ox.arc(x + s * w * .085, y - w * .1, w * .075, 0, TAU); ox.fill(); ox.stroke(); ox.fillStyle = INK; ox.beginPath(); ox.arc(x + s * w * .085, y - w * .1, w * .035, 0, TAU); ox.fill(); }
+  ox.fillStyle = '#e8b030'; ox.beginPath(); ox.moveTo(x - w * .025, y - w * .05); ox.lineTo(x + w * .025, y - w * .05); ox.lineTo(x, y); ox.closePath(); ox.fill();
+  ox.fillStyle = '#5a3a1e'; ox.fillRect(x - w * .3, y + w * .3, w * .6, w * .05); };
 ICONS.animal = (x, y, w) => { L5(); ox.fillStyle = '#5a4a3a'; ox.beginPath(); ox.ellipse(x, y + w * .06, w * .26, w * .14, 0, 0, TAU); ox.fill(); ox.stroke(); ox.beginPath(); ox.arc(x + w * .26, y - w * .06, w * .1, 0, TAU); ox.fill(); ox.stroke();
   for (const dx of [-.16, -.06, .08, .18]) { ox.beginPath(); ox.moveTo(x + dx * w, y + w * .16); ox.lineTo(x + dx * w, y + w * .3); ox.stroke(); } ox.fillStyle = '#ffe06a'; ox.beginPath(); ox.arc(x + w * .29, y - w * .08, 4, 0, TAU); ox.fill(); };
 ICONS.cross = (x, y, w) => { L5(); ox.fillStyle = '#c9a35a'; ox.fillRect(x - w * .04, y - w * .3, w * .08, w * .58); ox.strokeRect(x - w * .04, y - w * .3, w * .08, w * .58); ox.fillRect(x - w * .18, y - w * .16, w * .36, w * .08); ox.strokeRect(x - w * .18, y - w * .16, w * .36, w * .08); };

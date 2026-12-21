@@ -1,0 +1,561 @@
+{
+ "title": "A Creature Chased Their Car at 100 MPH 😨 #shorts",
+ "script": "hand.js",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "look": "real",
+ "lead": 0,
+ "tail": 0.3,
+ "gaps": {
+  "l2": 0.2,
+  "l6": 0.15,
+  "l8": 0.25,
+  "l9": 0.3,
+  "l10": 0.3,
+  "l11": 0.45,
+  "l12": 0.3,
+  "l13": 0.35
+ },
+ "luma_min": 34,
+ "keywords": [
+  "Mothman",
+  "red",
+  "hundred",
+  "Silver",
+  "Bridge",
+  "Forty-six",
+  "cracked",
+  "warning",
+  "crane",
+  "owl",
+  "dark"
+ ],
+ "cast": {
+  "roger": {
+   "name": "Roger",
+   "kind": "anorak",
+   "main": "#7a2a22",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#2a1c12",
+   "hairStyle": "slick",
+   "shoe": "#2a1e16",
+   "face": {},
+   "accent2": "#d8d0bc"
+  },
+  "linda": {
+   "name": "Linda",
+   "kind": "sweater",
+   "main": "#c88a3a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "none",
+   "skin": "#efd2b4",
+   "hair": "#4a2a16",
+   "hairStyle": "bob",
+   "shoe": "#2a1e16",
+   "face": {
+    "lashes": true
+   },
+   "accent2": "#8a2a22"
+  },
+  "steve": {
+   "name": "Steve",
+   "kind": "sweater",
+   "main": "#2a3a5a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#3a2a1a",
+   "hairStyle": "fringe",
+   "shoe": "#2a1e16",
+   "face": {},
+   "accent2": "#c8c0a8"
+  },
+  "mary": {
+   "name": "Mary",
+   "kind": "sweater",
+   "main": "#7a9ab8",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "none",
+   "skin": "#f0d4b8",
+   "hair": "#c89a5a",
+   "hairStyle": "bob",
+   "shoe": "#2a1e16",
+   "face": {
+    "lashes": true
+   },
+   "accent2": "#efe8d6"
+  },
+  "deputy": {
+   "name": "A deputy",
+   "kind": "suit",
+   "main": "#3a4232",
+   "accent": "#1a1a1a",
+   "trouser": "#2e3428",
+   "hat": "captain",
+   "skin": "#ecc9a6",
+   "hair": "#2a2018",
+   "hairStyle": "slick",
+   "shoe": "#2a1e16",
+   "face": {},
+   "hatCol": "#2a3024",
+   "accent2": "#c8a03a"
+  },
+  "man1": {
+   "name": "A man",
+   "kind": "anorak",
+   "main": "#5a4a32",
+   "accent": "#efe8d6",
+   "trouser": "#3a3430",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#3a2a1a",
+   "hairStyle": "slick",
+   "shoe": "#2a1e16",
+   "face": {}
+  },
+  "man2": {
+   "name": "A man",
+   "kind": "suit",
+   "main": "#4a4a4e",
+   "accent": "#6a2a22",
+   "trouser": "#2e2e32",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#6a6460",
+   "hairStyle": "bald",
+   "shoe": "#2a1e16",
+   "face": {
+    "moustache": true
+   }
+  },
+  "woman1": {
+   "name": "A woman",
+   "kind": "sweater",
+   "main": "#6a3a4a",
+   "accent": "#efe8d6",
+   "trouser": "#2a2e38",
+   "hat": "none",
+   "skin": "#efd2b4",
+   "hair": "#2a1e14",
+   "hairStyle": "bun",
+   "shoe": "#2a1e16",
+   "face": {
+    "lashes": true
+   },
+   "accent2": "#efe8d6"
+  },
+  "eng1": {
+   "name": "An investigator",
+   "kind": "suit",
+   "main": "#3a3e48",
+   "accent": "#2a3a5a",
+   "trouser": "#2a2e36",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#2a2420",
+   "hairStyle": "slick",
+   "shoe": "#2a1e16",
+   "face": {}
+  },
+  "eng2": {
+   "name": "An investigator",
+   "kind": "shirt",
+   "main": "#e8e4da",
+   "accent": "#4a4a52",
+   "trouser": "#3a3430",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#5a4a3a",
+   "hairStyle": "fringe",
+   "shoe": "#2a1e16",
+   "face": {}
+  },
+  "writer": {
+   "name": "A writer",
+   "kind": "suit",
+   "main": "#5a4632",
+   "accent": "#7a2a22",
+   "trouser": "#3a3026",
+   "hat": "none",
+   "skin": "#ecc9a6",
+   "hair": "#2a2018",
+   "hairStyle": "slick",
+   "shoe": "#2a1e16",
+   "face": {}
+  }
+ },
+ "sets": {
+  "point_pleasant": {}
+ },
+ "shots": [
+  {
+   "line": "l1",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "hook_chase"
+  },
+  {
+   "line": "l1",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "rear_eyes",
+   "from_word": "glowing"
+  },
+  {
+   "line": "l1",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "chase_side",
+   "from_word": "chased"
+  },
+  {
+   "line": "l1",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "speedo",
+   "from_word": "hundred"
+  },
+  {
+   "line": "l2",
+   "set": "point_pleasant",
+   "view": "bridge_dusk",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "river_night",
+   "overlay": {
+    "type": "map",
+    "lat": 38.84,
+    "lon": -82.14,
+    "span": 6,
+    "label": "Point Pleasant, West Virginia",
+    "from_word": "Point"
+   }
+  },
+  {
+   "line": "l2",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "car_comes",
+   "from_word": "November",
+   "overlay": {
+    "type": "calendar",
+    "date": "1966-11-15",
+    "from_word": "November"
+   }
+  },
+  {
+   "line": "l3",
+   "set": "point_pleasant",
+   "view": "plant",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "drive_plant"
+  },
+  {
+   "line": "l3",
+   "set": "point_pleasant",
+   "view": "plant",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "plant_sign",
+   "from_word": "World"
+  },
+  {
+   "line": "l4",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "windshield"
+  },
+  {
+   "line": "l4",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "figure_close",
+   "from_word": "figure"
+  },
+  {
+   "line": "l4",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "wings_open",
+   "from_word": "with"
+  },
+  {
+   "line": "l5",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "floored"
+  },
+  {
+   "line": "l5",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "takeoff",
+   "from_word": "It#2"
+  },
+  {
+   "line": "l5",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "pace_high",
+   "from_word": "and"
+  },
+  {
+   "line": "l6",
+   "set": "point_pleasant",
+   "view": "town_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "police"
+  },
+  {
+   "line": "l7",
+   "set": "point_pleasant",
+   "view": "town_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "witnesses"
+  },
+  {
+   "line": "l7",
+   "set": "point_pleasant",
+   "view": "town_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "papers",
+   "from_word": "The",
+   "overlay": {
+    "type": "newspaper",
+    "masthead": "THE EVENING NEWS",
+    "date": "November 1966",
+    "headline": "'MOTHMAN' SEEN AGAIN",
+    "subhead": "Couples say red-eyed creature chased car near TNT area",
+    "from_word": "papers"
+   }
+  },
+  {
+   "line": "l8",
+   "set": "point_pleasant",
+   "view": "plant",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "chimney"
+  },
+  {
+   "line": "l9",
+   "set": "point_pleasant",
+   "view": "bridge_dusk",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "bridge_dusk",
+   "overlay": {
+    "type": "calendar",
+    "date": "1967-12-15",
+    "from_word": "December"
+   }
+  },
+  {
+   "line": "l9",
+   "set": "point_pleasant",
+   "view": "bridge_dusk",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "bridge_deck",
+   "from_word": "the#2"
+  },
+  {
+   "line": "l9",
+   "set": "point_pleasant",
+   "view": "bridge_dusk",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "collapse",
+   "from_word": "collapsed"
+  },
+  {
+   "line": "l10",
+   "set": "point_pleasant",
+   "view": "bridge_dusk",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "aftermath"
+  },
+  {
+   "line": "l11",
+   "set": "point_pleasant",
+   "view": "hangar",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "eyebar"
+  },
+  {
+   "line": "l11",
+   "set": "point_pleasant",
+   "view": "hangar",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "crack",
+   "from_word": "cracked"
+  },
+  {
+   "line": "l11",
+   "set": "point_pleasant",
+   "view": "writer",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "writer",
+   "from_word": "But"
+  },
+  {
+   "line": "l12",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "crane",
+   "overlay": {
+    "type": "cards",
+    "items": [
+     {
+      "label": "Sandhill crane",
+      "icon": "crane",
+      "word": "crane"
+     },
+     {
+      "label": "Barred owl",
+      "icon": "owl",
+      "word": "owl"
+     }
+    ]
+   }
+  },
+  {
+   "line": "l13",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "loop_eyes"
+  },
+  {
+   "line": "l13",
+   "set": "point_pleasant",
+   "view": "road_night",
+   "cast": [],
+   "camera": {
+    "move": "static",
+    "handheld": 0
+   },
+   "hand": "loop_rise",
+   "from_word": "dark"
+  }
+ ]
+}
