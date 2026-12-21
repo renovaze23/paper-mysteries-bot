@@ -198,7 +198,7 @@ export function setup(X) {
     // "In 2020, Russia said: an avalanche": from the side, a slab breaks above the tent and slides down on it
     avalanche({ t, s, lin: u }) {
       const k = ss(s.atW('avalanche') - .9, s.atW('avalanche') + .7, t); U.slab(k); U.tent({ glow: .5 * (1 - k) });
-      cam(v(lerp(10.5, 9.8, u), 3.4, lerp(6.5, 6, u)), v(-1, 1.2, -5), 46);
+      cam(v(lerp(5.2, 4.6, u), lerp(1.9, 1.7, u), lerp(7.6, 7.0, u)), v(-.6, 1.6, -5.5), 50);
       if (k > .5) camera.position.y += Math.sin(t * 60) * .03 * (1 - k);
       return { focus: v(0, 1, -2), aper: 4, mood: ['night', 'grey', .35] };
     },

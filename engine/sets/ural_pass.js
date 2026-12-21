@@ -209,8 +209,9 @@ TRIO.at = i => { const x = -2.65 + (i % 2) * .14, z = 20.55 + i * .5; return v(x
 // ---------- the avalanche: a slab of snow that breaks off above the tent and slides down over it (for "an avalanche") ----------
 const SLAB = new THREE.Mesh(new THREE.BoxGeometry(14, .7, 6, 20, 1, 8), snowM); SLAB.castShadow = true; SLAB.visible = false; scene.add(SLAB);
 const SLABP = [...Array(14)].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, color: '#f0f4fa', transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; scene.add(sp); return sp; });
-function slabSet(k) { SLAB.visible = k > 0; SLABP.forEach(s => s.visible = false); if (k <= 0) return; const z = lerp(-16, -1.5, k), x = 0; SLAB.position.set(x, groundH(x, z) + .5, z); SLAB.rotation.x = Math.atan(.33);
-  SLABP.forEach((s, i) => { const R = mulberry(i + 5); s.visible = true; s.position.set(x - 7 + R() * 14, groundH(x, z + 3) + .4 + R() * 1.2, z + 3 + R()); s.scale.setScalar(1.2 + R() * 2 * k); s.material.opacity = .6 * Math.min(1, k * 3); }); }
+function slabSet(k) { SLAB.visible = k > .45;   // the slab itself only once the powder cloud runs ahead of it
+  SLABP.forEach(s => s.visible = false); if (k <= 0) return; const z = lerp(-16, -1.5, k), x = 0; SLAB.position.set(x, groundH(x, z) + .5, z); SLAB.rotation.x = Math.atan(.33);
+  SLABP.forEach((s, i) => { const R = mulberry(i + 5); s.visible = true; s.position.set(x - 7 + R() * 14, groundH(x, z + 3) + .4 + R() * 1.2, z + 3 + R()); s.scale.setScalar(2 + R() * 3.5 * k); s.material.opacity = .85 * Math.min(1, k * 3); }); }
 // ---------- the investigator's office in Ivdel, 1959 (far off in the world at x = 400): a desk under a green lamp, the case files ----------
 const OFF = { g: new THREE.Group(), x: 400, z: 0 }; OFF.g.position.set(OFF.x, 0, OFF.z); scene.add(OFF.g);
 { const o = OFF.g, wallC = P.cv(512, 512), wx = wallC.getContext('2d'); wx.fillStyle = '#d8d0b4'; wx.fillRect(0, 0, 512, 512); wx.fillStyle = '#5a7a62'; wx.fillRect(0, 300, 512, 212); wx.fillStyle = '#3a5040'; wx.fillRect(0, 296, 512, 8); grainLite(wx, 512, 512, 3);
