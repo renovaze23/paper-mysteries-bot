@@ -15,6 +15,8 @@ export function setup(X) {
   const T = (x, y, z) => v(x, y, z + 1400), B = (x, y, z) => v(x, y, z - 2400), L = (x, y, z) => v(x + 1600, y, z);
   const cam = (pos, tgt, fov) => { camera.fov = fov; camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(tgt); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); };
   const faceCam = r => { const p = r.root.position; r.root.rotation.set(0, Math.atan2(camera.position.x - p.x, camera.position.z - p.z), 0); };
+  // a smooth hand-held rumble (4-7 Hz, a few frames per swing at 24 fps): the 13 Hz shake aliases into single-frame jumps in close shots
+  const shakeS = (t, k) => { camera.position.x += (Math.sin(t * 27) * .6 + Math.sin(t * 41 + 1) * .4) * .012 * k; camera.position.y += (Math.cos(t * 31) * .6 + Math.sin(t * 44 + 2) * .4) * .012 * k; camera.updateMatrixWorld(); };
   const shake = (t, k) => { camera.position.x += Math.sin(t * 83) * .03 * k; camera.position.y += Math.cos(t * 71) * .03 * k; camera.updateMatrixWorld(); };
   // light: a key for faces (warm, from beside the lens), a cold rim from behind, a red light for the creature's eyes on things
   const keyL = new THREE.PointLight('#ffd2a0', 0, 9, 1.5), rimL = new THREE.PointLight('#a8c4ff', 0, 14, 1.4), redL = new THREE.PointLight('#ff2a14', 0, 8, 1.8); X.scene.add(keyL, rimL, redL);
@@ -65,7 +67,7 @@ export function setup(X) {
     // the speedometer: the needle swinging past 90 to 100, the dash lit; the road rushing in the windscreen above it
     speedo({ t, s }) {
       const a = t - s.t0, x = xc(t); drive(x, LANE, 0, 1.5); const mph = lerp(78, 101, ss(0, s.atW('hour') - s.t0 + .2, a)) + Math.sin(t * 40) * .6; CAR.speed(mph);
-      const d = CAR.speedo, c = d.localToWorld(v(-.03, .07, .3)), tg = d.localToWorld(v(0, -.01, 0)); cam(c, tg, 38); shake(t, .12);
+      const d = CAR.speedo, c = d.localToWorld(v(-.03, .07, .3)), tg = d.localToWorld(v(0, -.01, 0)); cam(c, tg, 38); shakeS(t, .12);
       red(CAR.g.localToWorld(v(0, 1.6, 0)), 1.0 + .6 * Math.sin(t * 7));
       return { focus: d.localToWorld(v(0, 0, 0)), aper: 9, maxCoc: 8, mood: ['night', 'night', 0] };
     },
@@ -97,7 +99,10 @@ export function setup(X) {
     // the DANGER sign on the fence as the beams sweep over it; the camera tilts up the fence to the chimney
     plant_sign({ t, s }) {
       const a = t - s.t0, x = -58 + 17 * (t - X.P.l3); drive(x, LANE, 0, 1);
-      const u = ss(.15, 1.85, a); cam(V(v(-11.9, 1.45, -6.9), v(-9.5, 1.2, -3.2), u), V(v(-12.5, 1.4, -8.9), v(-22, 34, -40), u), lerp(36, 46, u));
+      // the look DIRECTION is interpolated, not the look point: a point lerped from 2 m to 40 m away whips the angle in a few frames
+      const u = ss(.35, 2.0, a), c = V(v(-11.9, 1.45, -6.9), v(-9.5, 1.2, -3.2), u);
+      const d0 = v(-12.5, 1.4, -8.9).sub(c).normalize(), d1 = v(-22, 34, -40).sub(c).normalize();
+      cam(c, c.clone().add(d0.lerp(d1, u).normalize().multiplyScalar(10)), lerp(36, 46, u));
       const sweep = clamp((x + 26) / 18); key(v(-12.5, 1.4, -8.9), 9 * Math.sin(sweep * Math.PI), '#fff0d8', lerp(-3, 3, sweep), .2, 2.2);
       PL.lamp.intensity = 120; moonAt(v(-.05, .5, -1), 15);
       return { focus: V(v(-12.5, 1.4, -8.9), v(-22, 30, -40), u), aper: 4, mood: ['night', 'night', 0] };
@@ -134,7 +139,7 @@ export function setup(X) {
     floored({ t, s }) {
       const a = t - s.t0, x = -49 + 4 * a * a; drive(x, LANE, 0, 1);
       seat('roger', 'shock', [0, 0], t, .92); seat('linda', 'scared', [-.4, .1], t, .92);
-      cam(CAR.g.localToWorld(v(3.7, 1.5, -.15)), CAR.g.localToWorld(v(0, 1.2, 0)), 30); shake(t, .5 + .5 * ss(0, .3, a));
+      cam(CAR.g.localToWorld(v(3.7, 1.5, -.15)), CAR.g.localToWorld(v(0, 1.2, 0)), 30); shakeS(t, .6 + .6 * ss(0, .3, a));
       key(CAR.g.localToWorld(v(.4, 1.2, 0)), 2.2, '#cfe8d8', 0, -.3, -1.2); red(CAR.g.localToWorld(v(.5, 1.5, -2)), 1.4);
       return { focus: CAR.g.localToWorld(v(.1, 1.2, 0)), aper: 6, mood: ['night', 'night', 0] };
     },

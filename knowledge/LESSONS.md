@@ -216,3 +216,14 @@ The craft notes that sit beside `RETENTION.md`, which is about the audience. Eac
 - GTAO's normal pass ignores alpha, so every paper cut-out would cast a rectangular AO halo. The engine swaps in a
   per-material normal material that discards cut-away pixels, and hides sprites, snow, smoke and additive glows for that pass.
 - The look is opt-in (`"look": "real"`) so delivered films re-render exactly as they were.
+
+## Mothman (Point Pleasant, 1966-67)
+- A creature that has to face the camera must be posed AFTER the camera is set for the frame. Posing it in the handler before the camera moves made it face the previous shot's camera. The hand wrapper now applies the creature and faceCam for every visible rig after the handler returns.
+- `after()` runs BEFORE render. Use it to tweak fog or exposure, never to restore visibility; reset visibility at the start of the next frame (`_frame`).
+- Card cars need headroom. With 1.6 m rigs in a 1960s sedan, the cabin roof had to come up ~0.1 m or the heads went through it in every interior shot.
+- Bridge and river shots: keep the camera over the water, never over the banks. Hilly bank terrain and the tree bumps buried three of the first bridge cameras.
+- A big wing fold needs rotation order XYZ with the fold about X first; with the default order the folded wing swung its full width toward the camera.
+- Word cues match by prefix: "It" matched "floored it" and "the" matched "Then". Use "It#2" or "the#2", and check the cue time in events.json.
+- A window you shoot through needs a hole in the wall (build the wall from pieces around it) and the outside plane well back (z -9), or the "window" is just a lit rectangle.
+- A forced-alignment fragment (an 18 ms "at" merged into "at a") can fail the word-level audio gate on silence. Stretch it to the real onset instead of lowering the effects.
+- A random wing-beat train lands beats on word onsets. Pass the bed its film time so beats that fall on a word's start are played softer.
