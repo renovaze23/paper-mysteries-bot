@@ -2,6 +2,7 @@
 // captions. Lifted from the hand-made films (Flannan Isles, 1900) and made generic. Everything a set or a shot needs is exported.
 import * as THREE from 'three';
 import { makePost } from '/core/three/post.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { mulberry, TAU } from '/core/lib.js';
 import * as P from './paper.js';
 import * as C from './cast.js';
@@ -18,7 +19,7 @@ renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 
 document.getElementById('stage').appendChild(renderer.domElement);
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(50, W / H, .05, 2600);
-export const post = makePost(renderer, scene, camera, W, H, { ssaa: SS, ao: false });
+export const post = makePost(renderer, scene, camera, W, H, { ssaa: SS, ao: true, aoRadius: .35, aoScale: 1.6, aoAmt: 0 });
 
 export const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
 export const shadeHex = (hex, l) => { const c = new THREE.Color(hex); c.multiplyScalar(l); return '#' + c.getHexString(); };
@@ -29,11 +30,21 @@ export function cardMesh(c, info, ppm = P.PPM, ppmY = ppm) {
   const t = tex(c), w = info.W / ppm, h = info.H / ppmY;
   const g = new THREE.PlaneGeometry(w, h); g.translate(w / 2 - info.ax / ppm, h / 2 - (info.H - info.ay) / ppmY, 0);
   const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, alphaToCoverage: true, roughness: .93, side: THREE.DoubleSide });
+  roundCard(m);
   const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 });
   mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial({ map: t, alphaTest: .5 });
   return { mesh, t, c };
 }
+// a paper card shaded as if gently rounded (the realistic look only): its normal leans out toward its own edges, so a light
+// from one side falls off across a figure the way it does across a body, and an edge light catches the far side
+export function roundCard(m, k = .85) {
+  m.onBeforeCompile = sh => { if (!LOOK.real) return;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRT; varying vec3 vUT; varying vec2 vRU;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRU = uv; vRT = normalize(normalMatrix * vec3(1., 0., 0.)); vUT = normalize(normalMatrix * vec3(0., 1., 0.));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRT; varying vec3 vUT; varying vec2 vRU;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ float fs = gl_FrontFacing ? 1. : -1.; vec2 q = (vRU - .5) * 2.; normal = normalize(normal + vRT * q.x * ${k.toFixed(2)} * fs + vUT * q.y * ${(k * .35).toFixed(2)}); }`); };
+  m.customProgramCacheKey = () => 'round' + (LOOK.real ? 1 : 0); return m; }
 export const card2 = (w, h, draw, res, ppm, ppmY) => { const c = P.cvHi(w, h, res); return cardMesh(c, draw(c.getContext('2d')), ppm, ppmY); };
 
 // ---------- the character rig (paper cards on pivots) ----------
@@ -256,7 +267,68 @@ export function mood(a, b = a, u = 0, focus = v(0, 0, 0)) {
   fill.intensity = lerp(A.fill, B.fill, u);
   const vg = post.vig.uniforms; vg.amt.value = lerp(A.vig, B.vig, u); vg.warm.value = lerp(A.warm, B.warm, u); vg.sat.value = lerp(A.sat, B.sat, u); vg.contrast.value = lerp(A.con, B.con, u);
   post.bloom.strength = lerp(A.bloom, B.bloom, u);
+  lookReal(A, B, u, a, b, focus, kc);
   for (const h of moodHooks) h(A, B, u, a, b);
+}
+// ---------- the realistic look (film.json "look": "real"): sky light, ambient occlusion, a rim, a film grade ----------
+// Off by default so older films re-render exactly as delivered. With it on:
+//  - the sky itself lights the scene (image-based light from the mood's sky) in place of most of the flat hemisphere light,
+//    so what faces the sky is lit by the sky's colour and what faces the ground falls darker;
+//  - ground-contact and crevice shadows (GTAO) under feet, props, eaves and folds, computed from the paper cut-outs' real
+//    shapes (the pass below honours each card's alpha, so no rectangular halos round a figure);
+//  - a back light from the sky's bright side that catches the top of the ground and the edges of solid things;
+//  - a film grade: cool shadows, warm highlights from the mood's own colours, and a fine grain that moves.
+export const LOOK = { real: false };
+export const rim = new THREE.DirectionalLight('#fff', 0); scene.add(rim, rim.target);
+const NIGHTY = { night: 1, storm: 1, cell: 1, flashback: .7, candle: .7 };   // how much the practical lights should rule
+const RIM = { night: .9, storm: .7, grey: .3, fog: .25, day: .55, dusk: 1.3, dawn: 1.1, room: .35, candle: .45, warm: .45, cell: .5, flashback: .45 };
+{ // GTAO's normal pass with alpha: each material gets a normal material that discards where its texture is cut away
+  const ao = post.dof.ao, NM = new WeakMap();
+  const nmFor = m => { let n = NM.get(m); if (n) return n;
+    const src = m.alphaMap ? m.alphaMap : (m.map && m.alphaTest > 0 ? m.map : null), ch = m.alphaMap ? 'g' : 'a', thr = Math.max(m.alphaTest || 0, .5);
+    n = new THREE.MeshNormalMaterial({ side: m.side ?? THREE.FrontSide }); n.blending = THREE.NoBlending;
+    if (src) { n.defines = { USE_UV: '' }; n.onBeforeCompile = sh => { sh.uniforms.aoCut = { value: src };
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform sampler2D aoCut;\nvoid main() {\n if (texture2D(aoCut, vUv).${ch} < ${thr.toFixed(3)}) discard;`); };
+      n.customProgramCacheKey = () => 'aocut' + ch + thr; }
+    NM.set(m, n); return n; };
+  ao.renderOverride = function (r, overrideMaterial, rt, clearColor, clearAlpha) {
+    const hid = [], sw = [];
+    this.scene.traverse(o => { if (!o.visible) return;
+      if (o.isSprite || o.isPoints || o.isLine) { o.visible = false; hid.push(o); return; }
+      if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material;
+      if (m.isShaderMaterial || m.depthWrite === false || (m.transparent && !(m.alphaTest > 0)) || m.blending === THREE.AdditiveBlending) { o.visible = false; hid.push(o); return; }
+      sw.push([o, m]); o.material = nmFor(m); });
+    const oc = r.getClearColor(new THREE.Color()), oa = r.getClearAlpha(), oac = r.autoClear;
+    r.setRenderTarget(rt); r.autoClear = false; r.setClearColor(clearColor, clearAlpha); r.clear();
+    const bg = this.scene.background; this.scene.background = null; r.render(this.scene, this.camera); this.scene.background = bg;
+    r.autoClear = oac; r.setClearColor(oc, oa);
+    for (const [o, m] of sw) o.material = m; for (const o of hid) o.visible = true; };
+}
+const gradeShader = {
+  uniforms: { tDiffuse: { value: null }, on: { value: 0 }, sh: { value: new THREE.Color('#203050') }, hi: { value: new THREE.Color('#ffe0b0') }, amt: { value: .12 }, grain: { value: .018 }, seed: { value: 0 }, res: { value: new THREE.Vector2(W, H) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse; uniform float on, amt, grain, seed; uniform vec3 sh, hi; uniform vec2 res;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){ vec4 c = texture2D(tDiffuse, vUv); if (on < .5) { gl_FragColor = c; return; }
+      float l = dot(c.rgb, vec3(.2126, .7152, .0722));
+      vec3 shN = sh / max(dot(sh, vec3(.2126, .7152, .0722)), .001), hiN = hi / max(dot(hi, vec3(.2126, .7152, .0722)), .001);
+      c.rgb = mix(c.rgb, c.rgb * shN, amt * (1. - smoothstep(.0, .3, l)));
+      c.rgb = mix(c.rgb, c.rgb * hiN, amt * .8 * smoothstep(.35, 1.1, l));
+      vec2 q = floor(vUv * res * .5); float g = (h(q + seed * 37.1) + h(q * 1.7 + seed * 11.3) - 1.) * grain;
+      c.rgb += g * (.35 + .65 * (1. - smoothstep(.0, .6, l))) * max(l, .04) * 4.;
+      gl_FragColor = c; }`
+};
+post.grade = new ShaderPass(gradeShader); post.composer.insertPass(post.grade, post.composer.passes.length - 1);
+function lookReal(A, B, u, a, b, focus, kc) {
+  const g = post.grade.uniforms;
+  if (!LOOK.real) { scene.environment = null; rim.intensity = 0; post.dof.aoAmt = 0; g.on.value = 0; return; }
+  const hiA = lerp(A.hi, B.hi, u), dark = lerp(NIGHTY[a] ?? 0, NIGHTY[b] ?? 0, u); hemi.intensity = hiA * lerp(.5, .3, dark);
+  scene.environment = skyEnv(u < .5 ? a : b); scene.environmentIntensity = hiA * lerp(.65, .4, dark); key.intensity *= lerp(1, .8, dark);
+  camera.updateMatrixWorld(); const m = camera.matrixWorld.elements, right = v(m[0], 0, m[2]).normalize(), back = v(m[8], 0, m[10]).normalize();
+  const rp = right.multiplyScalar(-Math.sign(kc.x || -1) * 7).add(v(0, Math.max(3, kc.y * .7), 0)).add(back.multiplyScalar(-2));
+  rim.position.copy(focus).add(rp.multiplyScalar(4)); rim.target.position.copy(focus); rim.target.updateMatrixWorld();
+  mixC(A.glow, B.glow, u, rim.color); rim.intensity = lerp(RIM[a] ?? .5, RIM[b] ?? .5, u) * lerp(A.ki, B.ki, u) * .8;
+  post.dof.aoAmt = .9; g.on.value = 1; mixC(A.fog, B.fog, u, g.sh.value); mixC(A.key, B.key, u, g.hi.value);
 }
 // the shadow box follows the subject, sized to the shot (a wide shot needs a bigger box than a close-up)
 export function shadowBox(size) { Object.assign(key.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: size * 10 + 200 }); key.shadow.camera.updateProjectionMatrix(); }

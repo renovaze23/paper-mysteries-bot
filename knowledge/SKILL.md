@@ -35,6 +35,16 @@ fixed `caption()`, `mixdsp.py`, `narrate.py` (96 kbps edge-tts), `render_chunks.
   wrong size, missing `P.begin()`.
 - Place characters by projecting with the shot's camera (three.js in node: NDC x between −0.6 and 0.6), never by guessing.
 - Light cards from the camera side. A silhouette must be a choice.
+- **Realistic light is the standard: put `"look": "real"` in film.json** (engine/core.js, LOOK). It turns on:
+  - sky light from the mood's own sky in place of most of the flat fill;
+  - ground-contact and crevice shadows (GTAO, honouring each card's cut-out);
+  - cards shaded as gently rounded, so light falls off across a face and a body;
+  - an edge light from the side opposite the key;
+  - weaker flat light at night so practicals rule;
+  - a grade with cool shadows, warm highlights and fine grain.
+  Then **motivate the light**: at night every face is lit by something in the scene (a fire, a lamp, a lit tent, a window),
+  so place a practical PointLight near it (decay 2, warm), not a key from nowhere. Check A/B stills against the flat look
+  once per new set.
 - Stills: `node core/render/still.mjs films/<f> <t...> --size 270x480 --out DIR --prefix x_` (times space-separated),
   `core/render/sheet.py` to tile them.
   - **Check at 540x960 and crop the subject**: a 270 px sheet hides broken rigs.

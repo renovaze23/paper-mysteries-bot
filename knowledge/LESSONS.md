@@ -207,3 +207,12 @@ The craft notes that sit beside `RETENTION.md`, which is about the audience. Eac
 - A moving box seen edge-on (the avalanche slab) shows its unlit underside as a dark bar. Lead with the powder cloud and reveal the solid only once the cloud covers it.
 - Top-down desk shots: keep the camera a few cm toward the viewer of the target, or lookAt degenerates. Push the subject lower in frame when a stamp overlay lands at y 0.3.
 - Partial re-render of chunks (render-request "film 22,23") turned a weak payoff shot around in ~15 min without re-rendering the film.
+
+## Lighting upgrade (after Dyatlov)
+- A sky light, AO and a grade alone barely changed the paper look: the cards stayed flat. The visible win was shading
+  each card as gently rounded (its normal leaning out toward its edges) together with an edge light from the side
+  opposite the key, plus less flat fill at night so the fire, lamp and lit tent light the faces. Firelight then rises up
+  a face, and a tent glow wraps the side of a figure.
+- GTAO's normal pass ignores alpha, so every paper cut-out would cast a rectangular AO halo. The engine swaps in a
+  per-material normal material that discards cut-away pixels, and hides sprites, snow, smoke and additive glows for that pass.
+- The look is opt-in (`"look": "real"`) so delivered films re-render exactly as they were.

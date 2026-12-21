@@ -33,6 +33,7 @@ export async function start() {
   const [film, WORDS] = await Promise.all([fetch(`${dir}/film.json`).then(r => r.json()), fetch(`${dir}/voice/words.json`).then(r => r.json())]);
   await Promise.all([document.fonts.load('96px "Lilita One"'), document.fonts.load('32px "IM Fell English"'), document.fonts.load('40px "Fredoka"').catch(() => {})]);
   await document.fonts.ready;
+  E0.LOOK.real = film.look === 'real' || E0.Q.get('look') === 'real';   // the realistic light (sky light, AO, rim, grade): core.js
   if ((film.shots || []).some(s => s.overlay?.type === 'map')) await O.loadGeo();
 
   // ---------- timing: each voice line placed after the last, with a breath between ----------
@@ -377,6 +378,7 @@ export async function start() {
     // light: the mood, keyed from the camera's side onto the subject
     if (hf.mood) mood(hf.mood[0], hf.mood[1] ?? hf.mood[0], hf.mood[2] ?? 0, focus); else
     mood(s.mood || view.mood || 'grey', s.mood_to || s.mood || view.mood || 'grey', s.mood_to ? ss(.2, .9, lin) : 0, focus);
+    if (E0.LOOK.real) E0.post.grade.uniforms.seed.value = (t * 24) % 97;
     const dF = camera.position.distanceTo(focus); scene.fog.density = Math.min(scene.fog.density, (view.fogK ?? .6) / Math.max(1, dF));
     shadowBox(clamp(dF * .7, 6, 70));
     post.dof.focus = camera.position.distanceTo(focus); post.dof.aper = hf.aper ?? (fo ? 22 : 12); post.dof.maxCoc = hf.maxCoc ?? 6;
